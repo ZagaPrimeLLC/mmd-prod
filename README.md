@@ -221,3 +221,10 @@ Before release:
 2. Apply `20261228170000_staff_and_cds_access.sql`, then deploy.
 3. Remove the example records from Employees, then import the staff list. Anyone
    imported with no CDS login answer shows as Not checked.
+
+### Test copy
+
+The preview of the `crm-staff-cds` branch runs on made up people with no database
+and no sign in. Changes stay in the visitor's own browser. To run it on a laptop:
+`MMD_TEST_COPY=1 npm run dev`. It cannot switch on in production. The code is in
+`src/lib/test-copy` and can be deleted once the work is released.

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ShieldAlert } from 'lucide-react';
 import Shell from '@/components/crm/Shell';
+import TestCopyBanner from '@/lib/test-copy/Banner';
 import { getSession } from '@/lib/crm/session';
 
 export const metadata = { title: 'Operations', robots: { index: false } };
@@ -53,5 +54,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
     );
   }
 
-  return <Shell who={email} profile={profile} role={role}>{children}</Shell>;
+  return (
+    <Shell who={email} profile={profile} role={role}>
+      {process.env.NEXT_PUBLIC_MMD_TEST_COPY === '1' && <TestCopyBanner />}
+      {children}
+    </Shell>
+  );
 }

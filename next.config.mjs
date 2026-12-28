@@ -1,5 +1,22 @@
 /** @type {import('next').NextConfig} */
 
+// The test copy: this branch's preview, or MMD_TEST_COPY=1 on a laptop. It runs
+// on example people with no database behind it, so the live address and key are
+// replaced here before anything can read them. It can never switch on in production.
+const testCopy = process.env.VERCEL_ENV !== 'production' && (
+  process.env.VERCEL
+    ? process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'crm-staff-cds'
+    : process.env.MMD_TEST_COPY === '1'
+);
+const testCopyEnv = testCopy
+  ? {
+      NEXT_PUBLIC_MMD_TEST_COPY: '1',
+      NEXT_PUBLIC_SUPABASE_URL: 'https://test-copy.invalid',
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: 'test-copy',
+    }
+  : { NEXT_PUBLIC_MMD_TEST_COPY: '' };
+Object.assign(process.env, testCopyEnv);
+
 // The one external origin the browser is allowed to talk to. Reading it from the
 // same env var the client uses keeps the policy and the client in step.
 const supabaseOrigin = (() => {
@@ -62,10 +79,11 @@ const siteUrl = (
 
 const nextConfig = {
   reactStrictMode: true,
-  env: { NEXT_PUBLIC_SITE_URL: siteUrl },
+  env: { NEXT_PUBLIC_SITE_URL: siteUrl, ...testCopyEnv },
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    const headers = testCopy ? [...securityHeaders, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : securityHeaders;
+    return [{ source: '/:path*', headers }];
   },
 };
 

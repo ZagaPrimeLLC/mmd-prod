@@ -52,6 +52,7 @@ when finished.
 ## Staff records and CDS access
 
 `staff-cds.test.mjs` covers the due date rules and the staff list import.
-`staff-cds-db.test.mjs` runs the migration and checks that the SQL
+`staff-actions.test.mjs` runs the real save actions on the test copy's pretend
+database. `staff-cds-db.test.mjs` runs the migration and checks that the SQL
 daily check and the page agree on who is due. To run it without Docker, point
 `TEST_DATABASE_URL` at an empty throwaway database, never a real one.
