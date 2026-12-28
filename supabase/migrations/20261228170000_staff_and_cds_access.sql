@@ -179,6 +179,9 @@ begin
     raise exception 'Only the operations team can run the check.';
   end if;
 
+  -- Runs after every save as well as each morning, so take turns.
+  perform pg_advisory_xact_lock(hashtext('proj_mmd.run_cds_check'));
+
   select count(*) filter (where kind = 'check'), count(*) filter (where kind = 'send'),
          count(*) filter (where kind = 'chase'), count(*) filter (where kind = 'remove'),
          count(*) filter (where late), count(*)

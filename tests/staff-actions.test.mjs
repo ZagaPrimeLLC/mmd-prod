@@ -122,6 +122,63 @@ test('the daily check updates one card with counts and no names, and closes it w
   assert.deepEqual((await card()).map((c) => [c.stage, c.title]), [['todo', 'CDS follow ups due: 1 person']]);
 });
 
+test('the check, the due list and the board card agree after every change', async () => {
+  const api = setup();
+  const { cdsAlert, checkSummary } = loadTs('lib/crm/cds.ts');
+  const agree = async (step) => {
+    const alerts = (await api.all('employees', '*, cds_access(*)')).map((p) => cdsAlert(p, p.cds_access, today)).filter(Boolean);
+    const late = alerts.filter((a) => a.late).length;
+    // The card has to be right before anybody presses the button.
+    const card = async () => (await api.all('tasks')).find((t) => t.source_key === 'cds_check');
+    const title = `CDS follow ups due: ${alerts.length} ${alerts.length === 1 ? 'person' : 'people'}`;
+    const right = async () => {
+      const c = await card();
+      if (alerts.length === 0) assert.equal(c.stage, 'done', step);
+      else { assert.equal(c.title, title, step); assert.notEqual(c.stage, 'done', step); assert.match(c.notes, new RegExp(`Late: ${late}\\n`), step); }
+    };
+    await right();
+    for (let run = 1; run <= 2; run++) {
+      assert.equal((await api.runCdsCheck()).message, checkSummary(alerts.length, late, true), `${step}, run ${run}`);
+      await right();
+    }
+    return alerts.length;
+  };
+  assert.equal(await agree('as opened'), 5);
+  await api.quickCds([id(1)], 'has_login');
+  assert.equal(await agree('has a login'), 5);
+  await api.quickCds([id(1)], 'requested');
+  assert.equal(await agree('requested'), 4);
+  await api.saveEmployee(null, form({ full_name: 'New Example', job_title: 'DSP', employment: 'active', approved_on: today }));
+  assert.equal(await agree('someone added'), 5);
+  await api.importStaff([{ full_name: 'Listed Example', start_date: today }]);
+  assert.equal(await agree('import'), 6);
+  await api.removeExamples();
+  assert.equal(await agree('examples removed'), 2);
+  await api.quickCds((await api.all('employees')).map((p) => p.id), 'no_login');
+  assert.equal(await agree('all clear'), 0);
+  loadTs('lib/test-copy/store.ts').clear({ delete: (n) => api.jar.delete(n) });
+  assert.equal(await agree('started over'), 5);
+});
+
+test('the line beside the button follows the list, not the last answer', async () => {
+  const React = (await import('react')).default;
+  const seen = [];
+  // A tiny stand in for React's state, so the real component can be called twice.
+  const state = [];
+  let i = 0;
+  const { RunCheck } = loadTs('components/crm/CdsActions.tsx', {
+    react: { ...React, useState: (v) => { const k = i++; if (!(k in state)) state[k] = v; return [state[k], (n) => { state[k] = n; }]; }, useTransition: () => [false, (f) => { seen.push(f()); }] },
+    'lucide-react': { Check: 'i', Copy: 'i', Loader2: 'i', RefreshCw: 'i' },
+    '@/app/(dashboard)/dashboard/people/actions': { runCdsCheck: async () => ({ ok: true, card: true, message: 'Checked. Nothing is due today.' }) },
+  });
+  const render = (props) => { i = 0; const [button, line] = RunCheck(props).props.children; return { button, text: line.props.children }; };
+  const first = render({ due: 0, late: 0 });
+  first.button.props.onClick();
+  await Promise.all(seen);
+  assert.equal(render({ due: 0, late: 0 }).text, 'Checked. Nothing is due today.');
+  assert.equal(render({ due: 4, late: 1 }).text, 'Checked. 4 due, 1 late. The card on the Operations board is up to date.');
+});
+
 test('removing the examples leaves anyone who is not an example', async () => {
   const api = setup();
   await api.importStaff([{ full_name: 'Kept Person' }]);

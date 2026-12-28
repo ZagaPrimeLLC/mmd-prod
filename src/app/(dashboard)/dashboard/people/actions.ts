@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { EMPLOYMENT, STEPS, isYmd, officeDay } from '@/lib/crm/cds';
+import { EMPLOYMENT, STEPS, checkSummary, isYmd, officeDay } from '@/lib/crm/cds';
+import { refreshCdsCard } from '@/lib/crm/cds-card';
 import { cleanRow, findMatch, looksPrivate, type Known, type StaffRow } from '@/lib/crm/staff-import';
 
 /**
@@ -16,14 +17,14 @@ async function ctx() {
   return { supabase, user, role, canWrite: !!user && (role === 'admin' || role === 'ops') };
 }
 
-export type Result = { ok: true; id?: string; message?: string } | { ok: false; error: string };
+export type Result = { ok: true; id?: string; message?: string; card?: boolean } | { ok: false; error: string };
 
 const NO_WRITE = 'Your role can see staff records but cannot change them.';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PRIVATE = 'That looks like a Social Security number or a CDS UserID (learner ID). Keep those in the employee file, not here.';
 
 function touched(id?: string) {
-  for (const p of ['/dashboard', '/dashboard/people', '/dashboard/cds', '/dashboard/training', '/dashboard/onboarding']) revalidatePath(p);
+  for (const p of ['/dashboard', '/dashboard/people', '/dashboard/cds', '/dashboard/training', '/dashboard/onboarding', '/dashboard/board', '/dashboard/my-work']) revalidatePath(p);
   if (id) revalidatePath(`/dashboard/people/${id}`);
 }
 
@@ -82,12 +83,14 @@ export async function saveEmployee(id: string | null, form: FormData): Promise<R
     const { data, error } = await supabase.from('employees').update(row).eq('id', id).select('id').maybeSingle();
     if (error) return { ok: false, error: error.message };
     if (!data) return { ok: false, error: 'That record could not be found.' };
+    await refreshCdsCard(supabase);
     touched(id);
     return { ok: true, id };
   }
 
   const { data, error } = await supabase.from('employees').insert({ ...row, created_by: user!.id }).select('id').single();
   if (error || !data) return { ok: false, error: error?.message ?? 'Could not create the record.' };
+  await refreshCdsCard(supabase);
   touched(data.id);
   return { ok: true, id: data.id };
 }
@@ -114,6 +117,7 @@ export async function saveCds(id: string, form: FormData): Promise<Result> {
   const { error } = await supabase.from('cds_access')
     .upsert({ employee_id: id, prior_login, other_agency, requested_on, granted_on, removal_requested_on }, { onConflict: 'employee_id' });
   if (error) return { ok: false, error: error.message };
+  await refreshCdsCard(supabase);
   touched(id);
   return { ok: true, id };
 }
@@ -141,6 +145,7 @@ export async function quickCds(ids: string[], action: QuickAction): Promise<Resu
   const { error } = await supabase.from('cds_access')
     .upsert(ids.map((employee_id) => ({ employee_id, ...patch })), { onConflict: 'employee_id' });
   if (error) return { ok: false, error: error.message };
+  await refreshCdsCard(supabase);
   touched(ids.length === 1 ? ids[0] : undefined);
   return { ok: true };
 }
@@ -219,6 +224,7 @@ export async function importStaff(rows: StaffRow[]): Promise<{ ok: true; summary
     if (match) summary.updated++; else summary.added++;
   }
 
+  await refreshCdsCard(supabase);
   touched();
   return { ok: true, summary };
 }
@@ -228,6 +234,7 @@ export async function removeExamples(): Promise<Result> {
   if (role !== 'admin') return { ok: false, error: 'Only an administrator can remove the example records.' };
   const { data, error } = await supabase.rpc('remove_example_staff');
   if (error) return { ok: false, error: error.message };
+  await refreshCdsCard(supabase);
   touched();
   return { ok: true, message: `${data} example ${data === 1 ? 'record' : 'records'} removed.` };
 }
@@ -239,12 +246,5 @@ export async function runCdsCheck(): Promise<Result> {
   if (error) return { ok: false, error: error.message };
   const r = data as { due: number; late: number; card: boolean };
   touched();
-  revalidatePath('/dashboard/board');
-  revalidatePath('/dashboard/my-work');
-  return {
-    ok: true,
-    message: r.due === 0
-      ? 'Checked. Nothing is due today.'
-      : `Checked. ${r.due} due, ${r.late} late.${r.card ? ' The card on the Operations board is up to date.' : ''}`,
-  };
+  return { ok: true, card: r.card, message: checkSummary(r.due, r.late, r.card) };
 }

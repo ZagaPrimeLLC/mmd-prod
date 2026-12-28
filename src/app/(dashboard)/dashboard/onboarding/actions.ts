@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { isYmd, officeDay } from '@/lib/crm/cds';
+import { refreshCdsCard } from '@/lib/crm/cds-card';
 
 async function ctx() {
   const supabase = await createClient();
@@ -60,6 +61,8 @@ export async function startOnboarding(form: FormData): Promise<Result> {
     if (cdsErr) console.error('cds_access not saved at onboarding', cdsErr.message);
   }
 
+  await refreshCdsCard(supabase);
+
   const dueOn = String(form.get('due_on') ?? '').trim() || null;
 
   const { data: assignment, error: asgErr } = await supabase
@@ -79,6 +82,7 @@ export async function startOnboarding(form: FormData): Promise<Result> {
   revalidatePath('/dashboard/onboarding');
   revalidatePath('/dashboard/people');
   revalidatePath('/dashboard/cds');
+  revalidatePath('/dashboard/board');
   return { ok: true, id: assignment.id };
 }
 

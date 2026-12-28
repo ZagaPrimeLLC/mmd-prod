@@ -211,7 +211,7 @@ SQL for the daily check, so change both.
 - Never store a CDS UserID (learner ID), a verification code or any part of a Social
   Security number. The first two hold its last four digits. The import drops those
   columns in the browser, and the request email leaves them blank.
-- `run_cds_check()` runs at 12:00 UTC through pg_cron. It keeps one card on the
+- `run_cds_check()` runs at 12:00 UTC through pg_cron, and after any change to staff or CDS records. It keeps one card on the
   Operations board with counts and no names. The card belongs to Kelvin until someone reassigns it.
 - Nothing is emailed. The page writes the request for someone to copy and send.
 

@@ -46,7 +46,7 @@ export default async function CdsPage({ searchParams }: { searchParams: Promise<
       <PageHeader
         title="CDS access"
         lead="Who already has a College of Direct Support login from another agency, and whether MMD has secondary access to it."
-        actions={writes ? <RunCheck /> : null}
+        actions={writes ? <RunCheck due={due.length} late={due.filter((p) => p.alert!.late).length} /> : null}
       />
 
       <div className="space-y-6 p-5 sm:p-8">

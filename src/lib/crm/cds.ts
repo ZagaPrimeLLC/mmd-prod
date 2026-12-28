@@ -150,6 +150,12 @@ export function cdsAlert(e: Person, a: CdsAccess | null | undefined, today: stri
   return null;
 }
 
+/** What the daily check found, in the same words wherever it is shown. */
+export function checkSummary(due: number, late: number, card: boolean): string {
+  if (due === 0) return 'Checked. Nothing is due today.';
+  return `Checked. ${due} due, ${late} late.${card ? ' The card on the Operations board is up to date.' : ''}`;
+}
+
 /** New hires: approved, started or added in the last 180 days, and still here. */
 export function isNewHire(e: Person, today: string): boolean {
   if (e.employment === 'inactive') return false;
