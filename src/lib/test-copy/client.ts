@@ -137,7 +137,7 @@ function runCheck(jar: CookieJar): Out {
     db.tasks.set(CDS_CARD, {
       ...old, updated_at: now,
       ...(done ? { stage: 'done', status: 'done', completed_at: old.completed_at ?? now } : {
-        title: card.title, notes: card.notes, priority: card.late > 0 ? 'high' : 'normal',
+        title: card.title, notes: card.notes, owner_id: old.owner_id ?? TEST_USER, priority: card.late > 0 ? 'high' : 'normal',
         stage: old.stage === 'done' ? 'todo' : old.stage, status: 'open', completed_at: null,
       }),
     });
@@ -162,7 +162,7 @@ function removeExamples(jar: CookieJar): Out {
 }
 
 export function testCopyClient(jar: CookieJar) {
-  const user = { id: TEST_USER, email: 'you@example.com' };
+  const user = { id: TEST_USER, email: 'kelvin@example.com' };
   return {
     auth: {
       getUser: async () => ({ data: { user }, error: null }),

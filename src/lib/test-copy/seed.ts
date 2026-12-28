@@ -5,7 +5,7 @@ import type { Row } from './store';
 
 export const TEST_USER = 'a0000000-0000-4000-8000-000000000001';
 export const TEAM = [
-  { user_id: TEST_USER, email: 'you@example.com', role: 'admin', display_name: 'You (test copy)', job_title: 'Administrator' },
+  { user_id: TEST_USER, email: 'kelvin@example.com', role: 'admin', display_name: 'Kelvin (test copy)', job_title: 'Administrator' },
   { user_id: 'a0000000-0000-4000-8000-000000000002', email: 'hr@example.com', role: 'ops', display_name: 'Example HR lead', job_title: 'Human resources' },
 ];
 export const OPERATIONS_BOARD = 'b0000000-0000-4000-8000-000000000001';
@@ -86,7 +86,7 @@ export function seedRows(today: string): Record<string, Row[]> {
     boards: [{ id: OPERATIONS_BOARD, key: 'operations', name: 'MMD Operations', description: 'Test copy of the operations board', visible_to: ['admin', 'ops', 'leadership'], position: 1, archived: false }],
     tasks: [{
       id: CDS_CARD, source_key: 'cds_check', title: card.title, notes: card.notes, stage: 'todo', status: 'open', work_type: 'task',
-      priority: card.late > 0 ? 'high' : 'normal', position: 1000, labels: [], owner_id: null, due_at: null, completed_at: null,
+      priority: card.late > 0 ? 'high' : 'normal', position: 1000, labels: [], owner_id: TEST_USER, due_at: null, completed_at: null,
       created_by: null, created_at: at(ago(1)), updated_at: at(ago(1)),
     }],
     board_items: [{ board_id: OPERATIONS_BOARD, task_id: CDS_CARD, position: 1000, added_by: null }],

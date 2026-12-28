@@ -157,6 +157,16 @@ grant execute on function proj_mmd.cds_due(date) to authenticated;
 alter table proj_mmd.tasks add column if not exists source_key text;
 create unique index if not exists tasks_source_key on proj_mmd.tasks (source_key) where source_key is not null;
 
+-- Kelvin owns the CDS follow up card. Matched by name on the team, so no login
+-- detail sits in this file. No match, or more than one, leaves it unassigned.
+create or replace function proj_mmd.cds_card_owner() returns uuid
+language sql stable set search_path = '' as $$
+  select case when count(*) = 1 then (array_agg(tr.user_id))[1] end
+  from proj_mmd.team_roles tr left join proj_mmd.profiles p on p.id = tr.user_id
+  where tr.role in ('admin', 'ops') and p.display_name ~* '^kelvin\M'
+$$;
+revoke all on function proj_mmd.cds_card_owner() from public, anon, authenticated;
+
 create or replace function proj_mmd.run_cds_check() returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -192,15 +202,17 @@ begin
     if v_task is null then
       select id into v_board from proj_mmd.boards where key = 'operations' and not archived;
       if v_board is null then return jsonb_build_object('due', n, 'late', n_late, 'card', false); end if;
-      insert into proj_mmd.tasks (title, notes, work_type, priority, stage, position, source_key)
+      insert into proj_mmd.tasks (title, notes, work_type, priority, stage, position, owner_id, source_key)
         values (v_title, v_notes, 'task', case when n_late > 0 then 'high' else 'normal' end, 'todo',
-                (extract(epoch from now()) * 1000)::bigint, 'cds_check')
+                (extract(epoch from now()) * 1000)::bigint, proj_mmd.cds_card_owner(), 'cds_check')
         returning id into v_task;
       insert into proj_mmd.board_items (board_id, task_id, position)
         values (v_board, v_task, (extract(epoch from now()) * 1000)::bigint);
     else
-      -- Finished work reopens. A card someone has moved along keeps its column.
+      -- Finished work reopens. A card someone has moved along keeps its column,
+      -- and one handed to somebody else stays theirs.
       update proj_mmd.tasks set
+        owner_id = coalesce(owner_id, proj_mmd.cds_card_owner()),
         title = v_title, notes = v_notes,
         priority = case when n_late > 0 then 'high' else 'normal' end,
         status = 'open', completed_at = null, updated_at = now(),

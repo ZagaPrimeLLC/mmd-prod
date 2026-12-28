@@ -211,7 +211,7 @@ SQL for the daily check, so change both.
 - Never store a CDS learner ID or any part of a Social Security number. A learner
   ID ends in the last four digits of one. The import drops those columns in the browser.
 - `run_cds_check()` runs at 12:00 UTC through pg_cron. It keeps one card on the
-  Operations board with counts and no names.
+  Operations board with counts and no names. The card belongs to Kelvin until someone reassigns it.
 - Nothing is emailed. The page writes the request for someone to copy and send.
 
 Before release:
@@ -219,7 +219,8 @@ Before release:
 1. Compare the live `employees`, `trainings`, `tasks` and `boards` tables with the
    ones in `tests/staff-cds-db.test.mjs`. Their first migration is not in this repository.
 2. Apply `20261228170000_staff_and_cds_access.sql`, then deploy.
-3. Remove the example records from Employees, then import the staff list. Anyone
+3. Check that Kelvin's profile name in the CRM starts with Kelvin, so the card finds its owner.
+4. Remove the example records from Employees, then import the staff list. Anyone
    imported with no CDS login answer shows as Not checked.
 
 ### Test copy

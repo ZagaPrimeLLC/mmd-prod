@@ -111,6 +111,8 @@ test('the daily check updates one card with counts and no names, and closes it w
   const card = async () => (await api.all('tasks')).filter((t) => t.source_key === 'cds_check');
   assert.equal((await api.runCdsCheck()).ok, true);
   assert.match((await card())[0].title, /5 people/);
+  const kelvin = (await api.all('profiles')).find((p) => p.display_name.startsWith('Kelvin'));
+  assert.equal((await card())[0].owner_id, kelvin.id);
   assert.doesNotMatch(JSON.stringify(await card()), /Avery|Blake|Casey|Harper/);
   for (const [n, action] of [[1, 'no_login'], [5, 'no_login'], [2, 'requested'], [3, 'granted'], [8, 'removal_requested']]) await api.quickCds([id(n)], action);
   assert.match((await api.runCdsCheck()).message, /Nothing is due/);

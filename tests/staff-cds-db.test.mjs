@@ -52,7 +52,9 @@ before(async () => {
     create table proj_mmd.assignments (id uuid primary key default gen_random_uuid(), employee_id uuid references proj_mmd.employees(id));
     create table proj_mmd.boards (id uuid primary key default gen_random_uuid(), key text, archived boolean default false);
     create table proj_mmd.tasks (id uuid primary key default gen_random_uuid(), title text not null, notes text, stage text not null default 'backlog',
-      work_type text, priority text, position bigint, status text default 'open', completed_at timestamptz, updated_at timestamptz default now());
+      work_type text, priority text, position bigint, owner_id uuid references auth.users(id), status text default 'open', completed_at timestamptz, updated_at timestamptz default now());
+    create table proj_mmd.team_roles (user_id uuid primary key references auth.users(id), role text not null);
+    create table proj_mmd.profiles (id uuid primary key references auth.users(id), display_name text);
     create table proj_mmd.board_items (board_id uuid references proj_mmd.boards(id), task_id uuid references proj_mmd.tasks(id), position bigint, primary key (board_id, task_id));
     alter table proj_mmd.employees enable row level security;
     alter table proj_mmd.trainings enable row level security;
@@ -136,6 +138,18 @@ test('the board card: one, counts only, reopened when finished early, closed whe
     insert into proj_mmd.employees (full_name, approved_on) values ('Secret Name', current_date - 30)`);
   assert.throws(() => asRole('leadership', 'select proj_mmd.run_cds_check()'), /operations team/);
   sql('select proj_mmd.run_cds_check()'); // as the schedule runs it
+  const owner = () => sql(`select owner_id from proj_mmd.tasks where source_key = 'cds_check'`);
+  assert.equal(owner(), '', 'nobody by that name on the team yet');
+  const other = '00000000-0000-4000-8000-0000000000bb';
+  sql(`insert into auth.users values ('${other}'); insert into proj_mmd.team_roles values ('${user}', 'admin'), ('${other}', 'ops');
+    insert into proj_mmd.profiles values ('${user}', 'Kelvin Sample'), ('${other}', 'Kelvina Sample')`);
+  sql('select proj_mmd.run_cds_check()');
+  assert.equal(owner(), user);
+  sql(`update proj_mmd.tasks set owner_id = '${other}'`);
+  sql('select proj_mmd.run_cds_check()');
+  assert.equal(owner(), other, 'a card handed to someone else stays theirs');
+  sql('delete from proj_mmd.board_items; delete from proj_mmd.tasks; select proj_mmd.run_cds_check()');
+  assert.equal(owner(), user, 'a new card starts with Kelvin');
   assert.equal(card(), 'CDS follow ups due: 1 person|todo|open|high');
   assert.equal(sql('select count(*) from proj_mmd.board_items'), '1');
   assert.doesNotMatch(sql('select title, notes from proj_mmd.tasks'), /Secret/);
