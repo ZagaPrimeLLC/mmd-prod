@@ -93,7 +93,7 @@ export function RunCheck() {
         <RefreshCw className={`h-3.5 w-3.5 ${pending ? 'animate-spin' : ''}`} /> Run the daily check now
       </button>
       <p role="status" className={`max-w-xs text-xs sm:text-right ${result && !result.ok ? 'text-red-700' : 'text-slate-600'}`}>
-        {result?.text ?? 'It runs by itself every morning.'}
+        {result?.text ?? (process.env.NEXT_PUBLIC_MMD_TEST_COPY === '1' ? 'On the live CRM it runs every morning.' : 'It runs by itself every morning.')}
       </p>
     </div>
   );
