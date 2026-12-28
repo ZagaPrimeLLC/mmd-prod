@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { isYmd, officeDay } from '@/lib/crm/cds';
 
 async function ctx() {
   const supabase = await createClient();
@@ -30,6 +31,11 @@ export async function startOnboarding(form: FormData): Promise<Result> {
 
   const startDate = String(form.get('start_date') ?? '').trim() || null;
 
+  const approvedOn = String(form.get('approved_on') ?? '').trim() || officeDay();
+  if (!isYmd(approvedOn)) return { ok: false, error: 'Check the approval date.' };
+  const priorLogin = String(form.get('prior_login') ?? '');
+  if (!['', 'yes', 'no', 'not_sure'].includes(priorLogin)) return { ok: false, error: 'Choose yes, no or not sure.' };
+
   const { data: emp, error: empErr } = await supabase
     .from('employees')
     .insert({
@@ -39,12 +45,20 @@ export async function startOnboarding(form: FormData): Promise<Result> {
       job_title: String(form.get('job_title') ?? 'Direct Support Professional').slice(0, 120),
       employment: 'onboarding',
       start_date: startDate,
+      approved_on: approvedOn,
+      step: 'approved',
       created_by: user?.id ?? null,
     })
     .select('id')
     .single();
 
   if (empErr || !emp) return { ok: false, error: empErr?.message ?? 'Could not create the record.' };
+
+  // No answer leaves them as Not checked, which the daily check follows up.
+  if (priorLogin) {
+    const { error: cdsErr } = await supabase.from('cds_access').upsert({ employee_id: emp.id, prior_login: priorLogin }, { onConflict: 'employee_id' });
+    if (cdsErr) console.error('cds_access not saved at onboarding', cdsErr.message);
+  }
 
   const dueOn = String(form.get('due_on') ?? '').trim() || null;
 
@@ -64,6 +78,7 @@ export async function startOnboarding(form: FormData): Promise<Result> {
 
   revalidatePath('/dashboard/onboarding');
   revalidatePath('/dashboard/people');
+  revalidatePath('/dashboard/cds');
   return { ok: true, id: assignment.id };
 }
 

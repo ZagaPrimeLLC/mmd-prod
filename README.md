@@ -200,3 +200,24 @@ src/
 | Milestone 4 | Task board · PWA · share-target capture |
 | Milestone 5 | n8n intake · dashboard · WhatsApp digest |
 | Milestone 6 | Adoption review · PHI audit of free-text fields |
+
+## Staff records and CDS access
+
+People holds a record for each member of staff, and CDS access tracks who has a
+College of Direct Support login from another agency and whether MMD has
+secondary access to it. The rules are in `src/lib/crm/cds.ts` and are repeated in
+SQL for the daily check, so change both.
+
+- Never store a CDS learner ID or any part of a Social Security number. A learner
+  ID ends in the last four digits of one. The import drops those columns in the browser.
+- `run_cds_check()` runs at 12:00 UTC through pg_cron. It keeps one card on the
+  Operations board with counts and no names.
+- Nothing is emailed. The page writes the request for someone to copy and send.
+
+Before release:
+
+1. Compare the live `employees`, `trainings`, `tasks` and `boards` tables with the
+   ones in `tests/staff-cds-db.test.mjs`. Their first migration is not in this repository.
+2. Apply `20261228170000_staff_and_cds_access.sql`, then deploy.
+3. Remove the example records from Employees, then import the staff list. Anyone
+   imported with no CDS login answer shows as Not checked.

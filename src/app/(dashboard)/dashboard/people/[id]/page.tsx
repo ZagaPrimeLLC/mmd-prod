@@ -1,0 +1,98 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, GraduationCap, KeyRound, UserCog } from 'lucide-react';
+import PageHeader from '@/components/crm/PageHeader';
+import { Card, CardHead, Notice, Pill } from '@/components/crm/ui';
+import EmployeeForm from '@/components/crm/EmployeeForm';
+import CdsForm from '@/components/crm/CdsForm';
+import TrainingRecords, { type Training } from '@/components/crm/TrainingRecords';
+import { getSession } from '@/lib/crm/session';
+import { canWrite } from '@/lib/crm/nav';
+import { loadTeam } from '@/lib/crm/team';
+import {
+  ALERT_TEXT, EMPLOYMENT_LABELS, PRIOR_LOGIN_LABELS, cdsAlert, cdsMeta, cdsStatus, dayLabel, officeDay, stepLabel,
+  type CdsAccess, type Employee,
+} from '@/lib/crm/cds';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Staff record' };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function Facts({ rows }: { rows: [string, string | null | undefined][] }) {
+  return (
+    <dl className="divide-y divide-slate-100 text-sm">
+      {rows.map(([k, v]) => (
+        <div key={k} className="flex justify-between gap-4 px-5 py-3">
+          <dt className="text-slate-600">{k}</dt><dd className="text-right text-slate-800">{v || 'Not set'}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export default async function EmployeePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!UUID.test(id)) notFound();
+  const { supabase, role } = await getSession();
+  const writes = canWrite(role);
+
+  const { data } = await supabase.from('employees').select('*, trainings(*), cds_access(*)').eq('id', id).maybeSingle();
+  if (!data) notFound();
+
+  const person = data as unknown as Employee & { trainings: Training[]; cds_access: CdsAccess | null };
+  const today = officeDay();
+  const status = cdsMeta(cdsStatus(person, person.cds_access, today));
+  const alert = cdsAlert(person, person.cds_access, today);
+  const trainings = [...person.trainings].sort((a, b) => a.name.localeCompare(b.name));
+  const a = person.cds_access;
+
+  return (
+    <>
+      <PageHeader
+        title={person.full_name}
+        lead={`${person.job_title} · ${EMPLOYMENT_LABELS[person.employment] ?? person.employment} · ${stepLabel(person.step)}`}
+        actions={
+          <Link href="/dashboard/people" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            <ArrowLeft className="h-4 w-4" /> Employees
+          </Link>
+        }
+      />
+      <div className="space-y-6 p-5 sm:p-8">
+        {person.is_example && <Notice>This is an example record, not a real person.</Notice>}
+        {alert && (
+          <Notice tone="warn">
+            <strong>{alert.late ? 'Late' : 'Due'}:</strong> {ALERT_TEXT[alert.kind]}. Due {dayLabel(alert.dueOn)}.
+          </Notice>
+        )}
+        <div className="grid gap-6 xl:grid-cols-3">
+          <div className="space-y-6 xl:col-span-2">
+            <Card>
+              <CardHead title="Details" sub="Employment details only, never anything clinical" icon={UserCog} />
+              {writes
+                ? <EmployeeForm person={person} team={await loadTeam(supabase)} />
+                : <Facts rows={[
+                    ['Email', person.email], ['Mobile', person.phone], ['Approved on', dayLabel(person.approved_on)],
+                    ['Start date', dayLabel(person.start_date)], ['Last day', dayLabel(person.ended_on)],
+                  ]} />}
+            </Card>
+            <Card>
+              <CardHead title="Training" sub="What they completed and when it runs out. Never a medical result" icon={GraduationCap} />
+              <TrainingRecords employeeId={person.id} rows={trainings} canWrite={writes} today={today} />
+            </Card>
+          </div>
+          <Card className="self-start">
+            <CardHead title="CDS access" sub="College of Direct Support" icon={KeyRound} action={<Pill tone={status.tone}>{status.label}</Pill>} />
+            {writes
+              // The key remounts the form when a save changes the record, so it never shows old dates.
+              ? <CdsForm key={JSON.stringify(a)} employeeId={person.id} access={a} />
+              : <Facts rows={[
+                  ['Login from another agency', a?.prior_login ? PRIOR_LOGIN_LABELS[a.prior_login] : 'Not asked yet'], ['Agency', a?.other_agency],
+                  ['Requested', dayLabel(a?.requested_on)], ['Granted', dayLabel(a?.granted_on)], ['Removal requested', dayLabel(a?.removal_requested_on)],
+                ]} />}
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}
