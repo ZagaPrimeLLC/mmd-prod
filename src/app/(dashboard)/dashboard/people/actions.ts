@@ -20,7 +20,7 @@ export type Result = { ok: true; id?: string; message?: string } | { ok: false; 
 
 const NO_WRITE = 'Your role can see staff records but cannot change them.';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const PRIVATE = 'That looks like a Social Security number or a CDS learner ID. Keep those in the employee file, not here.';
+const PRIVATE = 'That looks like a Social Security number or a CDS UserID (learner ID). Keep those in the employee file, not here.';
 
 function touched(id?: string) {
   for (const p of ['/dashboard', '/dashboard/people', '/dashboard/cds', '/dashboard/training', '/dashboard/onboarding']) revalidatePath(p);

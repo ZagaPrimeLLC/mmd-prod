@@ -51,7 +51,7 @@ export default function CdsForm({ employeeId, access }: { employeeId: string; ac
         </div>
       </div>
       <p className="text-xs leading-relaxed text-slate-500">
-        Never add the CDS learner ID here. It ends in the last four digits of their Social Security number.
+        Never add their CDS UserID or verification code here. Both hold the last four digits of their Social Security number.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className={PRIMARY}>

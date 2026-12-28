@@ -145,7 +145,7 @@ export default function StaffImport({ today }: { today: string }) {
         <section className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="flex items-center gap-2 font-bold text-navy-deep"><ShieldCheck className="h-4 w-4 text-emerald-600" /> Keep these out</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Social Security numbers, CDS learner IDs, dates of birth, home addresses, health details and anything about clients.
+            Social Security numbers, CDS UserIDs and verification codes, dates of birth, home addresses, health details and anything about clients.
           </p>
         </section>
       </aside>

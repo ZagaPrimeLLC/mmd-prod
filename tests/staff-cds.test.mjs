@@ -47,16 +47,17 @@ test('requests go out Monday, Wednesday or Friday before noon, New Jersey time',
 
 test('the email leaves the private numbers as blanks', () => {
   const email = cds.cdsEmail('request', ['Avery Example']);
-  assert.match(email, /Avery Example, last four of SSN \[0000\], CDS Learner ID \[ID\]/);
-  assert.match(cds.cdsEmail('removal', ['Avery Example']), /Secondary Access Removal/);
+  assert.match(cds.cdsEmail('request', ['Avery Example', 'Blake Example']),
+    /\n\nFull name: Avery Example\nUserID: \nVerification Code: \n\nFull name: Blake Example\nUserID: \nVerification Code: \n\nThank you/);
+  assert.match(cds.cdsEmail('removal', ['Avery Example']), /Secondary Access Removal[^]*1\. Avery Example, last four of SSN \[0000\], CDS Learner ID \[ID\]/);
   assert.doesNotMatch(email, /[\u2013\u2014]/);
 });
 
 test('private columns are never read out of the file', () => {
-  const headings = ['Name', 'SSN', 'Learner ID', 'Last 4 of SSN', 'Date of birth', 'Home address', 'Health notes', 'Client assigned', 'Email', 'Shirt size'];
+  const headings = ['Name', 'SSN', 'Learner ID', 'Last 4 of SSN', 'Date of birth', 'Home address', 'Health notes', 'Client assigned', 'UserID', 'Verification Code', 'Email', 'Shirt size'];
   const plan = planColumns(headings);
   assert.deepEqual(plan.filter((p) => p.as).map((p) => p.heading), ['Name', 'Email']);
-  assert.deepEqual(plan.filter((p) => p.private).map((p) => p.heading), headings.slice(1, 8));
+  assert.deepEqual(plan.filter((p) => p.private).map((p) => p.heading), headings.slice(1, 10));
 });
 
 test('the blank template maps every column to itself', () => {

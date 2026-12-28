@@ -208,8 +208,9 @@ College of Direct Support login from another agency and whether MMD has
 secondary access to it. The rules are in `src/lib/crm/cds.ts` and are repeated in
 SQL for the daily check, so change both.
 
-- Never store a CDS learner ID or any part of a Social Security number. A learner
-  ID ends in the last four digits of one. The import drops those columns in the browser.
+- Never store a CDS UserID (learner ID), a verification code or any part of a Social
+  Security number. The first two hold its last four digits. The import drops those
+  columns in the browser, and the request email leaves them blank.
 - `run_cds_check()` runs at 12:00 UTC through pg_cron. It keeps one card on the
   Operations board with counts and no names. The card belongs to Kelvin until someone reassigns it.
 - Nothing is emailed. The page writes the request for someone to copy and send.

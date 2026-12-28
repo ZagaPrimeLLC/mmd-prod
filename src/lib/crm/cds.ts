@@ -158,13 +158,16 @@ export function isNewHire(e: Person, today: string): boolean {
 }
 
 /**
- * The email to CDS, ready to copy. Social Security digits and learner IDs stay
- * as blanks on purpose: they are filled in from the employee file, in the
- * email, and never stored here.
+ * The email to CDS, ready to copy. The UserID (CDS also calls it the Learner ID)
+ * and the verification code both hold the last four Social Security digits, so
+ * they stay blank on purpose: filled in from the employee file, in the email,
+ * and never stored here.
  */
 export function cdsEmail(kind: 'request' | 'removal', names: string[]): string {
   const removal = kind === 'removal';
-  const lines = names.map((n, i) => `${i + 1}. ${n}, last four of SSN [0000], CDS Learner ID [ID]`);
+  const lines = removal
+    ? names.map((n, i) => `${i + 1}. ${n}, last four of SSN [0000], CDS Learner ID [ID]`)
+    : names.map((n) => `Full name: ${n}\nUserID: \nVerification Code: `).join('\n\n').split('\n');
   return [
     `Subject: ${removal ? 'Request for Secondary Access Removal' : 'Request for Secondary Access'}`,
     '',

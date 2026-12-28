@@ -21,7 +21,7 @@ export type StaffRow = Partial<Record<StaffColumn, string>>;
 
 /** Columns that must never leave the person's own computer. */
 const PRIVATE_HEADING =
-  /ssn|social|last[ _]*(4|four)|learner|verification|birth|\bdob\b|\bage\b|gender|diagnos|medic|health|allerg|disab|patient|client|participant|address|bank|account|routing|pass(word|port)|immigra|citizen|visa|licen[cs]e[ _]*(no|num|#)/i;
+  /ssn|social|last[ _]*(4|four)|learner|user[ _]*(id|name)|verification|birth|\bdob\b|\bage\b|gender|diagnos|medic|health|allerg|disab|patient|client|participant|address|bank|account|routing|pass(word|port)|immigra|citizen|visa|licen[cs]e[ _]*(no|num|#)/i;
 
 export type ColumnPlan = { heading: string; as: StaffColumn | null; private: boolean };
 
