@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Check, Copy, Mail, MessageSquare, X } from 'lucide-react';
 import { logContact, type Result } from '@/app/(dashboard)/dashboard/follow-ups/actions';
-import { mailLink, replies, textLink } from '@/lib/crm/replies';
+import { PUBLIC_SITE, mailLink, replies, textLink } from '@/lib/crm/replies';
 import { site } from '@/lib/site';
 import { FIELD, LABEL } from '@/components/crm/form';
 
@@ -16,7 +16,7 @@ export default function ReplyBox({
   id: string; name: string; email: string | null; phone: string | null; careers: boolean; disabled: boolean;
   run: (fn: () => Promise<Result>) => void; close: () => void;
 }) {
-  const list = replies(name, site.phone, site.url, careers);
+  const list = replies(name, site.phone, PUBLIC_SITE, careers);
   const [reply, setReply] = useState(list[0]);
   const [opened, setOpened] = useState<'email' | 'text' | null>(null);
   const [copied, setCopied] = useState(false);

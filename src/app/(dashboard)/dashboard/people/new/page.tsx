@@ -28,7 +28,7 @@ export default async function NewEmployeePage({ searchParams }: { searchParams: 
   const packs = (workflows ?? []) as { id: string; name: string }[];
   return (
     <>
-      <PageHeader title="Add staff" lead="Employment details only. To add someone new and send them their onboarding pack at the same time, use Onboarding instead." />
+      <PageHeader title="Add staff" lead="Employment details only. You can prepare their onboarding pack at the same time." />
       <div className="max-w-3xl p-5 sm:p-8">
         {writes
           ? <Card><CardHead title="Details" sub={from ? 'Filled in from their application. Check it, then add the dates.' : undefined} /><EmployeeForm person={null} team={await loadTeam(supabase)} from={from} packs={packs} today={officeDay()} /></Card>

@@ -4,6 +4,9 @@
  * the words are not kept. An answer never asks for health details, and never
  * repeats what the person wrote.
  */
+/** Where families read the website. Not site.url, which can be the CRM's own address. */
+export const PUBLIC_SITE = 'https://www.mmdcommunitycare.com';
+
 export type Reply = { key: string; label: string; subject: string; body: string };
 
 export function replies(name: string, phone: string, site: string, careers: boolean): Reply[] {
