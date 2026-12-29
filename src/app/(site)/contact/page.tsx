@@ -20,7 +20,7 @@ export default function ContactPage() {
         title="Book a free consultation"
         lead="Pick a time or leave your number, and we will call you. We talk through what you need on the phone, not in a form."
         image="/images/office-phone.jpg"
-        imageAlt="An MMD support worker talking with a client at home"
+        imageAlt="A support worker taking notes on a phone call at an office desk"
       />
 
       <section className="bg-white py-16 md:py-20">

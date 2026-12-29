@@ -19,7 +19,7 @@ export default function TestimonialsPage() {
         title="Tell us how we are doing"
         lead="Families, support coordinators and our own team: your experience helps us improve."
         image="/images/sidewalk.jpg"
-        imageAlt="An MMD support worker accompanying a client in the community"
+        imageAlt="A support worker walking beside a man who uses a walker"
       />
 
       <section className="bg-white py-16 md:py-20">

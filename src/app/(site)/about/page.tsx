@@ -20,7 +20,7 @@ export default function AboutPage() {
         title="Care built around the person, not the paperwork"
         lead="We are a New Jersey DDD approved statewide provider of community support, respite and individual support for adults with disabilities."
         image="/images/kitchen.jpg"
-        imageAlt="An MMD support worker and a client preparing a meal together at home"
+        imageAlt="A support worker and a man chopping vegetables together in a kitchen"
       />
 
       <section className="bg-white py-16 md:py-20">
@@ -46,7 +46,7 @@ export default function AboutPage() {
           </div>
           <Image
             src="/images/kitchen.jpg"
-            alt="An MMD support worker and a client preparing a meal together"
+            alt="A support worker and a man chopping vegetables together in a kitchen"
             width={1200}
             height={900}
             sizes="(min-width: 768px) 50vw, 100vw"

@@ -8,7 +8,7 @@ export default function CareersBand() {
         <div className="grid items-center gap-12 md:grid-cols-2">
           <Image
             src="/images/garden.jpg"
-            alt="An MMD support worker and a client having tea in the garden"
+            alt="A support worker and a woman laughing over mugs of tea in a garden"
             width={800}
             height={600}
             sizes="(min-width: 768px) 50vw, 100vw"

@@ -20,7 +20,7 @@ export default function ServicesPage() {
         title="Support that fits the person"
         lead="The State of New Jersey Division of Developmental Disabilities has approved our agency to provide community-based support, respite and individual support to adults with disabilities."
         image="/images/games.jpg"
-        imageAlt="An MMD support worker accompanying a client in the community"
+        imageAlt="A support worker playing a board game with two adults"
       />
 
       <section className="bg-white py-16 md:py-20">

@@ -19,7 +19,7 @@ export default function MissionPage() {
         title="Why we do what we do"
         lead="We believe in treating our clients with compassion and respect."
         image="/images/reading.jpg"
-        imageAlt="An MMD support worker talking with a client at home"
+        imageAlt="A support worker reading a book with a woman at a table"
       />
 
       <section className="bg-white py-16 md:py-20">

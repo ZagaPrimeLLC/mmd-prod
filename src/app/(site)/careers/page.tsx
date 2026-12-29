@@ -49,7 +49,7 @@ export default async function CareersPage() {
         title="Better care starts with you"
         lead="Join a team of dedicated Direct Support Professionals making a real difference in the lives of adults with special needs across New Jersey."
         image="/images/training.jpg"
-        imageAlt="MMD Direct Support Professionals outside the South Plainfield office"
+        imageAlt="A trainer at a flip chart speaking with a table of support workers"
       />
 
       {/* ── Open positions ─────────────────────────────────────────── */}
@@ -134,7 +134,7 @@ export default async function CareersPage() {
           </div>
           <Image
             src="/images/team-office.jpg"
-            alt="MMD Direct Support Professionals outside the South Plainfield office"
+            alt="Five support workers in navy polo shirts standing outside an office"
             width={1200}
             height={900}
             sizes="(min-width: 1024px) 50vw, 100vw"

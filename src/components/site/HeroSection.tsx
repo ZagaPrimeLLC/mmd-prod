@@ -14,7 +14,7 @@ export default function HeroSection() {
       <div className="absolute inset-0">
         <Image
           src="/images/home-hero.jpg"
-          alt="An MMD support worker talking with a client in his own living room"
+          alt="A support worker talking with a man on his sofa"
           fill
           priority
           sizes="100vw"
