@@ -1,4 +1,5 @@
 import { addDays, cdsAlert, type CdsAccess, type Employee } from '../crm/cds';
+import { COURSES, courseFromName, type CourseKey } from '../crm/courses';
 import type { Row } from './store';
 
 /** TEST COPY ONLY. Made up people, with dates that move so there is always something due. */
@@ -79,10 +80,12 @@ export function seedRows(today: string): Record<string, Row[]> {
     id: `a2000000-0000-4000-8000-${String(n).padStart(12, '0')}`, user_id: TEST_USER, kind, about, n: count, created_at, read_at: read ? created_at : null,
   });
 
-  const training = (n: number, who: number, name: string, provider: string, status: string, completed_on: string | null, expires_on: string | null): Row => ({
-    id: `f0000000-0000-4000-8000-${String(n).padStart(12, '0')}`, employee_id: id(who), name, provider, status, completed_on, expires_on,
-  });
   const CDS = 'College of Direct Support';
+  const training = (n: number, who: number, name: string, provider: string, status: string, completed_on: string | null, expires_on: string | null): Row => ({
+    id: `f0000000-0000-4000-8000-${String(n).padStart(12, '0')}`, employee_id: id(who), name, provider, status, completed_on, expires_on, course: courseFromName(name),
+  });
+  let made = 100;
+  const finished = (who: number, days: number, ...keys: CourseKey[]) => keys.map((key) => training(++made, who, COURSES.find((c) => c.key === key)!.label, CDS, 'complete', ago(days), null));
   const card = cdsCard(employees, new Map(cds.map((c) => [c.employee_id, c])), today);
 
   return {
@@ -104,6 +107,7 @@ export function seedRows(today: string): Record<string, Row[]> {
       request(5, 'Sage', { status: 'confirmed', requested_slot: `${addDays(today, 3)}T16:00:00.000Z`, notes: null, created_at: at(ago(2)), answered_at: `${ago(2)}T18:00:00.000Z` }),
     ],
     team_alerts: [
+      alert(5, 'course', 6, null, `${ago(1)}T12:20:00.000Z`),
       alert(1, 'license', 2, null, `${ago(1)}T12:10:00.000Z`),
       alert(2, 'unanswered', 1, null, `${ago(1)}T13:00:00.000Z`),
       alert(3, 'application', 3, null, `${ago(1)}T18:40:00.000Z`),
@@ -116,6 +120,10 @@ export function seedRows(today: string): Record<string, Row[]> {
       training(3, 6, 'CPR and First Aid', 'Example provider', 'complete', ago(700), addDays(today, 30)),
       training(4, 6, 'Failure to Report', CDS, 'assigned', null, null),
       training(5, 7, 'CPR and First Aid', 'Example provider', 'complete', ago(740), ago(10)),
+      ...finished(3, 3, 'danielles_law', 'komninos', 'orientation'),
+      ...finished(4, 8, 'danielles_law', 'komninos', 'incident_reporting', 'orientation'),
+      ...finished(6, 200, 'danielles_law', 'komninos', 'incident_reporting', 'orientation', 'pane', 'hipaa'),
+      ...finished(6, 358, 'fire', 'universal_precautions'),
       training(6, 7, 'Failure to Report', CDS, 'complete', ago(20), null),
     ],
     boards: [{ id: OPERATIONS_BOARD, key: 'operations', name: 'MMD Operations', description: 'Test copy of the operations board', visible_to: ['admin', 'ops', 'leadership'], position: 1, archived: false }],
