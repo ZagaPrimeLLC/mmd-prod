@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import LegalLayout, { Section, Confirm } from '@/components/site/LegalLayout';
+import LegalLayout, { Section } from '@/components/site/LegalLayout';
 import { site, legal } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -20,8 +20,8 @@ export default function PrivacyPage() {
       <Section heading="What this policy covers">
         <p>
           This policy applies to {site.legalName} and to this website only. It explains what we
-          collect when you fill in a form, request an appointment, apply for a job, or use the chat
-          assistant on this site.
+          collect when you visit, fill in a form, request an appointment, apply for a job, join our
+          email list, or use the chat assistant on this site.
         </p>
         <p>
           If you are a client or the family of a client, the health information we hold about care
@@ -51,25 +51,30 @@ export default function PrivacyPage() {
       </Section>
 
       <Section heading="What we collect">
-        <p>We collect only what you choose to type or attach. In practice that is:</p>
+        <p>What you type or attach:</p>
         <ul className="list-disc space-y-2 pl-6">
           <li>
-            <strong>Contact and consultation requests.</strong> Your name, email address, phone
-            number, the reason you are reaching out, and anything else you write in the message
-            field.
+            <strong>Call back requests.</strong> Your name, a phone number or an email address, and
+            the best time to call if you choose one. The form has no message box, so that nobody has
+            to write about health or care needs here.
           </li>
           <li>
-            <strong>Appointment requests.</strong> The date and time you selected, plus the contact
-            details above.
+            <strong>Appointment requests.</strong> Your name, phone number, email address, and the
+            date and time you picked.
           </li>
           <li>
-            <strong>Job applications.</strong> Your name, email address, phone number, the position
-            you applied for, what you wrote about your experience, and a resume file if you attach
-            one.
+            <strong>Chat assistant.</strong> Your name, a phone number or an email address, and
+            whether you are asking about work or as a support coordinator. We do not save the other
+            choices you make in the chat.
           </li>
           <li>
-            <strong>Chat assistant.</strong> The path you took through the assistant and any contact
-            details you chose to share so that we can follow up.
+            <strong>Job applications.</strong> Your name, email address, phone number, the town or
+            area you give, your availability, whether you hold CPR and First Aid certification,
+            whether you drive, what you write about your experience, and a resume if you attach one.
+          </li>
+          <li>
+            <strong>Email updates.</strong> Your email address, if you join the list. To leave it,
+            call or email us and we will take you off.
           </li>
         </ul>
         <p>
@@ -78,17 +83,30 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <Section heading="Cookies and tracking">
+      <Section heading="How we learn where visitors come from">
         <p>
-          The public pages of this website set no cookies. There is no advertising network, no
-          social media pixel, no session recording, and no cross site tracking on this site. We do
-          not respond differently to a Do Not Track signal because we do not track you in the first
-          place.
+          The first time you open this website, it saves a short note in your own browser. The note
+          holds the date, the first page you opened, the website that sent you here, and any
+          campaign or advertising reference that was in the link you followed. It does not hold your
+          name. If you send us a form, the note is saved with it, so that we know which outreach is
+          working. You can remove it at any time by clearing this website&apos;s data in your
+          browser.
         </p>
         <p>
-          Cookies are used in one place only: the private staff dashboard at /dashboard, where a
-          sign in cookie keeps an authorized MMD employee signed in. That cookie is never set for a
-          member of the public browsing this site.
+          When you send a form, we also save which button or page on this website led you to it.
+        </p>
+      </Section>
+
+      <Section heading="Cookies">
+        <p>
+          The public pages of this website set no cookies. There is no advertising network, no
+          social media pixel, no session recording, and no tracking of what you do on other
+          websites. Because of that, the site works the same way whether or not your browser sends a
+          Do Not Track signal.
+        </p>
+        <p>
+          Cookies are used in one place only: the private staff area, where a sign in cookie keeps
+          an authorized MMD employee signed in.
         </p>
         <p>
           Our hosting provider keeps standard server logs, which include the internet address of the
@@ -99,9 +117,10 @@ export default function PrivacyPage() {
       <Section heading="How we use what you send">
         <p>We use the information you submit to:</p>
         <ul className="list-disc space-y-2 pl-6">
-          <li>Answer your question and return your call or email.</li>
+          <li>Call or email you back.</li>
           <li>Schedule and confirm a consultation or an office appointment.</li>
           <li>Review and progress a job application, including contacting you about the role.</li>
+          <li>Send occasional updates, if you joined the email list.</li>
           <li>Keep a record of the request so that nothing is missed.</li>
           <li>Meet our obligations as a New Jersey approved provider.</li>
         </ul>
@@ -122,8 +141,8 @@ export default function PrivacyPage() {
             <strong>Vercel</strong> hosts and serves this website.
           </li>
           <li>
-            <strong>Supabase</strong> stores form submissions, appointment requests and job
-            applications in a database hosted in the United States.
+            <strong>Supabase</strong> stores call back requests, appointment requests, job
+            applications, resumes and the email list.
           </li>
         </ul>
         <p>
@@ -150,9 +169,9 @@ export default function PrivacyPage() {
       <Section heading="How long we keep it">
         <p>
           We keep an inquiry or appointment request for as long as we need it to respond and to keep
-          an accurate record of our operations. We keep job applications and resumes for{' '}
-          <Confirm>[MMD to confirm the retention period]</Confirm>, after which they are deleted,
-          except where a longer period is required by employment or provider record keeping rules.
+          an accurate record of our operations. We keep job applications and resumes for as long as we
+          need them for hiring and to meet employment and provider record keeping rules. You can ask
+          us to delete yours, and we will unless one of those rules requires us to keep it.
         </p>
       </Section>
 

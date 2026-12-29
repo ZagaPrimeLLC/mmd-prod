@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import LegalLayout, { Section, Confirm } from '@/components/site/LegalLayout';
+import LegalLayout, { Section } from '@/components/site/LegalLayout';
 import { site, legal } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -61,21 +61,20 @@ export default function NondiscriminationPage() {
       </Section>
 
       <Section heading="Notice of availability of language assistance">
-        <p className="text-sm text-gray-600">
-          <Confirm>
-            MMD to confirm this list against the current HHS Office for Civil Rights table of the 15
-            languages most commonly spoken by people with limited English proficiency in New Jersey,
-            and to replace each line with the official translated tagline OCR publishes for that
-            language.
-          </Confirm>
+        <p>
+          If you use one of these languages, or any other, tell us which one and we will arrange an
+          interpreter or a translation at no cost to you.
         </p>
         <ul className="grid gap-2 sm:grid-cols-2">
           {legal.languages.map((lang) => (
             <li
-              key={lang}
+              key={lang.code}
               className="rounded-lg border border-gray-200 bg-cream px-4 py-3 text-sm text-gray-700"
             >
-              <span className="font-semibold text-navy">{lang}</span>
+              <span className="font-semibold text-navy">
+                <span lang={lang.code} dir="auto">{lang.name}</span>
+                {lang.english !== lang.name && ` (${lang.english})`}
+              </span>
               <span className="mt-1 block">
                 Language assistance services are available free of charge. Call {site.phone}.
               </span>
@@ -87,8 +86,8 @@ export default function NondiscriminationPage() {
       <Section heading="How to raise a concern">
         <p>
           If you believe we failed to provide these services, or discriminated in any of the ways
-          described above, you can file a grievance with our {legal.civilRightsCoordinator.title},{' '}
-          <Confirm>{legal.civilRightsCoordinator.name}</Confirm>, at {site.address.street},{' '}
+          described above, you can file a grievance with our {legal.civilRightsCoordinator.title}{' '}
+          at {site.address.street},{' '}
           {site.address.city}, {site.address.state} {site.address.zip}, by phone at{' '}
           <a href={site.phoneHref} className="font-semibold text-navy underline">
             {site.phone}

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import LegalLayout, { Section, Confirm } from '@/components/site/LegalLayout';
+import LegalLayout, { Section } from '@/components/site/LegalLayout';
 import { site, legal } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -62,6 +62,21 @@ export default function NoticeOfPrivacyPracticesPage() {
           person you involve in your care or in payment for your care, and in a disaster relief
           situation.
         </p>
+        <p>
+          Once we share health information as this notice allows, the person or organization that
+          receives it may share it again, and federal privacy law may no longer protect it.
+        </p>
+      </Section>
+
+      <Section heading="Substance use disorder treatment records">
+        <p>
+          Some substance use disorder treatment records have extra protection under a federal law
+          called 42 CFR Part 2. If we receive records covered by that law, we will not use or share
+          them, or testimony about what they say, in a civil, criminal, administrative or
+          legislative proceeding against you unless you give written consent or a court orders it
+          after notice and an opportunity to be heard. A court order must come with a subpoena or a
+          similar legal requirement before we act on it.
+        </p>
       </Section>
 
       <Section heading="When we need your written permission">
@@ -122,8 +137,7 @@ export default function NoticeOfPrivacyPracticesPage() {
           </li>
         </ul>
         <p>
-          To exercise any of these rights, contact our {legal.privacyOfficer.title},{' '}
-          <Confirm>{legal.privacyOfficer.name}</Confirm>, at{' '}
+          To exercise any of these rights, contact our {legal.privacyOfficer.title} at{' '}
           <a href={site.phoneHref} className="font-semibold text-navy underline">
             {site.phone}
           </a>{' '}

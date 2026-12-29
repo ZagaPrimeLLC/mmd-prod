@@ -58,7 +58,7 @@ export default function NewsletterSignup() {
           required
           autoComplete="email"
           placeholder="you@example.com"
-          className="min-w-0 flex-1 rounded-lg border border-white/25 bg-white/10 px-3 py-2.5 text-sm text-white placeholder:text-gray-400"
+          className="min-w-0 flex-1 rounded-lg border border-white/25 bg-white/10 px-3 py-2.5 text-sm text-white placeholder:text-gray-300"
         />
         <button
           type="submit"
@@ -74,8 +74,8 @@ export default function NewsletterSignup() {
           <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />{error}
         </p>
       )}
-      <p className="mt-2 text-xs text-gray-400">
-        No health information, ever. Unsubscribe any time.{' '}
+      <p className="mt-2 text-xs text-gray-300">
+        We only keep your email address. To leave the list, call or email us.{' '}
         <Link href="/privacy" className="underline hover:text-white">Privacy Policy</Link>.
       </p>
     </form>

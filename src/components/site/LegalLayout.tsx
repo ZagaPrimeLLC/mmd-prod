@@ -2,14 +2,6 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { site } from '@/lib/site';
 
-export function Confirm({ children }: { children: ReactNode }) {
-  return (
-    <span className="rounded bg-gold/20 px-1.5 py-0.5 font-semibold text-navy ring-1 ring-gold/50">
-      {children}
-    </span>
-  );
-}
-
 export function Section({ heading, children }: { heading: string; children: ReactNode }) {
   return (
     <section className="mt-10 first:mt-0">

@@ -10,7 +10,7 @@ export const site = {
   phoneHref: 'tel:+17328017683',
   email: 'info@mmdcommunitycare.com',
   address: { street: '2950 Hamilton Blvd', city: 'South Plainfield', state: 'NJ', zip: '07080' },
-  walkIn: 'Tuesdays and Thursdays, 11am to 4pm',
+  walkIn: 'Tuesdays and Thursdays, 10am to 2pm',
   // Set at build time in next.config.mjs (Vercel's production domain).
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://mmd-prod.vercel.app',
   logo: '/brand/mmd-logo.png',
@@ -94,17 +94,16 @@ export const values = [
 ] as const;
 
 /**
- * Dates and contacts used by the legal and compliance pages.
- * Anything marked "confirm" is shown highlighted on the page until MMD fills it in.
+ * Dates and contacts used by the legal and compliance pages. Contacts are given
+ * by title, so the pages stay right when the person in the role changes.
+ * Set the date to the day a changed notice goes live.
  */
 export const legal = {
-  effective: 'September 29, 2026',
+  effective: 'December 29, 2026',
   privacyOfficer: {
-    name: '[MMD to confirm the Privacy Officer name]',
     title: 'Privacy Officer',
   },
   civilRightsCoordinator: {
-    name: '[MMD to confirm the Civil Rights Coordinator name]',
     title: 'Civil Rights Coordinator',
   },
   /**
@@ -114,20 +113,20 @@ export const legal = {
    * from the HHS Office for Civil Rights before relying on it.
    */
   languages: [
-    'Español (Spanish)',
-    'Português (Portuguese)',
-    '한국어 (Korean)',
-    '中文 (Chinese)',
-    'ગુજરાતી (Gujarati)',
-    'हिन्दी (Hindi)',
-    'Polski (Polish)',
-    'العربية (Arabic)',
-    'Italiano (Italian)',
-    'Tagalog',
-    'Русский (Russian)',
-    'Kreyòl Ayisyen (Haitian Creole)',
-    'اردو (Urdu)',
-    'Tiếng Việt (Vietnamese)',
-    'বাংলা (Bengali)',
+    { code: 'es', name: 'Español', english: 'Spanish' },
+    { code: 'pt', name: 'Português', english: 'Portuguese' },
+    { code: 'ko', name: '한국어', english: 'Korean' },
+    { code: 'zh', name: '中文', english: 'Chinese' },
+    { code: 'gu', name: 'ગુજરાતી', english: 'Gujarati' },
+    { code: 'hi', name: 'हिन्दी', english: 'Hindi' },
+    { code: 'pl', name: 'Polski', english: 'Polish' },
+    { code: 'ar', name: 'العربية', english: 'Arabic' },
+    { code: 'it', name: 'Italiano', english: 'Italian' },
+    { code: 'tl', name: 'Tagalog', english: 'Tagalog' },
+    { code: 'ru', name: 'Русский', english: 'Russian' },
+    { code: 'ht', name: 'Kreyòl Ayisyen', english: 'Haitian Creole' },
+    { code: 'ur', name: 'اردو', english: 'Urdu' },
+    { code: 'vi', name: 'Tiếng Việt', english: 'Vietnamese' },
+    { code: 'bn', name: 'বাংলা', english: 'Bengali' },
   ],
 } as const;
