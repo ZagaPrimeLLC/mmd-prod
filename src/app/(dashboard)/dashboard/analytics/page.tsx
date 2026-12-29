@@ -28,7 +28,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       {!since && <Notice>Counting has started. The first visit will show here within a few seconds.</Notice>}
       {young && <Notice>Counting began on {since.toLocaleDateString('en-US', { timeZone: TZ, month: 'long', day: 'numeric' })}, so this period is not complete yet.</Notice>}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
         <Figure label="Visits" value={now.visits.toLocaleString()} now={now.visits} before={before.visits} />
         <Figure label="Pages viewed" value={now.views.toLocaleString()} now={now.views} before={before.views} />
         <Figure label="Time per visit" value={duration(now.visits ? now.seconds / now.visits : 0)}
@@ -37,6 +37,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <Figure label="Requests sent" value={now.requests.toLocaleString()} now={now.requests} before={before.requests}
           note={`${pct(now.requests, now.visits)} of visits, plus ${now.careers.toLocaleString()} job ${now.careers === 1 ? 'application' : 'applications'}`} />
       </div>
+
+      <p className="-mt-3 text-xs text-slate-500">Up and down are against the {range.days} days before.</p>
 
       <Panel title="Visits over time" sub="Point at the chart, or use the arrow keys, to read each one">
         <Trend points={series(range, report.days)} unit={range.days > 90 ? 'week' : 'day'} />

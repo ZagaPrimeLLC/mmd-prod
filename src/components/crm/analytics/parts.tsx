@@ -49,9 +49,9 @@ export const NotLoaded = () => <Notice tone="warn">The counts could not be loade
 export function Figure({ label, value, note, now, before }: { label: string; value: string; note?: string; now?: number; before?: number }) {
   const d = now === undefined || before === undefined ? null : delta(now, before);
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-5 py-4">
+    <div className="rounded-xl border border-slate-200 bg-white px-4 py-3.5 last:odd:col-span-2 sm:px-5 sm:py-4 xl:last:odd:col-span-1">
       <p className="text-xs font-semibold text-slate-600">{label}</p>
-      <p className="mt-1.5 text-3xl font-bold tracking-tight text-navy-deep">{value}</p>
+      <p className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-navy-deep">{value}</p>
       {d && (
         <p className={`mt-1 text-xs font-medium ${d.dir === 'up' ? 'text-emerald-700' : d.dir === 'down' ? 'text-red-700' : 'text-slate-500'}`}>
           {d.dir === 'up' ? '▲ ' : d.dir === 'down' ? '▼ ' : ''}{d.text}
