@@ -12,7 +12,7 @@ const nav = [
   { href: '/mission', label: 'Mission' },
   { href: '/services', label: 'Services' },
   { href: '/careers', label: 'Careers' },
-  { href: '/contact', label: 'Contact', children: [{ href: '/contact/testimonials', label: 'Testimonials' }] },
+  { href: '/contact', label: 'Contact', children: [{ href: '/contact/testimonials', label: 'Share your experience' }] },
 ] satisfies { href: string; label: string; children?: { href: string; label: string }[] }[];
 
 export default function SiteHeader() {
