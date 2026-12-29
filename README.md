@@ -200,3 +200,24 @@ src/
 | Milestone 4 | Task board · PWA · share-target capture |
 | Milestone 5 | n8n intake · dashboard · WhatsApp digest |
 | Milestone 6 | Adoption review · PHI audit of free-text fields |
+
+## Staff records and CDS access
+
+People holds a record for each member of staff, and CDS access tracks who has a
+College of Direct Support login from another agency and whether MMD has
+secondary access to it. The rules are in `src/lib/crm/cds.ts` and are repeated in
+SQL for the daily check, so change both.
+
+- Never store a CDS UserID (learner ID), a verification code or any part of a Social
+  Security number. The first two hold its last four digits. The import drops those
+  columns in the browser, and the request email leaves them blank.
+- `run_cds_check()` runs at 12:00 UTC through pg_cron, and after any change to staff or CDS records. It keeps one card on the
+  Operations board with counts and no names. The card belongs to Kelvin until someone reassigns it.
+- Nothing is emailed. The page writes the request for someone to copy and send.
+
+Someone added with no job title shows as Job title not set. Anyone with no CDS login
+answer shows as Not checked, and is due the same day.
+
+Released with `20261228170000_staff_and_cds_access.sql`, applied before the pages were
+deployed. To go back, promote the earlier deployment in Vercel, then run
+`supabase/rollback/20261228170000_staff_and_cds_access.sql`.
