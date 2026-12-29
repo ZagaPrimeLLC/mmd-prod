@@ -23,6 +23,12 @@ export async function proxy(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
+  // Marks a signed in team browser, so the team's own visits to the website are not
+  // counted. /api/t reads it, and it opens nothing.
+  if (user && !request.cookies.has('mmd_staff')) {
+    response.cookies.set('mmd_staff', '1', { path: '/', maxAge: 60 * 60 * 24 * 180, sameSite: 'lax', httpOnly: true, secure: process.env.NODE_ENV === 'production' });
+  }
+
   if (!user && request.nextUrl.pathname.startsWith('/dashboard')) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';

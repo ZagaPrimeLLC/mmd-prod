@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, KanbanSquare, UserCheck, Inbox, Users,
-  GraduationCap, KeyRound, Route, History, CircleUser, Settings, Contact2, Briefcase, FileUp, UserCog,
+  GraduationCap, KeyRound, Route, History, CircleUser, Settings, Contact2, Briefcase, FileUp, UserCog, BarChart3,
 } from 'lucide-react';
 
 /**
@@ -55,6 +55,12 @@ export const NAV: NavSection[] = [
       { href: '/dashboard/onboarding', label: 'Onboarding', icon: Route,          roles: OPS },
       { href: '/dashboard/cds',        label: 'CDS access', icon: KeyRound,       roles: ['admin', 'ops', 'leadership'] },
       { href: '/dashboard/training',   label: 'Training',   icon: GraduationCap,  roles: ALL },
+    ],
+  },
+  {
+    title: 'Website',
+    items: [
+      { href: '/dashboard/analytics', label: 'Website analytics', icon: BarChart3, roles: ['admin', 'ops', 'leadership'] },
     ],
   },
   {
