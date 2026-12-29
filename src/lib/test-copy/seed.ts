@@ -86,6 +86,7 @@ export function seedRows(today: string): Record<string, Row[]> {
   const application = (n: number, stage: string, days: number, follow_up_on: string | null, tries = 0): Row => ({
     id: `a5000000-0000-4000-8000-${String(n).padStart(12, '0')}`, applicant_id: applicant(n), job_post_id: JOB, stage, qualified: tries > 1, ready: stage === 'ready', score: null,
     follow_up_on, contact_attempts: tries, last_contact_at: tries ? at(ago(2)) : null, created_at: at(ago(days)), archive_reason: stage === 'archived' ? 'No answer' : null,
+    closed_from: stage === 'archived' ? 'screening' : null, screening_answers: n % 3 === 2 ? { attribution: n === 2 ? { utm_source: 'facebook' } : { referrer: 'https://www.google.com/' } } : {},
   });
   const CDS = 'College of Direct Support';
   const training = (n: number, who: number, name: string, provider: string, status: string, completed_on: string | null, expires_on: string | null): Row => ({
@@ -110,7 +111,7 @@ export function seedRows(today: string): Record<string, Row[]> {
       request(3, 'Riley', { source_page: '/chat', cta: 'assistant', message: 'Asked for a call back.', status: 'closed', created_at: at(ago(9)), answered_at: `${ago(9)}T19:00:00.000Z` }),
       request(4, 'Quinn', { contact_attempts: 1, last_contact_at: `${ago(12)}T15:10:00.000Z`, status: 'qualified', owner_id: TEAM[1].user_id, created_at: at(ago(12)), answered_at: `${ago(12)}T15:10:00.000Z`, attribution: { utm_source: 'facebook', utm_medium: 'social' } }),
     ],
-    applicants: people.map((name, i) => ({ id: applicant(i), name: `${name} Example`, email: `${name.toLowerCase()}@example.com`, phone: `732 555 03${String(i).padStart(2, '0')}`, source: i % 3 ? 'Indeed' : 'CareerPlug' })),
+    applicants: people.map((name, i) => ({ id: applicant(i), name: `${name} Example`, email: `${name.toLowerCase()}@example.com`, phone: `732 555 03${String(i).padStart(2, '0')}`, source: ['CareerPlug', 'Indeed', 'Website'][i % 3] })),
     job_posts: [{ id: JOB, title: 'Direct Support Professional', location: 'Paterson, NJ', slug: 'example-dsp', status: 'draft', created_at: at(ago(20)) }],
     applications: [
       application(0, 'new', 1, today), application(1, 'new', 2, ago(1)), application(2, 'new', 40, null),
