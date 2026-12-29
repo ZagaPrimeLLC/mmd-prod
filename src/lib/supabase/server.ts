@@ -7,6 +7,10 @@ const SCHEMA = process.env.NEXT_PUBLIC_SUPABASE_SCHEMA ?? 'proj_mmd';
 
 export async function createClient() {
   const cookieStore = await cookies();
+  if (process.env.NEXT_PUBLIC_MMD_TEST_COPY === '1') {
+    const { testCopyClient } = await import('@/lib/test-copy/client');
+    return testCopyClient(cookieStore) as never;
+  }
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,

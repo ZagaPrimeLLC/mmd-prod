@@ -1,0 +1,183 @@
+import { officeDay, type CdsAccess, type Employee } from '../crm/cds';
+import { CDS_CARD, OPERATIONS_BOARD, TEAM, TEST_USER, cdsCard } from './seed';
+import { liveReport, siteReport } from './analytics';
+import { keyOf, load, save, type CookieJar, type Row, type Tables } from './store';
+
+/**
+ * TEST COPY ONLY. Stands in for the Supabase client with the small part of its
+ * query language the CRM pages use. It makes no network calls.
+ */
+
+type Out = { data: unknown; error: { message: string } | null; count: number | null };
+const FULL = 'The test copy is full. Press Start over in the banner to clear it.';
+
+/** Which table an embedded name reads, and how the two are joined. */
+const JOINS: Record<string, { from: string; one: boolean; on: (parent: Row, child: Row) => boolean }> = {
+  'trainings.employees':      { from: 'employees',      one: true,  on: (p, c) => p.employee_id === c.id },
+  'assignments.employees':    { from: 'employees',      one: true,  on: (p, c) => p.employee_id === c.id },
+  'assignments.workflows':    { from: 'workflows',      one: true,  on: (p, c) => p.workflow_id === c.id },
+  'employees.trainings':      { from: 'trainings',      one: false, on: (p, c) => c.employee_id === p.id },
+  'employees.cds_access':     { from: 'cds_access',     one: true,  on: (p, c) => c.employee_id === p.id },
+  'workflows.workflow_steps': { from: 'workflow_steps', one: false, on: (p, c) => c.workflow_id === p.id },
+  'board_items.tasks':        { from: 'tasks',          one: true,  on: (p, c) => p.task_id === c.id },
+  'board_items.boards':       { from: 'boards',         one: true,  on: (p, c) => p.board_id === c.id },
+};
+
+const DEFAULTS: Record<string, () => Row> = {
+  employees:   () => ({ email: null, phone: null, start_date: null, approved_on: null, ended_on: null, step: null, step_owner_id: null, is_example: false }),
+  cds_access:  () => ({ prior_login: null, other_agency: null, requested_on: null, granted_on: null, removal_requested_on: null }),
+  tasks:       () => ({ notes: null, stage: 'todo', status: 'open', labels: [], owner_id: null, due_at: null, completed_at: null }),
+  assignments: () => ({ sent_at: null, open_count: 0, last_opened_at: null, token: crypto.randomUUID(), expires_at: new Date(Date.now() + 30 * 864e5).toISOString() }),
+};
+const NO_ID = new Set(['cds_access', 'board_items']);
+
+class Query implements PromiseLike<Out> {
+  private op: 'select' | 'insert' | 'update' | 'upsert' | 'delete' = 'select';
+  private columns = '*';
+  private values: Row[] = [];
+  private filters: ((r: Row) => boolean)[] = [];
+  private sorts: { by: string; up: boolean; nullsFirst: boolean }[] = [];
+  private window: [number, number] = [0, Infinity];
+  private shape: 'many' | 'maybe' | 'one' = 'many';
+
+  constructor(private table: string, private jar: CookieJar) {}
+
+  select(columns = '*') { this.columns = columns; return this; }
+  insert(v: Row | Row[]) { this.op = 'insert'; this.values = [v].flat(); return this; }
+  upsert(v: Row | Row[]) { this.op = 'upsert'; this.values = [v].flat(); return this; }
+  update(v: Row) { this.op = 'update'; this.values = [v]; return this; }
+  delete() { this.op = 'delete'; return this; }
+
+  private where(f: (r: Row) => boolean) { this.filters.push(f); return this; }
+  eq(k: string, v: unknown) { return this.where((r) => r[k] === v); }
+  neq(k: string, v: unknown) { return this.where((r) => r[k] !== v); }
+  is(k: string, v: unknown) { return this.where((r) => (r[k] ?? null) === v); }
+  in(k: string, v: unknown[]) { return this.where((r) => v.includes(r[k])); }
+  gte(k: string, v: string) { return this.where((r) => r[k] != null && String(r[k]) >= v); }
+  lt(k: string, v: string) { return this.where((r) => r[k] != null && String(r[k]) < v); }
+  /** Only comment search uses this, and the test copy holds no comments. */
+  or() { return this; }
+  abortSignal() { return this; }
+  order(by: string, o: { ascending?: boolean; nullsFirst?: boolean } = {}) {
+    const up = o.ascending ?? true;
+    this.sorts.push({ by, up, nullsFirst: o.nullsFirst ?? !up });
+    return this;
+  }
+  limit(n: number) { this.window = [0, n - 1]; return this; }
+  range(a: number, b: number) { this.window = [a, b]; return this; }
+  maybeSingle() { this.shape = 'maybe'; return this; }
+  single() { this.shape = 'one'; return this; }
+
+  then<A = Out, B = never>(ok?: ((v: Out) => A | PromiseLike<A>) | null, no?: ((e: unknown) => B | PromiseLike<B>) | null): PromiseLike<A | B> {
+    return new Promise<Out>((resolve) => resolve(this.run())).then(ok, no);
+  }
+
+  private run(): Out {
+    const today = officeDay();
+    const db = load(this.jar, today);
+    const table = (db[this.table] ??= new Map());
+    const now = new Date().toISOString();
+    let rows: Row[];
+
+    if (this.op === 'insert' || this.op === 'upsert') {
+      rows = this.values.map((v) => {
+        const base = { ...(NO_ID.has(this.table) ? {} : { id: crypto.randomUUID(), created_at: now, updated_at: now }), ...DEFAULTS[this.table]?.() };
+        const old = this.op === 'upsert' ? table.get(keyOf(this.table, v)) : undefined;
+        return { ...(old ?? base), ...v };
+      });
+      if (this.op === 'insert' && rows.some((r) => table.has(keyOf(this.table, r)))) return this.fail('duplicate key');
+      for (const r of rows) table.set(keyOf(this.table, r), r);
+    } else {
+      rows = [...table.values()].filter((r) => this.filters.every((f) => f(r)));
+      if (this.op === 'update') {
+        rows = rows.map((r) => ({ ...r, ...this.values[0] }));
+        for (const r of rows) table.set(keyOf(this.table, r), r);
+      }
+      if (this.op === 'delete') for (const r of rows) table.delete(keyOf(this.table, r));
+    }
+    if (this.op !== 'select' && !save(this.jar, db, today)) return this.fail(FULL);
+
+    for (const s of [...this.sorts].reverse()) {
+      rows.sort((a, b) => {
+        const [x, y] = [a[s.by] ?? null, b[s.by] ?? null];
+        if (x === null || y === null) return x === y ? 0 : (x === null) === s.nullsFirst ? -1 : 1;
+        const order = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y));
+        return s.up ? order : -order;
+      });
+    }
+    const count = rows.length;
+    rows = rows.slice(this.window[0], this.window[1] + 1).map((r) => this.embed(r, db));
+    if (this.shape === 'many') return { data: rows, error: null, count };
+    if (this.shape === 'one' && rows.length !== 1) return this.fail('That record could not be found.');
+    return { data: rows[0] ?? null, error: null, count };
+  }
+
+  private embed(row: Row, db: Tables): Row {
+    const out = { ...row };
+    for (const [, name] of this.columns.matchAll(/(\w+)\(/g)) {
+      const join = JOINS[`${this.table}.${name}`];
+      if (!join) continue;
+      const found = [...(db[join.from]?.values() ?? [])].filter((c) => join.on(row, c));
+      out[name] = join.one ? found[0] ?? null : found;
+    }
+    return out;
+  }
+
+  private fail(message: string): Out { return { data: null, error: { message }, count: null }; }
+}
+
+function runCheck(jar: CookieJar): Out {
+  const today = officeDay();
+  const db = load(jar, today);
+  const access = new Map([...db.cds_access.values()].map((a) => [a.employee_id as string, a as unknown as CdsAccess]));
+  const card = cdsCard([...db.employees.values()] as unknown as Employee[], access, today);
+  const now = new Date().toISOString();
+  const old = db.tasks.get(CDS_CARD);
+  if (old) {
+    const done = card.due === 0;
+    db.tasks.set(CDS_CARD, {
+      ...old, updated_at: now,
+      ...(done ? { stage: 'done', status: 'done', completed_at: old.completed_at ?? now } : {
+        title: card.title, notes: card.notes, owner_id: old.owner_id ?? TEST_USER, priority: card.late > 0 ? 'high' : 'normal',
+        stage: old.stage === 'done' ? 'todo' : old.stage, status: 'open', completed_at: null,
+      }),
+    });
+    const link = { board_id: OPERATIONS_BOARD, task_id: CDS_CARD };
+    const key = keyOf('board_items', link);
+    if (!db.board_items.has(key)) db.board_items.set(key, { ...link, position: 1000, added_by: null });
+  }
+  if (!save(jar, db, today)) return { data: null, error: { message: FULL }, count: null };
+  return { data: { due: card.due, late: card.late, card: !!old }, error: null, count: null };
+}
+
+function removeExamples(jar: CookieJar): Out {
+  const today = officeDay();
+  const db = load(jar, today);
+  const gone = new Set([...db.employees.values()].filter((e) => e.is_example).map((e) => e.id));
+  for (const name of ['trainings', 'assignments', 'cds_access']) {
+    for (const [key, r] of db[name] ?? []) if (gone.has(r.employee_id)) db[name].delete(key);
+  }
+  for (const id of gone) db.employees.delete(String(id));
+  if (!save(jar, db, today)) return { data: null, error: { message: FULL }, count: null };
+  return { data: gone.size, error: null, count: null };
+}
+
+export function testCopyClient(jar: CookieJar) {
+  const user = { id: TEST_USER, email: 'kelvin@example.com' };
+  return {
+    auth: {
+      getUser: async () => ({ data: { user }, error: null }),
+      signOut: async () => ({ error: null }),
+    },
+    from: (table: string) => new Query(table, jar),
+    rpc: async (name: string, args?: Row): Promise<Out> => {
+      if (name === 'site_report') return { data: siteReport(jar, String(args?.p_from), String(args?.p_to)), error: null, count: null };
+      if (name === 'site_live') return { data: liveReport(jar), error: null, count: null };
+      if (name === 'mmd_role') return { data: 'admin', error: null, count: null };
+      if (name === 'team_list') return { data: TEAM, error: null, count: null };
+      if (name === 'run_cds_check') return runCheck(jar);
+      if (name === 'remove_example_staff') return removeExamples(jar);
+      return { data: null, error: { message: 'That is not part of the test copy.' }, count: null };
+    },
+  };
+}

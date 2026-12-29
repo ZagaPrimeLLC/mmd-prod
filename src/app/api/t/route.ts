@@ -96,6 +96,11 @@ export async function POST(request: NextRequest) {
     region: header(request, 'x-vercel-ip-country-region', /^[A-Z0-9]{1,3}$/),
     city: header(request, 'x-vercel-ip-city', /^[\p{L} .'-]{1,60}$/u),
   };
+  if (process.env.NEXT_PUBLIC_MMD_TEST_COPY === '1') {
+    const [{ cookies }, { keepVisit }] = await Promise.all([import('next/headers'), import('@/lib/test-copy/analytics')]);
+    keepVisit(await cookies(), events as never, visit);
+    return done();
+  }
   if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') return done();
 
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
