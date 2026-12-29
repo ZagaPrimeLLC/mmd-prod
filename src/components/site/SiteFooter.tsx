@@ -82,7 +82,7 @@ export default function SiteFooter() {
             <li><Link href="/terms" className="hover:text-white">Terms of Use</Link></li>
           </ul>
 
-          <p className="mt-5 text-sm text-gray-400">
+          <p className="mt-5 text-sm text-gray-300">
             &copy; {new Date().getFullYear()} {site.legalName}. All rights reserved.
           </p>
         </div>

@@ -44,7 +44,7 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 xl:flex">
+        <nav aria-label="Main" className="hidden items-center gap-6 xl:flex">
           {nav.map((n) =>
             n.children ? (
               <div key={n.href} className="group relative">
@@ -90,7 +90,7 @@ export default function SiteHeader() {
       </div>
 
       {open && (
-        <nav className="border-t bg-white xl:hidden">
+        <nav aria-label="Main" className="border-t bg-white xl:hidden">
           <div className="mx-auto w-full max-w-7xl px-5 py-2 sm:px-8">
             {nav.map((n) => (
               <div key={n.href} className="border-b border-gray-100">

@@ -67,6 +67,13 @@ const nextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
+  // Addresses from the old Wix site that people and search engines still hold.
+  async redirects() {
+    return [
+      { source: '/contact-us', destination: '/contact', permanent: true },
+      { source: '/mission-vision', destination: '/mission', permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

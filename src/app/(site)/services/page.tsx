@@ -28,7 +28,7 @@ export default function ServicesPage() {
           {serviceDetail.map((s, i) => (
             <article key={s.slug} id={s.slug} className="grid gap-8 md:grid-cols-3">
               <div>
-                <p className="text-5xl font-bold text-gold">{String(i + 1).padStart(2, '0')}</p>
+                <p className="text-5xl font-bold text-gold-deep">{String(i + 1).padStart(2, '0')}</p>
                 <h2 className="mt-3 text-2xl font-bold text-navy">{s.name}</h2>
                 <p className="mt-3 leading-relaxed text-gray-600">{s.lead}</p>
               </div>

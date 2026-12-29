@@ -44,10 +44,12 @@ input, select, textarea { font-size: 16px; }
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid #0c1a3a !important;
   outline-offset: 2px !important;
+  /* The white gap keeps the ring visible over photographs and dark panels. */
+  box-shadow: 0 0 0 2px #fff !important;
   border-radius: 4px;
 }
 /* On dark panels the navy ring disappears, so invert it there. */
-:where(.bg-navy, footer) :where(a, button, [tabindex]):focus-visible {
+:where(.bg-navy, .bg-navy-deep, .from-navy, footer) :where(a, button, [tabindex]):focus-visible {
   outline-color: #fbbf24 !important;
 }
 /* The skip link sits off screen until it is focused. */
