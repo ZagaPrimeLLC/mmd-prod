@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { officeDay } from '@/lib/crm/cds';
+import { REQUEST_LABEL } from '@/lib/crm/sources';
 import { afterStage } from '@/lib/crm/follow-ups';
 
 async function ctx() {
@@ -47,7 +48,7 @@ export async function setInquiryStatus(id: string, status: string): Promise<Resu
   }
 
   touched();
-  return { ok: true, note: `Marked ${status}.` };
+  return { ok: true, note: `Marked ${REQUEST_LABEL[status]}.` };
 }
 
 export async function claimInquiry(id: string, take: boolean): Promise<Result> {

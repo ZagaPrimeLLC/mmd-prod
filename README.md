@@ -293,3 +293,8 @@ In Settings, an administrator can switch off website requests, applicants or sta
 `activity_log` now has a line for every change a signed in person makes: who, when and which fields. It never keeps the old or new value.
 
 Apply `20261230020000_access_and_log.sql` after the sources migration. It stops if `contacts` turns out to be a view on the live database.
+
+## Answering from the inbox
+
+Answer in the inbox opens a ready reply in the person's own mail or phone. Nothing is sent from the CRM and the words are not kept.
+I sent it notes the contact and moves the request to contacted. Sending from the CRM itself waits for an email service.

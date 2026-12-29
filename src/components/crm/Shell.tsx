@@ -13,8 +13,8 @@ import type { Area } from '@/lib/crm/access';
 import type { Profile } from '@/lib/crm/session';
 
 export default function Shell({
-  who, profile, role, off, children,
-}: { who: string; profile: Profile | null; role: Role | null; off: Area[]; children: React.ReactNode }) {
+  who, profile, role, off = [], children,
+}: { who: string; profile: Profile | null; role: Role | null; off?: Area[]; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const sections = navFor(role, off);

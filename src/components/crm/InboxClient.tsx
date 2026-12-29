@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
+import ReplyBox from './ReplyBox';
 import { REQUEST_LABEL } from '@/lib/crm/sources';
 import {
   Mail, Phone, Loader2, ArrowRightCircle, User, CheckCircle2, MousePointerClick,
@@ -45,6 +46,7 @@ export default function InboxClient({
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [answering, setAnswering] = useState<string | null>(null);
   const [board, setBoard] = useState(boards[0]?.id ?? '');
   const [filter, setFilter] = useState<string>('open');
 
@@ -175,6 +177,14 @@ export default function InboxClient({
                         </select>
 
                         <button
+                          onClick={() => setAnswering(answering === i.id ? null : i.id)}
+                          aria-expanded={answering === i.id}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-navy px-3 py-1.5 text-xs font-bold text-navy hover:bg-slate-50"
+                        >
+                          <Mail className="h-3.5 w-3.5" /> Answer
+                        </button>
+
+                        <button
                           onClick={() => run(i.id, () => claimInquiry(i.id, i.owner_id !== userId))}
                           disabled={busy === i.id}
                           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
@@ -194,6 +204,12 @@ export default function InboxClient({
                           Make it a card
                         </button>
                       </div>
+                    )}
+                    {canWrite && answering === i.id && (
+                      <ReplyBox
+                        id={i.id} name={i.name} email={i.email} phone={i.phone} careers={i.service_interested === 'dsp-application'}
+                        disabled={busy === i.id} run={(fn) => run(i.id, fn)} close={() => setAnswering(null)}
+                      />
                     )}
                   </li>
                 ))}

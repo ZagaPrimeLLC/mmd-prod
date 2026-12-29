@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { addDays, dayLabel, isYmd, officeDay } from '@/lib/crm/cds';
 import { HOW, OUTCOMES, afterContact, afterStage, stageLabel, type About, type How, type Outcome } from '@/lib/crm/follow-ups';
+import { REQUEST_LABEL } from '@/lib/crm/sources';
 import { STAGES } from '@/lib/pipeline';
 
 /** Row level security is the lock on every one of these. The checks here give a clear message. */
@@ -64,7 +65,7 @@ export async function logContact(about: About, id: string, how: How, outcome: Ou
   const { error: e } = await supabase.from(TABLE[about]).update({ follow_up_on, ...(next !== now && { [state]: next }) }).eq('id', id);
   if (e) return { ok: false, error: e.message };
   touched();
-  return { ok: true, note: `Noted${next !== now ? ` and moved to ${about === 'application' ? stageLabel(next) : next}` : ''}.${follow_up_on ? ` Follow up ${dayLabel(follow_up_on)}.` : ''}` };
+  return { ok: true, note: `Noted${next !== now ? ` and moved to ${about === 'application' ? stageLabel(next) : REQUEST_LABEL[next]}` : ''}.${follow_up_on ? ` Follow up ${dayLabel(follow_up_on)}.` : ''}` };
 }
 
 /** Somebody picks the date themselves, or takes it off. */
