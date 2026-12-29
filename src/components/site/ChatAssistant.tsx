@@ -131,7 +131,7 @@ export default function ChatAssistant() {
             <p className="text-xs text-gray-200">We reply to messages within one business day</p>
           </div>
 
-          <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+          <div className="relative flex-1 space-y-3 overflow-y-auto px-4 py-4">
             <div role="log" aria-label="Conversation" className="space-y-3">
             {lines.map((l, i) => (
               <p
