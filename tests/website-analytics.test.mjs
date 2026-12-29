@@ -120,3 +120,9 @@ test('chart scales are round and never cut the tallest point', () => {
     assert.ok(top >= v && top % 4 === 0, `${v} gave ${top}`);
   }
 });
+
+test('signing in on the CRM address also marks the website, and only on the real domain', () => {
+  const { teamCookieDomain } = loadTs('lib/analytics/team.ts');
+  for (const h of ['crm.mmdcommunitycare.com', 'www.mmdcommunitycare.com:443', 'mmdcommunitycare.com']) assert.equal(teamCookieDomain(h), 'mmdcommunitycare.com', h);
+  for (const h of ['mmd-prod.vercel.app', 'notmmdcommunitycare.com', 'localhost:3000', '', null]) assert.equal(teamCookieDomain(h), undefined, String(h));
+});

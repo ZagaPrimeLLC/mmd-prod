@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { AREAS, KINDS, cleanFile, cleanHost, cleanTag, type Area, type Kind } from '@/lib/analytics/events';
 import { isPublicPath } from '@/lib/analytics/paths';
+import { TEAM_COOKIE } from '@/lib/analytics/team';
 
 /**
  * Where the public site's visit counts arrive. Each batch is checked, cut down
@@ -86,7 +87,7 @@ export async function POST(request: NextRequest) {
   const agent = request.headers.get('user-agent') ?? '';
   const source = body.source && typeof body.source === 'object' ? body.source : {};
   if (!agent || BOT.test(agent) || source.automated === true) return done();
-  if (request.cookies.get('mmd_staff')?.value === '1') return done();
+  if (request.cookies.get(TEAM_COOKIE)?.value === '1') return done();
   const visit = {
     source: cleanTag(source.source) ?? cleanHost(source.host),
     medium: cleanTag(source.medium),

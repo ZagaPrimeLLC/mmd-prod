@@ -2,7 +2,7 @@
 
 const PAGES: Record<string, string> = {
   '/': 'Home', '/about': 'About', '/mission': 'Mission', '/services': 'Services', '/careers': 'Careers',
-  '/contact': 'Contact', '/contact/testimonials': 'Testimonials', '/areas': 'Areas we serve',
+  '/contact': 'Contact', '/contact/testimonials': 'Share your experience', '/areas': 'Areas we serve',
   '/getting-started': 'Getting started', '/privacy': 'Privacy policy', '/terms': 'Terms',
   '/accessibility': 'Accessibility', '/nondiscrimination': 'Nondiscrimination',
   '/notice-of-privacy-practices': 'Notice of privacy practices',

@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import HeroSection from '@/components/site/HeroSection';
 import TrustBadges from '@/components/site/TrustBadges';
 import ValuesSection from '@/components/site/ValuesSection';
-import StatsBand from '@/components/site/StatsBand';
 import CareersBand from '@/components/site/CareersBand';
 import CTABanner from '@/components/site/CTABanner';
 import { site } from '@/lib/site';
@@ -47,7 +46,6 @@ export default function HomePage() {
       <HeroSection />
       <TrustBadges />
       <ValuesSection />
-      <StatsBand />
       <CareersBand />
       <CTABanner />
     </>
