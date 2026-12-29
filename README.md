@@ -261,3 +261,15 @@ in `src/lib/crm/courses.ts` and are repeated in SQL for the daily check, so chan
 - Not tracked: the yearly professional development hours, and courses for supported employment and supports brokers.
 
 Apply `20261229230000_state_courses.sql` after the licenses migration.
+
+## Follow ups
+
+Applicants can be moved between stages, and each open applicant and request has a follow up date.
+The rules are in `src/lib/crm/follow-ups.ts`.
+
+- Noting a call, text or email in `contact_log` sets the next date by itself. There is no column for what was said.
+- `run_follow_up_check()` runs at 13:05 UTC on weekdays and puts one count in the bell.
+- Nothing is sent. The page opens the phone, text or mail app, and has a message to copy.
+- On release, what came in during the last 14 days is due that day. Older open records show No date.
+
+Apply `20261230000000_follow_ups.sql` after the state courses migration.

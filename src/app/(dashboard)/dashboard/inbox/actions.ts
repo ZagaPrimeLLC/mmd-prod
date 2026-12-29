@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { officeDay } from '@/lib/crm/cds';
+import { afterStage } from '@/lib/crm/follow-ups';
 
 async function ctx() {
   const supabase = await createClient();
@@ -18,6 +20,7 @@ const STATUSES = ['new', 'contacted', 'qualified', 'converted', 'closed'];
 function touched() {
   revalidatePath('/dashboard/inbox');
   revalidatePath('/dashboard/contacts');
+  revalidatePath('/dashboard/follow-ups');
   revalidatePath('/dashboard');
 }
 
@@ -28,7 +31,7 @@ export async function setInquiryStatus(id: string, status: string): Promise<Resu
 
   const { data: row, error } = await supabase
     .from('inquiries')
-    .update({ status, handled_at: status === 'new' ? null : new Date().toISOString() })
+    .update({ status, handled_at: status === 'new' ? null : new Date().toISOString(), follow_up_on: afterStage('inquiry', status, officeDay()) })
     .eq('id', id)
     .select('contact_id')
     .single();

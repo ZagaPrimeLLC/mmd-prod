@@ -1,4 +1,4 @@
-import { officeDay, type CdsAccess, type Employee } from '../../src/lib/crm/cds';
+import { addBusinessDays, officeDay, type CdsAccess, type Employee } from '../../src/lib/crm/cds';
 import { CDS_CARD, OPERATIONS_BOARD, TEAM, TEST_USER, cdsCard } from './seed';
 import { keyOf, load, save, type CookieJar, type Row, type Tables } from './store';
 
@@ -15,6 +15,8 @@ const JOINS: Record<string, { from: string; one: boolean; on: (parent: Row, chil
   'trainings.employees':      { from: 'employees',      one: true,  on: (p, c) => p.employee_id === c.id },
   'assignments.employees':    { from: 'employees',      one: true,  on: (p, c) => p.employee_id === c.id },
   'assignments.workflows':    { from: 'workflows',      one: true,  on: (p, c) => p.workflow_id === c.id },
+  'applications.applicants':  { from: 'applicants',     one: true,  on: (p, c) => p.applicant_id === c.id },
+  'applications.job_posts':   { from: 'job_posts',      one: true,  on: (p, c) => p.job_post_id === c.id },
   'employees.trainings':      { from: 'trainings',      one: false, on: (p, c) => c.employee_id === p.id },
   'employees.cds_access':     { from: 'cds_access',     one: true,  on: (p, c) => c.employee_id === p.id },
   'employees.staff_licenses': { from: 'staff_licenses', one: false, on: (p, c) => c.employee_id === p.id },
@@ -88,6 +90,12 @@ class Query implements PromiseLike<Out> {
       });
       if (this.op === 'insert' && rows.some((r) => table.has(keyOf(this.table, r)))) return this.fail('duplicate key');
       for (const r of rows) table.set(keyOf(this.table, r), r);
+      // What the database triggers do when a contact is noted.
+      for (const r of this.table === 'contact_log' ? rows : []) {
+        const about = r.application_id ? 'applications' : 'inquiries';
+        const row = db[about]?.get(String(r.application_id ?? r.inquiry_id));
+        if (row) db[about].set(String(row.id), { ...row, contact_attempts: Number(row.contact_attempts ?? 0) + 1, last_contact_at: now });
+      }
     } else {
       rows = [...table.values()].filter((r) => this.filters.every((f) => f(r)));
       if (this.op === 'update') {

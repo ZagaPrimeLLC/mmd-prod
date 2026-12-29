@@ -1,4 +1,5 @@
 import { Phone, MessageSquare, Mail, AlertTriangle, Star } from 'lucide-react';
+import ApplicantStage from './ApplicantStage';
 import type { BoardCard } from '@/lib/crm-types';
 import { isStale, STALE_HOURS } from '@/lib/pipeline';
 
@@ -14,7 +15,7 @@ function sinceLabel(iso: string | null) {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-export default function ApplicantCard({ card }: { card: BoardCard }) {
+export default function ApplicantCard({ card, canWrite }: { card: BoardCard; canWrite: boolean }) {
   const { applicant: a } = card;
   const stale = isStale(card.lastContactAt, card.createdAt);
   const live = card.stage !== 'completed' && card.stage !== 'archived';
@@ -72,6 +73,8 @@ export default function ApplicantCard({ card }: { card: BoardCard }) {
         <span>{sinceLabel(card.lastContactAt)}{card.attempts > 0 ? ` · ${card.attempts} attempt${card.attempts > 1 ? 's' : ''}` : ''}</span>
         {card.owner && <span className="font-medium text-gray-600">{card.owner}</span>}
       </div>
+
+      {canWrite && <ApplicantStage id={card.id} name={a.name} stage={card.stage} />}
 
       {card.archiveReason && <p className="mt-2 text-[11px] italic text-gray-500">{card.archiveReason}</p>}
 

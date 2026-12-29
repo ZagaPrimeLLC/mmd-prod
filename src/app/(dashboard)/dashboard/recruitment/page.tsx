@@ -57,7 +57,7 @@ export default async function RecruitmentPage() {
           <Notice tone="warn">Could not load applicants: {error.message}</Notice>
         </div>
       )}
-      <Board cards={cards} />
+      <Board cards={cards} canWrite={canWrite(role)} />
     </>
   );
 }

@@ -17,7 +17,7 @@ function Stat({ icon: Icon, value, label, tone }: {
   );
 }
 
-export default function Board({ cards }: { cards: BoardCard[] }) {
+export default function Board({ cards, canWrite }: { cards: BoardCard[]; canWrite: boolean }) {
   const live = cards.filter((c) => c.stage !== 'completed' && c.stage !== 'archived');
   const stale = live.filter((c) => isStale(c.lastContactAt, c.createdAt));
   const appts = cards.filter((c) => c.stage === 'appointment_set');
@@ -44,7 +44,7 @@ export default function Board({ cards }: { cards: BoardCard[] }) {
               <p className="mt-0.5 text-xs text-gray-500">{stage.hint}</p>
 
               <div className="mt-3 space-y-3">
-                {col.map((c) => <ApplicantCard key={c.id} card={c} />)}
+                {col.map((c) => <ApplicantCard key={c.id} card={c} canWrite={canWrite} />)}
                 {col.length === 0 && (
                   <p className="rounded-lg border border-dashed border-gray-300 p-4 text-center text-xs text-gray-400">
                     Nothing here
