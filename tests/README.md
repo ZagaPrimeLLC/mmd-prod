@@ -56,3 +56,9 @@ when finished.
 database in `pretend-db`. `staff-cds-db.test.mjs` runs the migration and checks that the SQL
 daily check and the page agree on who is due. To run it without Docker, point
 `TEST_DATABASE_URL` at an empty throwaway database, never a real one.
+
+## Website analytics
+
+`website-analytics.test.mjs` checks what `/api/t` keeps and refuses, and the names and
+periods the pages use. `website-analytics-db.test.mjs` runs the migration, the limits,
+who can read, and the rollback. It takes `TEST_DATABASE_URL` too.

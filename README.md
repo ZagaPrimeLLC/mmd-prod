@@ -221,3 +221,29 @@ answer shows as Not checked, and is due the same day.
 Released with `20261228170000_staff_and_cds_access.sql`, applied before the pages were
 deployed. To go back, promote the earlier deployment in Vercel, then run
 `supabase/rollback/20261228170000_staff_and_cds_access.sql`.
+
+## Website analytics
+
+`/dashboard/analytics` shows visits, sources, places, pages, time and clicks for the
+public site, for admin, ops and leadership. The site counts its own visits: the
+browser sends small batches to `/api/t`, which cuts them to the list in
+`src/lib/analytics/events.ts` and passes them to `record_site_events`.
+
+- Nothing kept can identify a visitor: no cookie, internet address or name, nothing
+  typed into a form or picked in the assistant, and no link between a visit and a
+  request. Keep it that way. A visit tied to a person asking about care could count as
+  health information.
+- Nobody can read single visits, not even an administrator. The pages get totals from
+  `site_report` and `site_live`, and towns with one or two visits are not named.
+- Not counted: signed in team browsers, robots, previews, and browsers that ask not to
+  be tracked. Counts are deleted after thirteen months.
+- To count a button that is not a link, give it a `data-cta` name. Links count by
+  themselves. Tag links in ads and emails with `utm_source` and `utm_campaign`.
+
+To release: update the cookies and tracking section of the privacy policy, apply
+`20261229190000_website_analytics.sql`, then deploy. To go back, promote the earlier
+deployment, then run the file of the same name in `supabase/rollback`.
+
+The `staging` branch has an older design for the same job (`web_*` tables, and visits
+linked to requests). When the two meet, keep this one: its table names are different,
+so the older migrations are harmless but no longer needed.
