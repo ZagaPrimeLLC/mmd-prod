@@ -20,7 +20,7 @@ const NAME = 'mmdtc';
 const CHUNK = 3200;
 const MAX_CHUNKS = 4; // request headers have a size limit, so the copy does too
 
-const KEYS: Record<string, string[]> = { cds_access: ['employee_id'], staff_licenses: ['employee_id', 'kind'], board_items: ['board_id', 'task_id'] };
+const KEYS: Record<string, string[]> = { cds_access: ['employee_id'], staff_licenses: ['employee_id', 'kind'], board_items: ['board_id', 'task_id'], exclusion_checks: ['month', 'source', 'employee_id', 'other_id'] };
 export const keyOf = (table: string, row: Row) => (KEYS[table] ?? ['id']).map((k) => String(row[k])).join('|');
 
 function readChanges(jar: CookieJar): Changes {

@@ -151,6 +151,10 @@ export function seedRows(today: string): Record<string, Row[]> {
     }],
     board_items: [{ board_id: OPERATIONS_BOARD, task_id: CDS_CARD, position: 1000, added_by: null }],
     profiles: TEAM.map((t) => ({ id: t.user_id, display_name: t.display_name, avatar_url: null, job_title: t.job_title })),
+    exclusion_others: [{ id: 'a6000000-0000-4000-8000-000000000001', full_name: 'Marlowe Example', kind: 'board', active: true, created_at: at(ago(60)) }],
+    exclusion_checks: employees.filter((p) => p.employment === 'active').flatMap((p, i) => ['nj_medicaid', 'oig', 'nj_treasury', 'nj_dca', 'nj_doh'].slice(0, i ? 3 : 5).map((source) => ({
+      month: `${today.slice(0, 7)}-01`, source, employee_id: p.id, other_id: null, result: 'clear', checked_on: today, checked_by: TEST_USER,
+    }))),
     team_roles: TEAM.map((t) => ({ id: t.user_id, user_id: t.user_id, role: t.role, areas_off: [] })),
     workflows: [{ id: WORKFLOW, name: 'Example new hire pack', summary: 'A short stand in for the real pack', kind: 'onboarding', active: true }],
     workflow_steps: [
