@@ -155,6 +155,14 @@ export function seedRows(today: string): Record<string, Row[]> {
     exclusion_checks: employees.filter((p) => p.employment === 'active').flatMap((p, i) => ['nj_medicaid', 'oig', 'nj_treasury', 'nj_dca', 'nj_doh'].slice(0, i ? 3 : 5).map((source) => ({
       month: `${today.slice(0, 7)}-01`, source, employee_id: p.id, other_id: null, result: 'clear', checked_on: today, checked_by: TEST_USER,
     }))),
+    documents: [
+      ['procedure', 'How we answer a website request', '1. Open the request from the bell.\n2. Call first. If nobody answers, leave a message.\n3. Note what happened, so the next follow up date sets itself.', null, addDays(today, 20)],
+      ['policy', 'Example policy', 'Made up text for the test copy.', null, ago(5)],
+      ['state', 'DDD staff requirements guide', null, 'https://www.nj.gov/humanservices/ddd/assets/documents/providers/sca-staff-requirements-guide.pdf', null],
+    ].map(([kind, title, body, link, review_on], i) => ({
+      id: `a7000000-0000-4000-8000-00000000000${i}`, kind, title, body, link, file_path: null, file_name: null, review_on, archived_at: null, created_at: at(ago(30)), updated_at: at(ago(30 - i)), updated_by: TEST_USER,
+    })),
+    daily_reports: [{ id: 'a8000000-0000-4000-8000-000000000001', day: ago(1), author: TEAM[1].user_id, done: 'Called four applicants and booked one.', stuck: 'Two onboarding packs are waiting on a signature.', next: 'Finish the exclusion checks.', updated_at: at(ago(1)) }],
     team_roles: TEAM.map((t) => ({ id: t.user_id, user_id: t.user_id, role: t.role, areas_off: [] })),
     workflows: [{ id: WORKFLOW, name: 'Example new hire pack', summary: 'A short stand in for the real pack', kind: 'onboarding', active: true }],
     workflow_steps: [
