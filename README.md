@@ -221,3 +221,29 @@ answer shows as Not checked, and is due the same day.
 Released with `20261228170000_staff_and_cds_access.sql`, applied before the pages were
 deployed. To go back, promote the earlier deployment in Vercel, then run
 `supabase/rollback/20261228170000_staff_and_cds_access.sql`.
+
+## Request alerts
+
+A bell in the CRM tells the team when a request, an appointment or a job application comes
+in, and each weekday morning when a request has waited more than one business day.
+
+- `team_alerts` holds a kind, a count and which record to open. Never a name or a message.
+- Triggers raise the alerts. If one fails, the request is still saved.
+- `answered_at` is set the first time someone moves a request off New. Making a card is not a reply.
+- `run_request_check()` runs at 13:00 UTC on weekdays through pg_cron.
+- Nothing is emailed yet. `alertEmail()` in `src/lib/crm/alerts.ts` has the wording for when a sending service is chosen.
+
+Apply `20261229210000_request_alerts.sql` before deploying the pages.
+
+## Licenses
+
+Expiry dates for CPR and First Aid, driver's license, auto insurance, vehicle registration
+and a professional license. The rules are in `src/lib/crm/licenses.ts` and are repeated in SQL
+for the daily check, so change both.
+
+- Dates only. No license or policy numbers and no copies.
+- Driving papers count only for people marked as driving for work.
+- `run_license_check()` runs at 12:10 UTC. Each person's paper is told once at 60, 30 and 7 days, and once when it runs out.
+
+Apply `20261229220000_staff_licenses.sql` after the alerts migration. It copies CPR dates
+already on the training list.

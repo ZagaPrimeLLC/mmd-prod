@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { EMPLOYMENT, STEPS, checkSummary, isYmd, officeDay } from '@/lib/crm/cds';
 import { refreshCdsCard } from '@/lib/crm/cds-card';
+import { LICENSE_KINDS } from '@/lib/crm/licenses';
 import { cleanRow, findMatch, looksPrivate, type Known, type StaffRow } from '@/lib/crm/staff-import';
 
 /**
@@ -24,7 +25,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PRIVATE = 'That looks like a Social Security number or a CDS UserID (learner ID). Keep those in the employee file, not here.';
 
 function touched(id?: string) {
-  for (const p of ['/dashboard', '/dashboard/people', '/dashboard/cds', '/dashboard/training', '/dashboard/onboarding', '/dashboard/board', '/dashboard/my-work']) revalidatePath(p);
+  for (const p of ['/dashboard', '/dashboard/people', '/dashboard/cds', '/dashboard/training', '/dashboard/licenses', '/dashboard/onboarding', '/dashboard/board', '/dashboard/my-work']) revalidatePath(p);
   if (id) revalidatePath(`/dashboard/people/${id}`);
 }
 
@@ -175,6 +176,48 @@ export async function saveTraining(employeeId: string, trainingId: string | null
   if (error || !data) return { ok: false, error: error?.message ?? 'That training record could not be found.' };
   touched(employeeId);
   return { ok: true };
+}
+
+/** The license card: whether they drive for work, and one expiry date for each paper. A cleared date removes it. */
+export async function saveLicenses(id: string, form: FormData): Promise<Result> {
+  const { supabase, canWrite } = await ctx();
+  if (!canWrite) return { ok: false, error: NO_WRITE };
+  if (!UUID.test(id)) return { ok: false, error: 'That record could not be found.' };
+
+  const answer = String(form.get('drives') ?? '');
+  if (!['', 'yes', 'no'].includes(answer)) return { ok: false, error: 'Choose yes, no or not asked yet.' };
+  const today = officeDay();
+  const keep: { employee_id: string; kind: string; expires_on: string; checked_on: string | null }[] = [];
+  const drop: string[] = [];
+  for (const { key, label } of LICENSE_KINDS) {
+    // A field that was not on the form is left alone.
+    if (!form.has(`${key}_expires`)) continue;
+    const expires_on = day(form, `${key}_expires`);
+    const checked_on = day(form, `${key}_checked`);
+    if (expires_on === undefined || checked_on === undefined) return { ok: false, error: `Check the dates for ${label}.` };
+    if (!expires_on) {
+      if (checked_on) return { ok: false, error: `Enter when the ${label} expires.` };
+      drop.push(key);
+      continue;
+    }
+    if (expires_on < '2000-01-01' || expires_on > '2100-01-01') return { ok: false, error: `Check the year for ${label}.` };
+    if (checked_on && checked_on > today) return { ok: false, error: `The checked date for ${label} is in the future.` };
+    keep.push({ employee_id: id, kind: key, expires_on, checked_on });
+  }
+
+  const { data, error } = await supabase.from('employees')
+    .update({ drives: answer === '' ? null : answer === 'yes' }).eq('id', id).select('id').maybeSingle();
+  if (error || !data) return { ok: false, error: error?.message ?? 'That record could not be found.' };
+  if (keep.length > 0) {
+    const { error: e } = await supabase.from('staff_licenses').upsert(keep, { onConflict: 'employee_id,kind' });
+    if (e) return { ok: false, error: e.message };
+  }
+  if (drop.length > 0) {
+    const { error: e } = await supabase.from('staff_licenses').delete().eq('employee_id', id).in('kind', drop);
+    if (e) return { ok: false, error: e.message };
+  }
+  touched(id);
+  return { ok: true, id };
 }
 
 export type ImportSummary = { added: number; updated: number; errors: { row: number; error: string }[] };

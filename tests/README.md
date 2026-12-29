@@ -56,3 +56,9 @@ when finished.
 database in `pretend-db`. `staff-cds-db.test.mjs` runs the migration and checks that the SQL
 daily check and the page agree on who is due. To run it without Docker, point
 `TEST_DATABASE_URL` at an empty throwaway database, never a real one.
+
+## Request alerts and licenses
+
+`request-alerts.test.mjs` and `licenses.test.mjs` cover the wording, the reply and expiry rules and
+the save actions. Their `-db` suites run the migrations and check that the SQL and the pages agree.
+Each needs its own empty database when run through `TEST_DATABASE_URL`.

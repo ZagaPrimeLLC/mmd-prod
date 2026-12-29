@@ -17,6 +17,7 @@ const JOINS: Record<string, { from: string; one: boolean; on: (parent: Row, chil
   'assignments.workflows':    { from: 'workflows',      one: true,  on: (p, c) => p.workflow_id === c.id },
   'employees.trainings':      { from: 'trainings',      one: false, on: (p, c) => c.employee_id === p.id },
   'employees.cds_access':     { from: 'cds_access',     one: true,  on: (p, c) => c.employee_id === p.id },
+  'employees.staff_licenses': { from: 'staff_licenses', one: false, on: (p, c) => c.employee_id === p.id },
   'workflows.workflow_steps': { from: 'workflow_steps', one: false, on: (p, c) => c.workflow_id === p.id },
   'board_items.tasks':        { from: 'tasks',          one: true,  on: (p, c) => p.task_id === c.id },
   'board_items.boards':       { from: 'boards',         one: true,  on: (p, c) => p.board_id === c.id },
@@ -25,10 +26,11 @@ const JOINS: Record<string, { from: string; one: boolean; on: (parent: Row, chil
 const DEFAULTS: Record<string, () => Row> = {
   employees:   () => ({ email: null, phone: null, start_date: null, approved_on: null, ended_on: null, step: null, step_owner_id: null, is_example: false }),
   cds_access:  () => ({ prior_login: null, other_agency: null, requested_on: null, granted_on: null, removal_requested_on: null }),
+  staff_licenses: () => ({ checked_on: null, reminded: null }),
   tasks:       () => ({ notes: null, stage: 'todo', status: 'open', labels: [], owner_id: null, due_at: null, completed_at: null }),
   assignments: () => ({ sent_at: null, open_count: 0, last_opened_at: null, token: crypto.randomUUID(), expires_at: new Date(Date.now() + 30 * 864e5).toISOString() }),
 };
-const NO_ID = new Set(['cds_access', 'board_items']);
+const NO_ID = new Set(['cds_access', 'staff_licenses', 'board_items']);
 
 class Query implements PromiseLike<Out> {
   private op: 'select' | 'insert' | 'update' | 'upsert' | 'delete' = 'select';

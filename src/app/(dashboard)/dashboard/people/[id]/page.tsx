@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, GraduationCap, KeyRound, UserCog } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, GraduationCap, KeyRound, UserCog } from 'lucide-react';
 import PageHeader from '@/components/crm/PageHeader';
 import { Card, CardHead, Notice, Pill } from '@/components/crm/ui';
 import EmployeeForm from '@/components/crm/EmployeeForm';
 import CdsForm from '@/components/crm/CdsForm';
+import LicenseForm from '@/components/crm/LicenseForm';
 import TrainingRecords, { type Training } from '@/components/crm/TrainingRecords';
 import { getSession } from '@/lib/crm/session';
 import { canWrite } from '@/lib/crm/nav';
@@ -13,6 +14,8 @@ import {
   ALERT_TEXT, EMPLOYMENT_LABELS, PRIOR_LOGIN_LABELS, cdsAlert, cdsMeta, cdsStatus, dayLabel, officeDay, stepLabel,
   type CdsAccess, type Employee,
 } from '@/lib/crm/cds';
+
+import { LICENSE_KINDS, licenseState, type License } from '@/lib/crm/licenses';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Staff record' };
@@ -37,15 +40,17 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
   const { supabase, role } = await getSession();
   const writes = canWrite(role);
 
-  const { data } = await supabase.from('employees').select('*, trainings(*), cds_access(*)').eq('id', id).maybeSingle();
+  const { data } = await supabase.from('employees').select('*, trainings(*), cds_access(*), staff_licenses(*)').eq('id', id).maybeSingle();
   if (!data) notFound();
 
-  const person = data as unknown as Employee & { trainings: Training[]; cds_access: CdsAccess | null };
+  const person = data as unknown as Employee & { trainings: Training[]; cds_access: CdsAccess | null; staff_licenses: License[] | null; drives: boolean | null };
   const today = officeDay();
   const status = cdsMeta(cdsStatus(person, person.cds_access, today));
   const alert = cdsAlert(person, person.cds_access, today);
   const trainings = [...person.trainings].sort((a, b) => a.name.localeCompare(b.name));
   const a = person.cds_access;
+  const licenses = person.staff_licenses ?? [];
+  const drives = person.drives ?? null;
 
   return (
     <>
@@ -76,6 +81,18 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                     ['Start date', dayLabel(person.start_date)], ['Last day', dayLabel(person.ended_on)],
                   ]} />}
             </Card>
+            {role !== 'viewer' && (
+              <Card>
+                <div id="licenses" className="scroll-mt-20" />
+                <CardHead title="Licenses and certificates" sub="Expiry dates only. Numbers and copies stay in the employee file" icon={BadgeCheck} />
+                {writes
+                  ? <LicenseForm key={JSON.stringify([drives, licenses])} person={{ ...person, drives }} rows={licenses} today={today} />
+                  : <Facts rows={LICENSE_KINDS
+                      .map((k) => ({ ...k, row: licenses.find((r) => r.kind === k.key) }))
+                      .filter((k) => k.row || licenseState({ ...person, drives }, k.key, undefined, today) === 'missing')
+                      .map((k) => [k.label, k.row ? `Expires ${dayLabel(k.row.expires_on)}` : 'Missing'])} />}
+              </Card>
+            )}
             <Card>
               <CardHead title="Training" sub="What they completed and when it runs out. Never a medical result" icon={GraduationCap} />
               <TrainingRecords employeeId={person.id} rows={trainings} canWrite={writes} today={today} />
