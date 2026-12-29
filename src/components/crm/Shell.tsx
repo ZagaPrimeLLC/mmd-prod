@@ -8,6 +8,7 @@ import { Menu, X, LogOut, ShieldCheck, Eye } from 'lucide-react';
 import { navFor, canWrite, ROLE_LABELS, type Role } from '@/lib/crm/nav';
 import { site } from '@/lib/site';
 import Avatar from '@/components/crm/Avatar';
+import AlertBell from '@/components/crm/AlertBell';
 import type { Profile } from '@/lib/crm/session';
 
 export default function Shell({
@@ -17,6 +18,7 @@ export default function Shell({
   const pathname = usePathname();
   const sections = navFor(role);
   const writes = canWrite(role);
+  const alerts = role !== null && role !== 'viewer';
   // The most specific match wins, so /dashboard/recruitment/import lights up
   // "Import applicants" rather than "Applicants" as well.
   const activeHref = sections
@@ -59,7 +61,7 @@ export default function Shell({
   );
 
   const brand = (
-    <div className="flex items-center gap-2.5 border-b border-white/10 px-5 py-4">
+    <div className="flex items-center gap-2.5 px-5 py-4">
       <span className="grid shrink-0 place-items-center rounded-lg bg-white p-1">
         <Image src={site.logo} alt="" width={616} height={484} className="h-8 w-auto" />
       </span>
@@ -105,7 +107,10 @@ export default function Shell({
     <div className="min-h-dvh bg-slate-100">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[260px] flex-col bg-navy-deep lg:flex">
-        {brand}
+        <div className="flex items-center border-b border-white/10">
+          <div className="min-w-0 flex-1">{brand}</div>
+          {alerts && <div className="pr-3"><AlertBell dark /></div>}
+        </div>
         {nav}
         {footer}
       </aside>
@@ -119,7 +124,7 @@ export default function Shell({
             onClick={() => setOpen(false)}
           />
           <aside className="absolute inset-y-0 left-0 flex w-[270px] flex-col bg-navy-deep shadow-2xl">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between border-b border-white/10">
               <div className="flex-1">{brand}</div>
               <button
                 onClick={() => setOpen(false)}
@@ -147,6 +152,7 @@ export default function Shell({
           </button>
           <Image src={site.logo} alt="" width={616} height={484} className="h-7 w-auto" />
           <span className="text-sm font-bold text-navy">MMD Operations</span>
+          {alerts && <span className="ml-auto"><AlertBell /></span>}
         </div>
 
         {children}

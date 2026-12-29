@@ -88,7 +88,7 @@ export async function inquiryToTask(
 
   const { data: inq, error: readErr } = await supabase
     .from('inquiries')
-    .select('id, name, email, phone, service_interested, message, source_page, cta, status')
+    .select('id, name, email, phone, service_interested, message, source_page, cta, owner_id')
     .eq('id', inquiryId)
     .single();
 
@@ -130,12 +130,8 @@ export async function inquiryToTask(
 
   if (linkErr) return { ok: false, error: linkErr.message };
 
-  if (inq.status === 'new') {
-    await supabase
-      .from('inquiries')
-      .update({ status: 'contacted', handled_at: new Date().toISOString() })
-      .eq('id', inq.id);
-  }
+  // Making a card is not a reply, so the request stays new until someone answers it.
+  if (!inq.owner_id) await supabase.from('inquiries').update({ owner_id: user?.id ?? null }).eq('id', inq.id);
 
   touched();
   revalidatePath('/dashboard/board');

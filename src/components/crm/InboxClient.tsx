@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import {
   Mail, Phone, Loader2, ArrowRightCircle, User, CheckCircle2, MousePointerClick,
 } from 'lucide-react';
 import { Card, CardHead, Empty, Pill, ago } from '@/components/crm/ui';
+import { replyLate } from '@/lib/crm/alerts';
 import type { Board } from '@/lib/crm/board';
 import {
   setInquiryStatus, claimInquiry, setBookingStatus, inquiryToTask,
@@ -17,6 +18,7 @@ const STATUS_TONE: Record<string, string> = {
   converted: 'bg-emerald-100 text-emerald-800 ring-emerald-200',
   closed:    'bg-slate-100 text-slate-600 ring-slate-200',
 };
+const LATE = 'bg-red-100 text-red-800 ring-red-200';
 const STATUSES = ['new', 'contacted', 'qualified', 'converted', 'closed'];
 const BOOKING_STATUSES = ['requested', 'confirmed', 'completed', 'cancelled'];
 
@@ -30,20 +32,25 @@ type Inquiry = {
 
 type Booking = {
   id: string; name: string; email: string | null; phone: string | null;
-  requested_slot: string | null; notes: string | null; status: string; cta: string | null;
+  requested_slot: string | null; notes: string | null; status: string; cta: string | null; created_at: string;
 };
 
 export default function InboxClient({
-  inquiries, bookings, boards, canWrite, userId,
+  inquiries, bookings, boards, canWrite, userId, show,
 }: {
   inquiries: Inquiry[]; bookings: Booking[]; boards: Board[];
-  canWrite: boolean; userId: string | null;
+  canWrite: boolean; userId: string | null; show: string | null;
 }) {
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   const [board, setBoard] = useState(boards[0]?.id ?? '');
   const [filter, setFilter] = useState<string>('open');
+
+  // An alert opens the inbox at the request it is about.
+  useEffect(() => {
+    if (show) document.getElementById(`r-${show}`)?.scrollIntoView({ block: 'center' });
+  }, [show]);
 
   function run(id: string, fn: () => Promise<{ ok: true; note?: string } | { ok: false; error: string }>) {
     setBusy(id); setMsg(null);
@@ -55,7 +62,7 @@ export default function InboxClient({
   }
 
   const shown = inquiries.filter((i) =>
-    filter === 'all' ? true
+    filter === 'all' || i.id === show ? true
     : filter === 'mine' ? i.owner_id === userId
     : !['converted', 'closed'].includes(i.status)
   );
@@ -108,12 +115,13 @@ export default function InboxClient({
             ) : (
               <ul className="divide-y divide-slate-100">
                 {shown.map((i) => (
-                  <li key={i.id} className="p-5">
+                  <li key={i.id} id={`r-${i.id}`} className={`p-5 ${i.id === show ? 'bg-amber-50 ring-2 ring-inset ring-gold' : ''}`}>
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="flex flex-wrap items-center gap-2 font-semibold text-navy-deep">
                           {i.name}
                           <Pill tone={STATUS_TONE[i.status] ?? ''}>{i.status}</Pill>
+                          {i.status === 'new' && replyLate(i.created_at) && <Pill tone={LATE}>needs a reply</Pill>}
                           {i.owner_id === userId && (
                             <span className="rounded bg-gold/20 px-1.5 py-0.5 text-[10px] font-bold text-navy">mine</span>
                           )}
@@ -200,10 +208,10 @@ export default function InboxClient({
           ) : (
             <ul className="divide-y divide-slate-100">
               {bookings.map((b) => (
-                <li key={b.id} className="px-5 py-4">
+                <li key={b.id} id={`r-${b.id}`} className={`px-5 py-4 ${b.id === show ? 'bg-amber-50 ring-2 ring-inset ring-gold' : ''}`}>
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="text-sm font-semibold text-navy-deep">{b.name}</p>
-                    <Pill>{b.status}</Pill>
+                    {b.status === 'requested' && replyLate(b.created_at) ? <Pill tone={LATE}>needs a reply</Pill> : <Pill>{b.status}</Pill>}
                   </div>
                   <p className="mt-1 text-xs font-medium text-steel">
                     {b.requested_slot

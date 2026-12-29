@@ -7,7 +7,9 @@ import { getSession } from '@/lib/crm/session';
 import { canWrite } from '@/lib/crm/nav';
 import { site } from '@/lib/site';
 import type { Board } from '@/lib/crm/board';
-import { Building2, ShieldCheck, Database } from 'lucide-react';
+import { CRM_HOSTS } from '@/lib/crm-host';
+import { alertEmail } from '@/lib/crm/alerts';
+import { Bell, Building2, ShieldCheck, Database } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Settings' };
@@ -50,6 +52,7 @@ export default async function SettingsPage() {
 
   const boards = (boardsRes.data ?? []) as Board[];
   const team = (teamRes.data ?? []) as Member[];
+  const example = alertEmail('request', 1, `https://${CRM_HOSTS[0]}`);
 
   return (
     <>
@@ -73,6 +76,29 @@ export default async function SettingsPage() {
       )}
 
       <div className="grid gap-6 px-5 pb-8 sm:px-8 xl:grid-cols-2">
+        <Card className="xl:col-span-2">
+          <CardHead title="Alerts" sub="Who is told when something comes in" icon={Bell} />
+          <div className="grid gap-6 p-5 lg:grid-cols-2">
+            <dl className="space-y-3 text-sm">
+              {[
+                ['The bell, on now', 'Administrators, operations and leadership see new requests, appointments, and anything left waiting more than a business day. Administrators and operations also see job applications and licenses.'],
+                ['Email, not set up yet', 'Needs a sending service. Until then nothing is emailed.'],
+              ].map(([k, v]) => (
+                <div key={k}>
+                  <dt className="font-semibold text-navy-deep">{k}</dt>
+                  <dd className="mt-0.5 leading-relaxed text-slate-600">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <figure>
+              <figcaption className="text-xs font-semibold text-slate-700">What the email will say</figcaption>
+              <div className="mt-1.5 rounded-lg bg-slate-50 p-4 text-sm text-slate-700 ring-1 ring-slate-200">
+                <p className="font-semibold text-navy-deep">{example.subject}</p>
+                <p className="mt-2 whitespace-pre-line break-words">{example.text}</p>
+              </div>
+            </figure>
+          </div>
+        </Card>
         <Card>
           <CardHead title="Agency details" sub="Shown across the public website" icon={Building2} />
           <dl className="divide-y divide-slate-100 text-sm">
