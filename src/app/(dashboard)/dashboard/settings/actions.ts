@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { areaNames, cleanAreas } from '@/lib/crm/access';
 
 const ROLES = ['admin', 'ops', 'leadership', 'viewer'];
 
@@ -122,6 +123,18 @@ export async function setTeamRole(userId: string, role: string): Promise<Result>
 
   revalidatePath('/dashboard/settings');
   return { ok: true, note: 'Role updated.' };
+}
+
+/** Switches areas off for one person. Never for an administrator. */
+export async function setTeamAreas(userId: string, off: string[]): Promise<Result> {
+  const { supabase, isAdmin } = await ctx();
+  if (!isAdmin) return { ok: false, error: 'Only an administrator can change what someone can open.' };
+  const areas_off = cleanAreas(off);
+  const { data, error } = await supabase.from('team_roles').update({ areas_off, updated_at: new Date().toISOString() })
+    .eq('user_id', userId).neq('role', 'admin').select('user_id').maybeSingle();
+  if (error || !data) return { ok: false, error: error?.message ?? 'That person could not be changed.' };
+  revalidatePath('/dashboard', 'layout');
+  return { ok: true, note: areas_off.length ? `Switched off for them: ${areaNames(areas_off)}.` : 'They can open everything their role allows.' };
 }
 
 export type AddMemberResult =

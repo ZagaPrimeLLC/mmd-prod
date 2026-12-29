@@ -4,9 +4,10 @@ import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { Check, Copy, Mail, UserMinus, UserPlus, Users2, X } from 'lucide-react';
 import { Card, CardHead, ago } from '@/components/crm/ui';
+import { AREAS, type Area } from '@/lib/crm/access';
 import Avatar from '@/components/crm/Avatar';
 import {
-  addTeamMember, removeTeamMember, revokeTeamInvite, setTeamRole,
+  addTeamMember, removeTeamMember, revokeTeamInvite, setTeamAreas, setTeamRole,
 } from '@/app/(dashboard)/dashboard/settings/actions';
 
 export const ROLE_OPTIONS = [
@@ -19,6 +20,7 @@ export const ROLE_OPTIONS = [
 export type Member = {
   user_id: string; email: string; role: string; job_title: string | null;
   display_name: string | null; avatar_url: string | null; last_sign_in_at: string | null;
+  areas_off?: Area[];
 };
 export type Invite = { id: string; email: string; role: string; job_title: string | null; created_at: string };
 
@@ -174,6 +176,25 @@ export default function TeamAccess({
                 </div>
               ) : (
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{roleLabel(m.role)}</span>
+              )}
+              {isAdmin && m.role !== 'admin' && (
+                <fieldset disabled={pending} className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 rounded-lg bg-slate-50 px-4 py-3 text-xs text-slate-700">
+                  <legend className="sr-only">What {m.display_name || m.email} can open</legend>
+                  <span aria-hidden className="font-semibold">Can open</span>
+                  {AREAS.map((a) => {
+                    const off = m.areas_off ?? [];
+                    return (
+                      <label key={a.key} title={a.hint} className="inline-flex items-center gap-2">
+                        <input
+                          type="checkbox" checked={!off.includes(a.key)} className="h-4 w-4 rounded border-slate-300 text-navy"
+                          onChange={(e) => act(() => setTeamAreas(m.user_id, e.target.checked ? off.filter((k) => k !== a.key) : [...off, a.key]))}
+                        />
+                        {a.label}
+                      </label>
+                    );
+                  })}
+                  <Link href={`/dashboard/activity?who=${m.user_id}`} className="ml-auto font-semibold text-navy underline">What they changed</Link>
+                </fieldset>
               )}
             </li>
           );

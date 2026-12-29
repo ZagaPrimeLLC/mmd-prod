@@ -5,18 +5,19 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Menu, X, LogOut, ShieldCheck, Eye } from 'lucide-react';
-import { navFor, canWrite, ROLE_LABELS, type Role } from '@/lib/crm/nav';
+import { navFor, shutOut, canWrite, ROLE_LABELS, type Role } from '@/lib/crm/nav';
 import { site } from '@/lib/site';
 import Avatar from '@/components/crm/Avatar';
 import AlertBell from '@/components/crm/AlertBell';
+import type { Area } from '@/lib/crm/access';
 import type { Profile } from '@/lib/crm/session';
 
 export default function Shell({
-  who, profile, role, children,
-}: { who: string; profile: Profile | null; role: Role | null; children: React.ReactNode }) {
+  who, profile, role, off, children,
+}: { who: string; profile: Profile | null; role: Role | null; off: Area[]; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const sections = navFor(role);
+  const sections = navFor(role, off);
   const writes = canWrite(role);
   const alerts = role !== null && role !== 'viewer';
   // The most specific match wins, so /dashboard/recruitment/import lights up
@@ -155,7 +156,13 @@ export default function Shell({
           {alerts && <span className="ml-auto"><AlertBell /></span>}
         </div>
 
-        {children}
+        {shutOut(pathname, off) ? (
+          <div className="p-5 sm:p-8">
+            <p className="max-w-xl rounded-lg bg-white p-5 text-sm leading-relaxed text-slate-700 ring-1 ring-slate-200">
+              This page is switched off for you. An administrator can switch it on in Settings.
+            </p>
+          </div>
+        ) : children}
       </div>
     </div>
   );

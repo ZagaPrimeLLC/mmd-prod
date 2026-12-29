@@ -4,11 +4,12 @@ import {
   Inbox, CalendarCheck, GraduationCap, ArrowRight, Route,
 } from 'lucide-react';
 import PageHeader from '@/components/crm/PageHeader';
-import { Card, CardHead, Stat, Pill, Empty, ago, dateLabel } from '@/components/crm/ui';
+import { Card, CardHead, Stat, Pill, Empty, ago, dateLabel, Notice } from '@/components/crm/ui';
 import CdsDueNotice from '@/components/crm/CdsDueNotice';
 import CourseDueNotice from '@/components/crm/CourseDueNotice';
 import LicenseDueNotice from '@/components/crm/LicenseDueNotice';
 import { getSession } from '@/lib/crm/session';
+import { areaNames } from '@/lib/crm/access';
 import { canWrite } from '@/lib/crm/nav';
 import { typeMeta, priorityMeta, stageMeta, isOverdue, type WorkItem } from '@/lib/crm/board';
 
@@ -48,7 +49,7 @@ function WorkRow({ item }: { item: WorkItem }) {
 }
 
 export default async function OverviewPage() {
-  const { supabase, email, role } = await getSession();
+  const { supabase, email, role, off } = await getSession();
   const writes = canWrite(role);
   const leadership = role === 'leadership';
 
@@ -103,6 +104,7 @@ export default async function OverviewPage() {
       />
 
       <div className="space-y-6 p-5 sm:p-8">
+        {off.length > 0 && <Notice>The numbers here leave out {areaNames(off)}, which are switched off for you.</Notice>}
         {role !== 'viewer' && <CdsDueNotice supabase={supabase} />}
         {role !== 'viewer' && <LicenseDueNotice supabase={supabase} />}
         {role !== 'viewer' && <CourseDueNotice supabase={supabase} />}

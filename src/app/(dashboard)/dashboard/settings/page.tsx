@@ -8,6 +8,7 @@ import { canWrite } from '@/lib/crm/nav';
 import { site } from '@/lib/site';
 import type { Board } from '@/lib/crm/board';
 import { CRM_HOSTS } from '@/lib/crm-host';
+import { cleanAreas } from '@/lib/crm/access';
 import { alertEmail } from '@/lib/crm/alerts';
 import { Bell, Building2, ShieldCheck, Database } from 'lucide-react';
 
@@ -38,7 +39,7 @@ export default async function SettingsPage() {
   }
 
   const isAdmin = role === 'admin';
-  const [boardsRes, teamRes, keysRes, invitesRes] = await Promise.all([
+  const [boardsRes, teamRes, keysRes, invitesRes, areasRes] = await Promise.all([
     supabase.from('boards').select('*').eq('archived', false).order('position'),
     supabase.rpc('team_list'),
     isAdmin
@@ -48,10 +49,12 @@ export default async function SettingsPage() {
       ? supabase.from('team_invites').select('id, email, role, job_title, created_at')
           .is('accepted_at', null).is('revoked_at', null).order('created_at', { ascending: false })
       : Promise.resolve({ data: [] as Invite[] }),
+    supabase.from('team_roles').select('user_id, areas_off'),
   ]);
 
   const boards = (boardsRes.data ?? []) as Board[];
-  const team = (teamRes.data ?? []) as Member[];
+  const off = new Map((areasRes.data ?? []).map((r) => [r.user_id, cleanAreas(r.areas_off)]));
+  const team = ((teamRes.data ?? []) as Member[]).map((m) => ({ ...m, areas_off: off.get(m.user_id) ?? [] }));
   const example = alertEmail('request', 1, `https://${CRM_HOSTS[0]}`);
 
   return (
@@ -138,7 +141,8 @@ export default async function SettingsPage() {
           </dl>
           <p className="border-t border-slate-100 px-5 py-3 text-xs leading-relaxed text-slate-500">
             A role is checked by the database on every request, so restricting a board actually
-            withholds its cards rather than hiding a link. Someone new must sign in once before a
+            withholds its cards rather than hiding a link. An administrator can also switch off website
+            requests, applicants or staff records for one person. Someone new must sign in once before a
             role can be given to them.
           </p>
         </Card>

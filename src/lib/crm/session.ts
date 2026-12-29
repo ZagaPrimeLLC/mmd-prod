@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { cleanAreas } from './access';
 import type { Role } from './nav';
 
 const KNOWN: Role[] = ['admin', 'ops', 'leadership', 'viewer'];
@@ -17,11 +18,12 @@ export async function getSession() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  const [{ data: raw, error }, { data: profile }] = await Promise.all([
+  const [{ data: raw, error }, { data: profile }, { data: off }] = await Promise.all([
     supabase.rpc('mmd_role'),
     user
       ? supabase.from('profiles').select('display_name, avatar_url, job_title').eq('id', user.id).maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase.rpc('my_areas_off'),
   ]);
 
   const role = (KNOWN as string[]).includes(raw as string)
@@ -36,6 +38,8 @@ export async function getSession() {
     email: user?.email ?? '',
     profile: (profile ?? null) as Profile | null,
     role: error ? null : role,
+    /** Areas switched off for this person. The database is the lock; this is for the menu. */
+    off: role === 'admin' ? [] : cleanAreas(off),
     failed: error ? error.message : null,
   };
 }

@@ -8,7 +8,7 @@ export const metadata = { title: 'Operations', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { email, role, failed, profile } = await getSession();
+  const { email, role, failed, profile, off } = await getSession();
 
   // We could not ask the database at all. That is our fault, not the user's,
   // and telling them they lack access would send them chasing the wrong thing.
@@ -54,7 +54,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     );
   }
 
-  return <Shell who={email} profile={profile} role={role}>
+  return <Shell who={email} profile={profile} role={role} off={off}>
    {process.env.NEXT_PUBLIC_MMD_TEST_COPY === '1' && <TestCopyBanner />}
    {children}
  </Shell>;

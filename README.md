@@ -284,3 +284,12 @@ For families the count stops at handed to intake. The names and counts are in `s
 - Page visits are not on this page. They need the visit counts, which are a separate release.
 
 Apply `20261230010000_sources_and_hires.sql` after the follow ups migration.
+
+## Access for one person, and the change log
+
+In Settings, an administrator can switch off website requests, applicants or staff records for one person, on top of their role.
+`team_roles.areas_off` holds the list. Restrictive policies enforce it in the database, and the menu follows. An administrator is never shut out.
+
+`activity_log` now has a line for every change a signed in person makes: who, when and which fields. It never keeps the old or new value.
+
+Apply `20261230020000_access_and_log.sql` after the sources migration. It stops if `contacts` turns out to be a view on the live database.
