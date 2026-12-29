@@ -75,7 +75,7 @@ export default function NewsletterSignup() {
         </p>
       )}
       <p className="mt-2 text-xs text-gray-300">
-        We only keep your email address. To leave the list, call or email us.{' '}
+        We only ask for your email address. To leave the list, call or email us.{' '}
         <Link href="/privacy" className="underline hover:text-white">Privacy Policy</Link>.
       </p>
     </form>
