@@ -216,7 +216,7 @@ export default function InboxClient({
                   <p className="mt-1 text-xs font-medium text-steel">
                     {b.requested_slot
                       ? new Date(b.requested_slot).toLocaleString('en-US', {
-                          weekday: 'short', month: 'short', day: 'numeric',
+                          timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric',
                           hour: 'numeric', minute: '2-digit',
                         })
                       : 'no slot given'}

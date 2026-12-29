@@ -244,7 +244,7 @@ export default async function OverviewPage() {
                 <li key={b.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                   <span className="font-medium text-navy-deep">
                     {new Date(b.requested_slot).toLocaleString('en-US', {
-                      weekday: 'short', month: 'short', day: 'numeric',
+                      timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric',
                       hour: 'numeric', minute: '2-digit',
                     })}
                   </span>
