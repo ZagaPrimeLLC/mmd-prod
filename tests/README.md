@@ -48,3 +48,11 @@ posting comments, and reloading. Add `?role=leadership` to check the read-only
 view. The fixture is in memory and resets when restarted; it does not replace
 the PostgreSQL permission tests. Stop both processes and close the test shell
 when finished.
+
+## Staff records and CDS access
+
+`staff-cds.test.mjs` covers the due date rules and the staff list import.
+`staff-actions.test.mjs` runs the real save actions on the pretend
+database in `pretend-db`. `staff-cds-db.test.mjs` runs the migration and checks that the SQL
+daily check and the page agree on who is due. To run it without Docker, point
+`TEST_DATABASE_URL` at an empty throwaway database, never a real one.

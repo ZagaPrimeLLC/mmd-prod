@@ -74,6 +74,25 @@ export default function StartOnboardingForm({
         </div>
       </div>
 
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="o-approved" className={label}>Approved on</label>
+          <input id="o-approved" name="approved_on" type="date" className={field} />
+        </div>
+        <div>
+          <label htmlFor="o-cds" className={label}>CDS login from another agency?</label>
+          <select id="o-cds" name="prior_login" className={field}>
+            <option value="">Not asked yet</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+            <option value="not_sure">Not sure</option>
+          </select>
+        </div>
+      </div>
+      <p className="text-xs text-slate-500">
+        Leave the approval date blank for today. The CDS follow up runs from it.
+      </p>
+
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2.5 text-xs text-red-800 ring-1 ring-red-200">
           {error}
