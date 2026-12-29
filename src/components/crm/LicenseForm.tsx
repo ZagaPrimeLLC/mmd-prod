@@ -49,11 +49,11 @@ export default function LicenseForm({ person, rows, today }: { person: LicensePe
               </p>
               <div>
                 <label htmlFor={`l-${k.key}-e`} className={LABEL}>Expires on<span className="sr-only">, {k.label}</span></label>
-                <input id={`l-${k.key}-e`} name={`${k.key}_expires`} type="date" defaultValue={row?.expires_on ?? ''} className={FIELD} />
+                <input key={row?.expires_on ?? ''} id={`l-${k.key}-e`} name={`${k.key}_expires`} type="date" defaultValue={row?.expires_on ?? ''} className={FIELD} />
               </div>
               <div>
                 <label htmlFor={`l-${k.key}-c`} className={LABEL}>Seen by the office on<span className="sr-only">, {k.label}</span></label>
-                <input id={`l-${k.key}-c`} name={`${k.key}_checked`} type="date" max={today} defaultValue={row?.checked_on ?? ''} className={FIELD} />
+                <input key={`seen ${row?.checked_on ?? ''}`} id={`l-${k.key}-c`} name={`${k.key}_checked`} type="date" max={today} defaultValue={row?.checked_on ?? ''} className={FIELD} />
               </div>
             </li>
           );

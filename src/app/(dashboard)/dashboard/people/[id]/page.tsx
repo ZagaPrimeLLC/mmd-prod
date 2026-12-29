@@ -86,7 +86,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                 <div id="licenses" className="scroll-mt-20" />
                 <CardHead title="Licenses and certificates" sub="Expiry dates only. Numbers and copies stay in the employee file" icon={BadgeCheck} />
                 {writes
-                  ? <LicenseForm key={JSON.stringify([drives, licenses])} person={{ ...person, drives }} rows={licenses} today={today} />
+                  ? <LicenseForm person={{ ...person, drives }} rows={licenses} today={today} />
                   : <Facts rows={LICENSE_KINDS
                       .map((k) => ({ ...k, row: licenses.find((r) => r.kind === k.key) }))
                       .filter((k) => k.row || licenseState({ ...person, drives }, k.key, undefined, today) === 'missing')
