@@ -3,6 +3,7 @@ import { Card, CardHead, Notice } from '@/components/crm/ui';
 import EmployeeForm, { type Hire } from '@/components/crm/EmployeeForm';
 import { getSession } from '@/lib/crm/session';
 import { canWrite } from '@/lib/crm/nav';
+import { officeDay } from '@/lib/crm/cds';
 import { loadTeam } from '@/lib/crm/team';
 
 export const dynamic = 'force-dynamic';
@@ -23,12 +24,14 @@ export default async function NewEmployeePage({ searchParams }: { searchParams: 
   const { supabase, role } = await getSession();
   const writes = canWrite(role);
   const from = writes && applicant && /^[0-9a-f-]{36}$/i.test(applicant) ? await loadHire(supabase, applicant) : undefined;
+  const { data: workflows } = writes ? await supabase.from('workflows').select('id, name').eq('active', true).order('name') : { data: [] };
+  const packs = (workflows ?? []) as { id: string; name: string }[];
   return (
     <>
       <PageHeader title="Add staff" lead="Employment details only. To add someone new and send them their onboarding pack at the same time, use Onboarding instead." />
       <div className="max-w-3xl p-5 sm:p-8">
         {writes
-          ? <Card><CardHead title="Details" sub={from ? 'Filled in from their application. Check it, then add the dates.' : undefined} /><EmployeeForm person={null} team={await loadTeam(supabase)} from={from} /></Card>
+          ? <Card><CardHead title="Details" sub={from ? 'Filled in from their application. Check it, then add the dates.' : undefined} /><EmployeeForm person={null} team={await loadTeam(supabase)} from={from} packs={packs} today={officeDay()} /></Card>
           : <Notice>Only the operations team can add staff.</Notice>}
       </div>
     </>

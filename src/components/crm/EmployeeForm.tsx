@@ -12,7 +12,7 @@ export type TeamMember = { user_id: string; name: string };
 /** The application a new member of staff came from. */
 export type Hire = { id: string; full_name: string; email: string | null; phone: string | null; job_title: string | null };
 
-export default function EmployeeForm({ person, team, from }: { person: Employee | null; team: TeamMember[]; from?: Hire }) {
+export default function EmployeeForm({ person, team, from, packs = [], today }: { person: Employee | null; team: TeamMember[]; from?: Hire; packs?: { id: string; name: string }[]; today?: string }) {
   const [pending, start] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [employment, setEmployment] = useState(person?.employment ?? 'onboarding');
@@ -28,7 +28,7 @@ export default function EmployeeForm({ person, team, from }: { person: Employee 
         start(async () => {
           const r = await saveEmployee(person?.id ?? null, fd);
           if (!r.ok) setResult({ ok: false, text: r.error });
-          else if (!person) router.push(`/dashboard/people/${r.id}`);
+          else if (!person) router.push(r.pack ? `/dashboard/onboarding/${r.pack}` : `/dashboard/people/${r.id}`);
           else setResult({ ok: true, text: 'Saved' });
         });
       }}
@@ -60,7 +60,7 @@ export default function EmployeeForm({ person, team, from }: { person: Employee 
         </div>
         <div>
           <label htmlFor="e-approved" className={LABEL}>Approved on</label>
-          <input id="e-approved" name="approved_on" type="date" defaultValue={person?.approved_on ?? ''} className={FIELD} />
+          <input id="e-approved" name="approved_on" type="date" defaultValue={person?.approved_on ?? (from && today) ?? ''} className={FIELD} />
         </div>
         <div>
           <label htmlFor="e-start" className={LABEL}>Start date</label>
@@ -72,7 +72,7 @@ export default function EmployeeForm({ person, team, from }: { person: Employee 
         </div>
         <div>
           <label htmlFor="e-step" className={LABEL}>Step they are on</label>
-          <select id="e-step" name="step" defaultValue={person?.step ?? ''} className={FIELD}>
+          <select id="e-step" name="step" defaultValue={person?.step ?? (from ? 'approved' : '')} className={FIELD}>
             <option value="">Not set</option>
             {STEPS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
           </select>
@@ -85,6 +85,16 @@ export default function EmployeeForm({ person, team, from }: { person: Employee 
           </select>
         </div>
       </div>
+      {!person && packs.length > 0 && (
+        <div>
+          <label htmlFor="e-pack" className={LABEL}>Onboarding pack</label>
+          <select id="e-pack" name="workflow_id" defaultValue={from ? packs[0].id : ''} className={FIELD}>
+            <option value="">No pack for now</option>
+            {packs.map((w) => <option key={w.id} value={w.id}>Prepare {w.name}</option>)}
+          </select>
+          <p className="mt-1.5 text-xs text-slate-600">It is prepared for you to read. Nothing goes to them until you send it.</p>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className={PRIMARY}>
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}

@@ -316,3 +316,11 @@ Files sit in the private `mmd-documents` bucket and open through a link that las
 `/dashboard/reports` takes one short report per person per day, for today or yesterday only.
 
 Apply `20261230040000_documents_and_reports.sql` after the exclusion checks migration.
+
+## Hiring steps and the audit pack
+
+A new hire's step moves on by itself once the record is there: CDS access, the courses due before their first day, CPR, then orientation.
+Approval and background checks are always moved by a person. The rules are in `src/lib/crm/steps.ts`.
+Adding a hire from an application also prepares an onboarding pack. It is a draft until someone sends it.
+
+`/dashboard/audit` lists what is on record and what is missing for each person, for print or as a spreadsheet. Neither needs a migration of its own.

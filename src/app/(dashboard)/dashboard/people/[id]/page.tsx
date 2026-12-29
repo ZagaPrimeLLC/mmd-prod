@@ -17,6 +17,8 @@ import {
   type CdsAccess, type Employee,
 } from '@/lib/crm/cds';
 
+import { monthOf, type Check } from '@/lib/crm/exclusions';
+import { waitingOn } from '@/lib/crm/steps';
 import { LICENSE_KINDS, licenseState, type License } from '@/lib/crm/licenses';
 
 export const dynamic = 'force-dynamic';
@@ -44,6 +46,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
 
   const { data } = await supabase.from('employees').select('*, trainings(*), cds_access(*), staff_licenses(*)').eq('id', id).maybeSingle();
   if (!data) notFound();
+  const { data: checks } = await supabase.from('exclusion_checks').select('*').eq('employee_id', id).eq('month', monthOf(officeDay()));
 
   const person = data as unknown as Employee & { trainings: (Training & { course: string | null })[]; cds_access: CdsAccess | null; staff_licenses: License[] | null; drives: boolean | null; state_courses: boolean | null };
   const today = officeDay();
@@ -53,6 +56,9 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
   const a = person.cds_access;
   const licenses = person.staff_licenses ?? [];
   const drives = person.drives ?? null;
+  const waiting = person.employment === 'onboarding' && person.step
+    ? waitingOn(person, person.step, { cds: a, courses: person.trainings, licenses, checks: (checks ?? []) as Check[] }, today)
+    : null;
   const progress = courseProgress(person, person.trainings, today);
 
   return (
@@ -68,6 +74,9 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
       />
       <div className="space-y-6 p-5 sm:p-8">
         {person.is_example && <Notice>This is an example record, not a real person.</Notice>}
+        {waiting && role !== 'viewer' && (
+          <Notice><strong>{stepLabel(person.step)}:</strong> waiting on {waiting}.{!['approved', 'checks'].includes(person.step ?? '') && ' The step moves on once that is recorded.'}</Notice>
+        )}
         {alert && (
           <Notice tone="warn">
             <strong>{alert.late ? 'Late' : 'Due'}:</strong> {ALERT_TEXT[alert.kind]}. Due {dayLabel(alert.dueOn)}.

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { officeDay, type Employee } from '@/lib/crm/cds';
+import { moveOn } from '@/lib/crm/steps-data';
 import { SOURCES, isSource, monthOf, toCheck, type Check, type Other, type Outcome } from '@/lib/crm/exclusions';
 
 async function ctx() {
@@ -15,7 +16,7 @@ export type Result = { ok: true; note: string } | { ok: false; error: string };
 const NO_WRITE = 'Your role can see these checks but cannot record them.';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ON = 'month,source,employee_id,other_id';
-const touched = () => { for (const p of ['/dashboard/exclusions', '/dashboard/audit']) revalidatePath(p); };
+const touched = () => { for (const p of ['/dashboard/exclusions', '/dashboard/audit', '/dashboard/people', '/dashboard/onboarding']) revalidatePath(p); };
 const row = (source: string, id: string, other: boolean, result: Outcome) =>
   ({ month: monthOf(officeDay()), source, employee_id: other ? null : id, other_id: other ? id : null, result });
 
@@ -26,8 +27,9 @@ export async function recordCheck(id: string, other: boolean, source: string, re
   if (!UUID.test(id) || !isSource(source) || !['clear', 'match'].includes(result)) return { ok: false, error: 'Choose a result.' };
   const { error } = await supabase.from('exclusion_checks').upsert(row(source, id, other, result as Outcome), { onConflict: ON });
   if (error) return { ok: false, error: error.message };
+  const moved = other ? undefined : await moveOn(supabase, [id]);
   touched();
-  return { ok: true, note: 'Recorded.' };
+  return { ok: true, note: `Recorded.${moved ? ` ${moved}` : ''}` };
 }
 
 /** Everyone not yet recorded on one list this month is clear. */
@@ -48,6 +50,7 @@ export async function recordRest(source: string): Promise<Result> {
   if (left.length === 0) return { ok: true, note: 'Everyone is already recorded on that list.' };
   const { error: e } = await supabase.from('exclusion_checks').upsert(left.map((p) => row(source, p.id, p.other, 'clear')), { onConflict: ON });
   if (e) return { ok: false, error: e.message };
+  await moveOn(supabase, left.filter((p) => !p.other).map((p) => p.id));
   touched();
   return { ok: true, note: `${left.length} recorded as clear on ${SOURCES.find((s) => s.key === source)!.label}.` };
 }

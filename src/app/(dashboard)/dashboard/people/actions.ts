@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { EMPLOYMENT, STEPS, addDays, checkSummary, isYmd, officeDay } from '@/lib/crm/cds';
 import { refreshCdsCard } from '@/lib/crm/cds-card';
 import { COURSES, courseFromName, nextYear } from '@/lib/crm/courses';
+import { moveOn } from '@/lib/crm/steps-data';
 import { LICENSE_KINDS } from '@/lib/crm/licenses';
 import { cleanRow, findMatch, looksPrivate, type Known, type StaffRow } from '@/lib/crm/staff-import';
 
@@ -19,14 +20,14 @@ async function ctx() {
   return { supabase, user, role, canWrite: !!user && (role === 'admin' || role === 'ops') };
 }
 
-export type Result = { ok: true; id?: string; message?: string; card?: boolean } | { ok: false; error: string };
+export type Result = { ok: true; id?: string; pack?: string; message?: string; card?: boolean } | { ok: false; error: string };
 
 const NO_WRITE = 'Your role can see staff records but cannot change them.';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PRIVATE = 'That looks like a Social Security number or a CDS UserID (learner ID). Keep those in the employee file, not here.';
 
 function touched(id?: string) {
-  for (const p of ['/dashboard', '/dashboard/people', '/dashboard/cds', '/dashboard/training', '/dashboard/licenses', '/dashboard/onboarding', '/dashboard/board', '/dashboard/my-work', '/dashboard/recruitment', '/dashboard/follow-ups', '/dashboard/sources']) revalidatePath(p);
+  for (const p of ['/dashboard', '/dashboard/people', '/dashboard/cds', '/dashboard/training', '/dashboard/licenses', '/dashboard/onboarding', '/dashboard/board', '/dashboard/my-work', '/dashboard/recruitment', '/dashboard/follow-ups', '/dashboard/sources', '/dashboard/audit']) revalidatePath(p);
   if (id) revalidatePath(`/dashboard/people/${id}`);
 }
 
@@ -103,9 +104,18 @@ export async function saveEmployee(id: string | null, form: FormData): Promise<R
 
   const { data, error } = await supabase.from('employees').insert({ ...row, ...(application_id && { application_id }), created_by: user!.id }).select('id').single();
   if (error || !data) return { ok: false, error: error?.message ?? 'Could not create the record.' };
+  // The pack is only prepared. Nobody gets the link until someone marks it as sent.
+  let pack: string | undefined;
+  const workflow_id = text(form, 'workflow_id', 40);
+  if (workflow_id && UUID.test(workflow_id)) {
+    const { data: made, error: packErr } = await supabase.from('assignments')
+      .insert({ workflow_id, employee_id: data.id, status: 'draft', due_on: start_date, created_by: user!.id }).select('id').single();
+    if (packErr) console.error('onboarding pack not prepared', packErr.message);
+    pack = made?.id;
+  }
   await refreshCdsCard(supabase);
   touched(data.id);
-  return { ok: true, id: data.id };
+  return { ok: true, id: data.id, pack };
 }
 
 export async function saveCds(id: string, form: FormData): Promise<Result> {
@@ -130,9 +140,10 @@ export async function saveCds(id: string, form: FormData): Promise<Result> {
   const { error } = await supabase.from('cds_access')
     .upsert({ employee_id: id, prior_login, other_agency, requested_on, granted_on, removal_requested_on }, { onConflict: 'employee_id' });
   if (error) return { ok: false, error: error.message };
+  const message = await moveOn(supabase, [id]);
   await refreshCdsCard(supabase);
   touched(id);
-  return { ok: true, id };
+  return { ok: true, id, message };
 }
 
 const QUICK = {
@@ -158,9 +169,10 @@ export async function quickCds(ids: string[], action: QuickAction): Promise<Resu
   const { error } = await supabase.from('cds_access')
     .upsert(ids.map((employee_id) => ({ employee_id, ...patch })), { onConflict: 'employee_id' });
   if (error) return { ok: false, error: error.message };
+  const message = await moveOn(supabase, ids);
   await refreshCdsCard(supabase);
   touched(ids.length === 1 ? ids[0] : undefined);
-  return { ok: true };
+  return { ok: true, message };
 }
 
 export async function saveTraining(employeeId: string, trainingId: string | null, form: FormData): Promise<Result> {
@@ -186,8 +198,9 @@ export async function saveTraining(employeeId: string, trainingId: string | null
     ? await supabase.from('trainings').update(row).eq('id', trainingId).eq('employee_id', employeeId).select('id').maybeSingle()
     : await supabase.from('trainings').insert({ ...row, employee_id: employeeId }).select('id').single();
   if (error || !data) return { ok: false, error: error?.message ?? 'That training record could not be found.' };
+  const message = await moveOn(supabase, [employeeId]);
   touched(employeeId);
-  return { ok: true };
+  return { ok: true, message };
 }
 
 /** The license card: whether they drive for work, and one expiry date for each paper. A cleared date removes it. */
@@ -228,8 +241,9 @@ export async function saveLicenses(id: string, form: FormData): Promise<Result> 
     const { error: e } = await supabase.from('staff_licenses').delete().eq('employee_id', id).in('kind', drop);
     if (e) return { ok: false, error: e.message };
   }
+  const message = await moveOn(supabase, [id]);
   touched(id);
-  return { ok: true, id };
+  return { ok: true, id, message };
 }
 
 /**
@@ -277,8 +291,9 @@ export async function saveCourses(id: string, form: FormData): Promise<Result> {
   const saved = await Promise.all(change.map((c) => supabase.from('trainings').update(c.row).eq('id', c.id).eq('employee_id', id)));
   const failed = saved.find((r) => r.error);
   if (failed?.error) return { ok: false, error: failed.error.message };
+  const message = await moveOn(supabase, [id]);
   touched(id);
-  return { ok: true, id };
+  return { ok: true, id, message };
 }
 
 export type ImportSummary = { added: number; updated: number; errors: { row: number; error: string }[] };

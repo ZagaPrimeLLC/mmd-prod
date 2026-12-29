@@ -25,7 +25,7 @@ export default function LicenseForm({ person, rows, today }: { person: LicensePe
         setResult(null);
         start(async () => {
           const r = await saveLicenses(person.id, fd);
-          setResult(r.ok ? { ok: true, text: 'Saved' } : { ok: false, text: r.error });
+          setResult(r.ok ? { ok: true, text: ['Saved.', r.message].filter(Boolean).join(' ') } : { ok: false, text: r.error });
         });
       }}
       className="space-y-5 p-5"

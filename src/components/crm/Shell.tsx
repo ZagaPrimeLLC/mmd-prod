@@ -107,7 +107,7 @@ export default function Shell({
   return (
     <div className="min-h-dvh bg-slate-100">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[260px] flex-col bg-navy-deep lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[260px] flex-col bg-navy-deep lg:flex print:hidden">
         <div className="flex items-center border-b border-white/10">
           <div className="min-w-0 flex-1">{brand}</div>
           {alerts && <div className="pr-3"><AlertBell dark /></div>}
@@ -141,9 +141,9 @@ export default function Shell({
         </div>
       )}
 
-      <div className="lg:pl-[260px]">
+      <div className="lg:pl-[260px] print:!pl-0">
         {/* Mobile top bar */}
-        <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
+        <div className="print:hidden sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
           <button
             onClick={() => setOpen(true)}
             aria-label="Open menu"

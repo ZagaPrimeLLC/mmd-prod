@@ -26,7 +26,7 @@ export default function CourseForm({ person, rows, today }: { person: CoursePers
         setResult(null);
         start(async () => {
           const r = await saveCourses(person.id, fd);
-          setResult(r.ok ? { ok: true, text: 'Saved' } : { ok: false, text: r.error });
+          setResult(r.ok ? { ok: true, text: ['Saved.', r.message].filter(Boolean).join(' ') } : { ok: false, text: r.error });
         });
       }}
       className="space-y-5 p-5"

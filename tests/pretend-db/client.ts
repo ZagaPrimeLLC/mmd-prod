@@ -18,6 +18,7 @@ const JOINS: Record<string, { from: string; one: boolean; on: (parent: Row, chil
   'applications.applicants':  { from: 'applicants',     one: true,  on: (p, c) => p.applicant_id === c.id },
   'applications.job_posts':   { from: 'job_posts',      one: true,  on: (p, c) => p.job_post_id === c.id },
   'employees.trainings':      { from: 'trainings',      one: false, on: (p, c) => c.employee_id === p.id },
+  'employees.assignments':    { from: 'assignments',    one: false, on: (p, c) => c.employee_id === p.id },
   'employees.cds_access':     { from: 'cds_access',     one: true,  on: (p, c) => c.employee_id === p.id },
   'employees.staff_licenses': { from: 'staff_licenses', one: false, on: (p, c) => c.employee_id === p.id },
   'workflows.workflow_steps': { from: 'workflow_steps', one: false, on: (p, c) => c.workflow_id === p.id },
