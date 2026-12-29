@@ -36,6 +36,19 @@ const DEFAULTS: Record<string, () => Row> = {
 };
 const NO_ID = new Set(['cds_access', 'staff_licenses', 'board_items']);
 
+/** The change log, as the database trigger keeps it: field names, never values. */
+const LOGGED: Record<string, string> = { employees: 'employee', cds_access: 'cds_access', staff_licenses: 'staff_license', trainings: 'training', applications: 'application', inquiries: 'inquiry', bookings: 'booking', team_roles: 'team_role' };
+const QUIET = ['updated_at', 'last_contact_at', 'contact_attempts', 'closed_from', 'answered_at', 'handled_at', 'reminded', 'checked_by'];
+function logChange(db: Tables, table: string, before: Row | undefined, after: Row | undefined) {
+  if (!LOGGED[table] || (!before && ['applications', 'inquiries', 'bookings'].includes(table))) return;
+  const fields = before && after ? Object.keys(after).filter((k) => !QUIET.includes(k) && JSON.stringify(after[k]) !== JSON.stringify(before[k])) : [];
+  if (before && after && fields.length === 0) return;
+  const r = (after ?? before)!;
+  const row = { id: crypto.randomUUID(), actor_id: TEST_USER, verb: !before ? 'added' : after ? 'changed' : 'deleted', entity_type: LOGGED[table],
+    entity_id: r.employee_id ?? r.user_id ?? r.id, meta: fields.length ? { fields } : {}, created_at: new Date().toISOString() };
+  (db.activity_log ??= new Map()).set(row.id, row);
+}
+
 class Query implements PromiseLike<Out> {
   private op: 'select' | 'insert' | 'update' | 'upsert' | 'delete' = 'select';
   private columns = '*';
@@ -92,7 +105,10 @@ class Query implements PromiseLike<Out> {
         return { ...(old ?? base), ...v };
       });
       if (this.op === 'insert' && rows.some((r) => table.has(keyOf(this.table, r)))) return this.fail('duplicate key');
-      for (const r of rows) table.set(keyOf(this.table, r), r);
+      for (const r of rows) {
+        logChange(db, this.table, this.op === 'upsert' ? table.get(keyOf(this.table, r)) : undefined, r);
+        table.set(keyOf(this.table, r), r);
+      }
       // ... and when a member of staff came from an application.
       for (const r of this.table === 'employees' ? rows : []) {
         const free = (a: Row) => ![...db.employees.values()].some((e) => e !== r && e.application_id === a.id);
@@ -121,6 +137,7 @@ class Query implements PromiseLike<Out> {
         rows = rows.map((r) => {
           const next = { ...r, ...this.values[0] };
           if (k && next[k] !== r[k]) next.closed_from = next[k] === 'archived' || next[k] === 'closed' ? r[k] : null;
+          logChange(db, this.table, r, next);
           return next;
         });
         if ('status' in this.values[0] && 'answered_at' in (rows[0] ?? {})) {
@@ -128,7 +145,7 @@ class Query implements PromiseLike<Out> {
         }
         for (const r of rows) table.set(keyOf(this.table, r), r);
       }
-      if (this.op === 'delete') for (const r of rows) table.delete(keyOf(this.table, r));
+      if (this.op === 'delete') for (const r of rows) { table.delete(keyOf(this.table, r)); logChange(db, this.table, r, undefined); }
     }
     if (this.op !== 'select' && !save(this.jar, db, today)) return this.fail(FULL);
 
@@ -208,6 +225,7 @@ export function testCopyClient(jar: CookieJar) {
     rpc: async (name: string): Promise<Out> => {
       if (name === 'mmd_role') return { data: 'admin', error: null, count: null };
       if (name === 'team_list') return { data: TEAM, error: null, count: null };
+      if (name === 'my_areas_off') return { data: [], error: null, count: null };
       if (name === 'run_cds_check') return runCheck(jar);
       if (name === 'remove_example_staff') return removeExamples(jar);
       return { data: null, error: { message: 'That is not part of the test copy.' }, count: null };

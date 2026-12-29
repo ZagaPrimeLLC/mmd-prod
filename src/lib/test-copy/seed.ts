@@ -151,7 +151,7 @@ export function seedRows(today: string): Record<string, Row[]> {
     }],
     board_items: [{ board_id: OPERATIONS_BOARD, task_id: CDS_CARD, position: 1000, added_by: null }],
     profiles: TEAM.map((t) => ({ id: t.user_id, display_name: t.display_name, avatar_url: null, job_title: t.job_title })),
-    team_roles: TEAM.map((t) => ({ id: t.user_id, user_id: t.user_id, role: t.role })),
+    team_roles: TEAM.map((t) => ({ id: t.user_id, user_id: t.user_id, role: t.role, areas_off: [] })),
     workflows: [{ id: WORKFLOW, name: 'Example new hire pack', summary: 'A short stand in for the real pack', kind: 'onboarding', active: true }],
     workflow_steps: [
       { id: 'd0000000-0000-4000-8000-000000000011', workflow_id: WORKFLOW, position: 1, title: 'Welcome', body: 'Example step.', owner_side: 'employee' },
