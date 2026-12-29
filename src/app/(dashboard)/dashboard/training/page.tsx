@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import PageHeader from '@/components/crm/PageHeader';
 import { Card, CardHead, Empty, Pill, Stat, dateLabel } from '@/components/crm/ui';
 import { getSession } from '@/lib/crm/session';
@@ -75,8 +76,9 @@ export default async function TrainingPage() {
                     return (
                       <tr key={r.id} className="hover:bg-slate-50">
                         <td className="px-5 py-3 font-semibold text-navy-deep">
-                          
-                          {r.employees?.full_name ?? 'Unassigned'}
+                          {r.employee_id && r.employees
+                            ? <Link href={`/dashboard/people/${r.employee_id}`} className="underline decoration-slate-300 underline-offset-2 hover:decoration-navy">{r.employees.full_name}</Link>
+                            : 'Unassigned'}
                         </td>
                         <td className="px-5 py-3 text-slate-700">{r.name}</td>
                         <td className="px-5 py-3 text-xs text-slate-500">{r.provider ?? 'not recorded'}</td>

@@ -44,7 +44,7 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
     <>
       <PageHeader
         title={employee.full_name}
-        lead={`${employee.job_title} · ${workflow.name}`}
+        lead={`${employee.job_title || 'Job title not set'} · ${workflow.name}`}
         actions={
           <Link
             href="/dashboard/onboarding"
