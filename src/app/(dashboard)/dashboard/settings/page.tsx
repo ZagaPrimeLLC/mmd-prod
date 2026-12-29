@@ -84,7 +84,7 @@ export default async function SettingsPage() {
           <div className="grid gap-6 p-5 lg:grid-cols-2">
             <dl className="space-y-3 text-sm">
               {[
-                ['The bell, on now', 'Administrators, operations and leadership see new requests, appointments, and anything left waiting more than a business day. Administrators and operations also see job applications, licenses, state courses, late onboarding packs and how many follow ups are due each morning.'],
+                ['The bell, on now', 'Administrators, operations and leadership see new requests, appointments, and anything left waiting more than a business day. Administrators and operations also see job applications, licenses, state courses, late onboarding packs, exclusion checks and how many follow ups are due each morning.'],
                 ['Email, not set up yet', 'Needs a sending service. Until then nothing is emailed.'],
               ].map(([k, v]) => (
                 <div key={k}>

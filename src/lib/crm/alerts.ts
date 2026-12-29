@@ -2,7 +2,7 @@ import { addBusinessDays, officeDay } from './cds';
 
 /** What the bell says. The database keeps a kind and a count, never a name or a message. */
 
-export type AlertKind = 'request' | 'booking' | 'application' | 'unanswered' | 'license' | 'course' | 'pack' | 'follow_up';
+export type AlertKind = 'request' | 'booking' | 'application' | 'unanswered' | 'license' | 'course' | 'pack' | 'follow_up' | 'exclusion';
 export type TeamAlert = { id: string; kind: AlertKind; about: string | null; n: number; created_at: string; read_at: string | null };
 
 export function alertTitle(kind: AlertKind, n: number): string {
@@ -15,6 +15,7 @@ export function alertTitle(kind: AlertKind, n: number): string {
     case 'license':     return one ? '1 license or certificate needs a look' : `${n} licenses or certificates need a look`;
     case 'course':      return one ? '1 state course is due or late' : `${n} state courses are due or late`;
     case 'follow_up':   return one ? '1 follow up is due today' : `${n} follow ups are due today`;
+    case 'exclusion':   return one ? '1 person still needs their exclusion checks' : `${n} people still need their exclusion checks`;
     case 'pack':        return one ? '1 onboarding pack is past its due date' : `${n} onboarding packs are past their due date`;
   }
 }
@@ -24,6 +25,7 @@ export function alertHref(kind: AlertKind, about: string | null): string {
   if (kind === 'license') return '/dashboard/licenses';
   if (kind === 'course') return '/dashboard/training';
   if (kind === 'follow_up') return '/dashboard/follow-ups';
+  if (kind === 'exclusion') return '/dashboard/exclusions';
   if (kind === 'pack') return '/dashboard/onboarding';
   return about ? `/dashboard/inbox?r=${about}` : '/dashboard/inbox';
 }

@@ -19,7 +19,7 @@ export const areaNames = (keys: Area[]) => AREAS.filter((a) => keys.includes(a.k
 export type LogRow = { id: string; actor_id: string | null; verb: string; entity_type: string | null; entity_id: string | null; meta: { fields?: string[] } | null; created_at: string };
 
 const THING: Record<string, string> = {
-  employee: 'a staff record', cds_access: 'CDS access', staff_license: 'a license', training: 'a training record', application: 'an applicant',
+  employee: 'a staff record', cds_access: 'CDS access', staff_license: 'a license', exclusion_check: 'an exclusion check', training: 'a training record', application: 'an applicant',
   inquiry: 'a website request', booking: 'an appointment', team_role: 'someone’s access', team_member: 'the team', team_invite: 'the team',
   contact: 'a contact', job_post: 'a job',
 };

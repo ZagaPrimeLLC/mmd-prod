@@ -298,3 +298,12 @@ Apply `20261230020000_access_and_log.sql` after the sources migration. It stops 
 
 Answer in the inbox opens a ready reply in the person's own mail or phone. Nothing is sent from the CRM and the words are not kept.
 I sent it notes the contact and moves the request to contacted. Sending from the CRM itself waits for an email service.
+
+## Exclusion checks
+
+DDD asks for five lists at hire and every month after. The rules are in `src/lib/crm/exclusions.ts`.
+The database adds the day and the person, takes only the current month, and never deletes a check.
+`run_exclusion_check()` runs at 13:20 UTC on weekdays: new hires near their start any day, everyone from the 20th.
+A member of staff with checks cannot be deleted. Mark them as left instead.
+
+Apply `20261230030000_exclusion_checks.sql` after the access migration.
