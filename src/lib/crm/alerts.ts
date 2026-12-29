@@ -2,7 +2,7 @@ import { addBusinessDays, officeDay } from './cds';
 
 /** What the bell says. The database keeps a kind and a count, never a name or a message. */
 
-export type AlertKind = 'request' | 'booking' | 'application' | 'unanswered' | 'license';
+export type AlertKind = 'request' | 'booking' | 'application' | 'unanswered' | 'license' | 'course' | 'pack';
 export type TeamAlert = { id: string; kind: AlertKind; about: string | null; n: number; created_at: string; read_at: string | null };
 
 export function alertTitle(kind: AlertKind, n: number): string {
@@ -13,12 +13,16 @@ export function alertTitle(kind: AlertKind, n: number): string {
     case 'application': return one ? 'New job application' : `${n} new job applications`;
     case 'unanswered':  return one ? '1 request has waited more than a business day' : `${n} requests have waited more than a business day`;
     case 'license':     return one ? '1 license or certificate needs a look' : `${n} licenses or certificates need a look`;
+    case 'course':      return one ? '1 state course is due or late' : `${n} state courses are due or late`;
+    case 'pack':        return one ? '1 onboarding pack is past its due date' : `${n} onboarding packs are past their due date`;
   }
 }
 
 export function alertHref(kind: AlertKind, about: string | null): string {
   if (kind === 'application') return '/dashboard/recruitment';
   if (kind === 'license') return '/dashboard/licenses';
+  if (kind === 'course') return '/dashboard/training';
+  if (kind === 'pack') return '/dashboard/onboarding';
   return about ? `/dashboard/inbox?r=${about}` : '/dashboard/inbox';
 }
 

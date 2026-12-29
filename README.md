@@ -247,3 +247,17 @@ for the daily check, so change both.
 
 Apply `20261229220000_staff_licenses.sql` after the alerts migration. It copies CPR dates
 already on the training list.
+
+## State courses
+
+Deadlines for the courses in Appendix E (November 2026) of the DDD policy manuals. The rules are
+in `src/lib/crm/courses.ts` and are repeated in SQL for the daily check, so change both.
+
+- Deadlines are worked out from the start date and never stored.
+- A finished course is a row in `trainings` with its `course` key set.
+- Direct support staff take them unless their record says otherwise.
+- People who started before July 1, 2026 show Not recorded for empty courses and are not chased, except for Failure to Report.
+- `run_course_check()` runs at 12:20 UTC. Each course is told at 14 and 3 days, and once when late. Late onboarding packs are told once.
+- Not tracked: the yearly professional development hours, and courses for supported employment and supports brokers.
+
+Apply `20261229230000_state_courses.sql` after the licenses migration.

@@ -6,6 +6,7 @@ import {
 import PageHeader from '@/components/crm/PageHeader';
 import { Card, CardHead, Stat, Pill, Empty, ago, dateLabel } from '@/components/crm/ui';
 import CdsDueNotice from '@/components/crm/CdsDueNotice';
+import CourseDueNotice from '@/components/crm/CourseDueNotice';
 import LicenseDueNotice from '@/components/crm/LicenseDueNotice';
 import { getSession } from '@/lib/crm/session';
 import { canWrite } from '@/lib/crm/nav';
@@ -104,6 +105,7 @@ export default async function OverviewPage() {
       <div className="space-y-6 p-5 sm:p-8">
         {role !== 'viewer' && <CdsDueNotice supabase={supabase} />}
         {role !== 'viewer' && <LicenseDueNotice supabase={supabase} />}
+        {role !== 'viewer' && <CourseDueNotice supabase={supabase} />}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <Stat icon={ListTodo}      label="Open items"      value={open.length}     sub="everything not done" href="/dashboard/board" />
           <Stat icon={Timer}         label="In progress"     value={wip.length}      sub="someone is on it"    href="/dashboard/board" />

@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bell, BadgeCheck, CalendarCheck, Clock, Inbox, UserCheck } from 'lucide-react';
+import { Bell, BadgeCheck, CalendarCheck, Clock, GraduationCap, Inbox, Route, UserCheck } from 'lucide-react';
 import { markAlertsRead } from '@/app/(dashboard)/dashboard/alert-actions';
 import { alertHref, alertTitle, type AlertKind, type TeamAlert } from '@/lib/crm/alerts';
 import { ago } from '@/components/crm/ui';
 
 const ICON: Record<AlertKind, typeof Bell> = {
-  request: Inbox, booking: CalendarCheck, application: UserCheck, unanswered: Clock, license: BadgeCheck,
+  request: Inbox, booking: CalendarCheck, application: UserCheck, unanswered: Clock, license: BadgeCheck, course: GraduationCap, pack: Route,
 };
 
 /** What came in for this person. Looks again every minute, and when they come back to the tab. */

@@ -2,8 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { EMPLOYMENT, STEPS, checkSummary, isYmd, officeDay } from '@/lib/crm/cds';
+import { EMPLOYMENT, STEPS, addDays, checkSummary, isYmd, officeDay } from '@/lib/crm/cds';
 import { refreshCdsCard } from '@/lib/crm/cds-card';
+import { COURSES, courseFromName, nextYear } from '@/lib/crm/courses';
 import { LICENSE_KINDS } from '@/lib/crm/licenses';
 import { cleanRow, findMatch, looksPrivate, type Known, type StaffRow } from '@/lib/crm/staff-import';
 
@@ -169,7 +170,7 @@ export async function saveTraining(employeeId: string, trainingId: string | null
   if (completed_on && (status === 'assigned' || status === 'in_progress')) status = 'complete';
   if (status === 'complete' && !completed_on) return { ok: false, error: 'Enter the date it was completed.' };
 
-  const row = { name, provider: text(form, 'provider', 120), status, completed_on, expires_on };
+  const row = { name, provider: text(form, 'provider', 120), status, completed_on, expires_on, course: courseFromName(name) };
   const { data, error } = trainingId
     ? await supabase.from('trainings').update(row).eq('id', trainingId).eq('employee_id', employeeId).select('id').maybeSingle()
     : await supabase.from('trainings').insert({ ...row, employee_id: employeeId }).select('id').single();
@@ -216,6 +217,55 @@ export async function saveLicenses(id: string, form: FormData): Promise<Result> 
     const { error: e } = await supabase.from('staff_licenses').delete().eq('employee_id', id).in('kind', drop);
     if (e) return { ok: false, error: e.message };
   }
+  touched(id);
+  return { ok: true, id };
+}
+
+/**
+ * The state courses card: whether they need them, and the day each was
+ * finished. Every finish is a row on the training list. A yearly course done
+ * again gets a new row, so last year's proof stays.
+ */
+export async function saveCourses(id: string, form: FormData): Promise<Result> {
+  const { supabase, canWrite } = await ctx();
+  if (!canWrite) return { ok: false, error: NO_WRITE };
+  if (!UUID.test(id)) return { ok: false, error: 'That record could not be found.' };
+  const answer = String(form.get('state_courses') ?? '');
+  if (!['', 'yes', 'no'].includes(answer)) return { ok: false, error: 'Choose yes or no, or go by the job title.' };
+
+  const { data: found, error: readErr } = await supabase.from('trainings')
+    .select('id, course, completed_on').eq('employee_id', id);
+  if (readErr) return { ok: false, error: readErr.message };
+  const today = officeDay();
+  const add: Record<string, unknown>[] = [];
+  const change: { id: string; row: Record<string, unknown> }[] = [];
+  for (const { key, label, yearly } of COURSES) {
+    // A course that was not on the form is left alone.
+    if (!form.has(`c_${key}`)) continue;
+    const done = day(form, `c_${key}`);
+    if (done === undefined || (done && done < '2000-01-01')) return { ok: false, error: `Check the date for ${label}.` };
+    if (done && done > today) return { ok: false, error: `The date for ${label} is in the future.` };
+    const rows = (found ?? []).filter((r) => r.course === key)
+      .sort((a, b) => (b.completed_on ?? '').localeCompare(a.completed_on ?? ''));
+    const latest = rows[0];
+    if ((latest?.completed_on ?? null) === done) continue;
+    const row = { status: done ? 'complete' : 'assigned', completed_on: done, expires_on: done && yearly ? nextYear(done) : null };
+    // Nine months or more after the last one is this year's course, not a corrected date.
+    const again = yearly && done && latest?.completed_on && done >= addDays(latest.completed_on, 270);
+    if (latest && !again) change.push({ id: latest.id, row });
+    else add.push({ employee_id: id, course: key, name: label, ...row });
+  }
+
+  const { data, error } = await supabase.from('employees')
+    .update({ state_courses: answer === '' ? null : answer === 'yes' }).eq('id', id).select('id').maybeSingle();
+  if (error || !data) return { ok: false, error: error?.message ?? 'That record could not be found.' };
+  if (add.length > 0) {
+    const { error: e } = await supabase.from('trainings').insert(add);
+    if (e) return { ok: false, error: e.message };
+  }
+  const saved = await Promise.all(change.map((c) => supabase.from('trainings').update(c.row).eq('id', c.id).eq('employee_id', id)));
+  const failed = saved.find((r) => r.error);
+  if (failed?.error) return { ok: false, error: failed.error.message };
   touched(id);
   return { ok: true, id };
 }
