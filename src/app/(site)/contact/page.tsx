@@ -18,7 +18,7 @@ export default function ContactPage() {
       <PageHero
         eyebrow="Contact"
         title="Book a free consultation"
-        lead="Tell us a little about the person you are looking for support for, and we will call you back."
+        lead="Pick a time or leave your number, and we will call you. We talk through what you need on the phone, not in a form."
         image="/images/office-phone.jpg"
         imageAlt="An MMD support worker talking with a client at home"
       />
@@ -37,9 +37,9 @@ export default function ContactPage() {
             </div>
 
             <div id="send-a-message">
-              <h2 className="text-2xl font-bold text-navy">Or send a message</h2>
+              <h2 className="text-2xl font-bold text-navy">Or ask us to call you</h2>
               <p className="mt-2 text-gray-600">
-                Prefer to write instead? Tell us what you need and we will get back to you.
+                Leave a phone number or an email address. That is all we need.
               </p>
               <div className="mt-6">
                 <ContactForm sourcePage="/contact" />
@@ -76,7 +76,7 @@ export default function ContactPage() {
                 <li className="flex items-start gap-3">
                   <Clock className="mt-0.5 h-5 w-5 shrink-0 text-steel" />
                   <span>
-                    <span className="block font-semibold text-gray-800">Walk-in hours</span>
+                    <span className="block font-semibold text-gray-800">Walk-in hours for job applications</span>
                     {site.walkIn}
                   </span>
                 </li>

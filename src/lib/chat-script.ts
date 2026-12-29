@@ -1,3 +1,5 @@
+import { site } from '@/lib/site';
+
 // A guided assistant, not a language model. Every answer below is drawn from
 // what MMD actually states on the site, so it cannot invent a service, a price
 // or an eligibility rule. Anything it cannot answer goes to a human.
@@ -16,7 +18,7 @@ export const CHAT: Record<string, ChatNode> = {
     id: 'start',
     say: [
       'Hello, and thanks for visiting MMD Community Care.',
-      'I can answer questions about our services, book you a consultation, or take your details so someone calls you back.',
+      'I can answer questions about our services, help you book a consultation, or take your number so someone calls you back.',
       'Please keep any medical or personal health details out of this chat. We will go through anything clinical on the phone.',
       'What brings you here?',
     ],
@@ -105,7 +107,7 @@ export const CHAT: Record<string, ChatNode> = {
     id: 'job',
     say: [
       'We hire Direct Support Professionals across New Jersey, with flexible schedules.',
-      'You can apply on the Careers page, or come to the office on Tuesdays and Thursdays, 11am to 4pm, at 2950 Hamilton Blvd, South Plainfield.',
+      `You can apply on the Careers page, or come to the office with your paperwork on ${site.walkIn}, at ${site.address.street}, ${site.address.city}.`,
       'Shall I take your details so the hiring team can call you?',
     ],
     options: [

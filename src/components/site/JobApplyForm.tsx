@@ -167,16 +167,16 @@ export default function JobApplyForm({ jobId, jobTitle }: { jobId: string; jobTi
           placeholder="Caregiving, supporting adults with disabilities, or related work." className={field} />
       </div>
       <div>
-        <span className="block text-sm font-semibold text-gray-800">Resume (optional)</span>
-        <label htmlFor="a-resume" className="mt-1.5 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-gray-300 px-4 py-3.5 hover:border-navy">
+        <span id="a-resume-title" className="block text-sm font-semibold text-gray-800">Resume (optional)</span>
+        <input id="a-resume" name="resume" type="file" aria-labelledby="a-resume-title a-resume-file" accept=".pdf,.doc,.docx,image/jpeg,image/png"
+          onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)} className="peer sr-only" />
+        <label htmlFor="a-resume" className="mt-1.5 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-gray-300 px-4 py-3.5 hover:border-navy peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy">
           <Upload className="h-5 w-5 shrink-0 text-steel" />
-          <span className="truncate text-sm text-gray-600">{fileName ?? 'Attach a PDF or Word file (max 10MB)'}</span>
+          <span id="a-resume-file" className="truncate text-sm text-gray-600">{fileName ?? 'Attach a PDF or Word file (max 10MB)'}</span>
         </label>
-        <input id="a-resume" name="resume" type="file" accept=".pdf,.doc,.docx,image/jpeg,image/png"
-          onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)} className="sr-only" />
       </div>
 
-      <FormPrivacyNote />
+      <FormPrivacyNote applicant />
 
       {error && (
         <p role="alert" className="flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-800">

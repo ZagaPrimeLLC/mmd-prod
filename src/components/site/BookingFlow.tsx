@@ -43,7 +43,6 @@ export default function BookingFlow() {
       email: String(fd.get('email') ?? '').trim(),
       phone: String(fd.get('phone') ?? '').trim(),
       requested_slot: slotIso,
-      notes: String(fd.get('notes') ?? '').trim() || null,
       attribution: getAttribution(),
     });
 
@@ -131,16 +130,6 @@ export default function BookingFlow() {
       <div>
         <label htmlFor="b-email" className="block text-sm font-semibold text-gray-800">Email</label>
         <input id="b-email" name="email" type="email" required autoComplete="email" className={field} />
-      </div>
-
-      <div>
-        <label htmlFor="b-notes" className="block text-sm font-semibold text-gray-800">
-          Anything we should know before the call? <span className="font-normal text-gray-500">(optional)</span>
-        </label>
-        <textarea id="b-notes" name="notes" rows={3} maxLength={800} className={field} />
-        <p className="mt-1.5 text-xs text-gray-500">
-          Please keep medical details out of this box. We will go through anything clinical on the call.
-        </p>
       </div>
 
       <FormPrivacyNote />

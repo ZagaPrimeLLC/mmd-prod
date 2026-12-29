@@ -163,13 +163,13 @@ export default function CareersForm() {
       </div>
 
       <div>
-        <span className="block text-sm font-semibold text-gray-800">Resume (optional)</span>
-        <label htmlFor="c-resume" className="mt-1.5 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-gray-300 px-4 py-4 hover:border-navy">
+        <span id="c-resume-title" className="block text-sm font-semibold text-gray-800">Resume (optional)</span>
+        <input id="c-resume" name="resume" type="file" aria-labelledby="c-resume-title c-resume-file" accept=".pdf,.doc,.docx,image/jpeg,image/png"
+          onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)} className="peer sr-only" />
+        <label htmlFor="c-resume" className="mt-1.5 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-gray-300 px-4 py-4 hover:border-navy peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy">
           <Upload className="h-5 w-5 text-steel" />
-          <span className="text-sm text-gray-600">{fileName ?? 'Attach a PDF or Word file (max 10MB)'}</span>
+          <span id="c-resume-file" className="text-sm text-gray-600">{fileName ?? 'Attach a PDF or Word file (max 10MB)'}</span>
         </label>
-        <input id="c-resume" name="resume" type="file" accept=".pdf,.doc,.docx,image/jpeg,image/png"
-          onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)} className="sr-only" />
       </div>
 
       <p className="rounded-lg bg-cream p-4 text-xs leading-relaxed text-gray-600">
@@ -178,7 +178,7 @@ export default function CareersForm() {
         certification. We will walk you through each step.
       </p>
 
-      <FormPrivacyNote />
+      <FormPrivacyNote applicant />
 
       {error && (
         <p role="alert" className="flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-800">
