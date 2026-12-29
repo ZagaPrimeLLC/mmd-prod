@@ -5,6 +5,7 @@ import { Check, Copy, Loader2, Mail, MessageSquare, Phone } from 'lucide-react';
 import { closeNoAnswer, logContact, setApplicantStage, setFollowUp, type Result } from '@/app/(dashboard)/dashboard/follow-ups/actions';
 import { setInquiryStatus } from '@/app/(dashboard)/dashboard/inbox/actions';
 import { STAGES } from '@/lib/pipeline';
+import { REQUEST_LABEL } from '@/lib/crm/sources';
 import { dayLabel } from '@/lib/crm/cds';
 import {
   HOW, OUTCOMES, TRIES, followGroup, followMessage, lastTouch, stageLabel, type FollowGroup, type FollowUp, type How, type Outcome,
@@ -47,7 +48,7 @@ function Row({ f, canWrite, today, office, say }: { f: FollowUp; canWrite: boole
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-navy-deep">
             {f.name}
-            <Pill>{f.about === 'application' ? stageLabel(f.stage) : f.stage}</Pill>
+            <Pill>{f.about === 'application' ? stageLabel(f.stage) : REQUEST_LABEL[f.stage] ?? f.stage}</Pill>
           </p>
           <p className="mt-1 text-xs text-slate-600">{f.what}. {lastTouch(f, today)}.</p>
         </div>
@@ -107,7 +108,7 @@ function Row({ f, canWrite, today, office, say }: { f: FollowUp; canWrite: boole
             >
               {f.about === 'application'
                 ? STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)
-                : REQUEST_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                : REQUEST_STATUSES.map((s) => <option key={s} value={s}>{REQUEST_LABEL[s]}</option>)}
             </select>
           </div>
           <div>

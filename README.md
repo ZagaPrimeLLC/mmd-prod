@@ -273,3 +273,14 @@ The rules are in `src/lib/crm/follow-ups.ts`.
 - On release, what came in during the last 14 days is due that day. Older open records show No date.
 
 Apply `20261230000000_follow_ups.sql` after the state courses migration.
+
+## Sources
+
+`/dashboard/sources` counts requests and applicants by where they came from, and how far they got. Totals only.
+For families the count stops at handed to intake. The names and counts are in `src/lib/crm/sources.ts`.
+
+- `closed_from` keeps the last step before a record was closed. Records closed before the release have none.
+- `employees.application_id` links a hire to an application, by the Hired link on the card or by the same email address.
+- Page visits are not on this page. They need the visit counts, which are a separate release.
+
+Apply `20261230010000_sources_and_hires.sql` after the follow ups migration.

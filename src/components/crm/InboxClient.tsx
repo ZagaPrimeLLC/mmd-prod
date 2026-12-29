@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
+import { REQUEST_LABEL } from '@/lib/crm/sources';
 import {
   Mail, Phone, Loader2, ArrowRightCircle, User, CheckCircle2, MousePointerClick,
 } from 'lucide-react';
@@ -120,7 +121,7 @@ export default function InboxClient({
                       <div className="min-w-0">
                         <p className="flex flex-wrap items-center gap-2 font-semibold text-navy-deep">
                           {i.name}
-                          <Pill tone={STATUS_TONE[i.status] ?? ''}>{i.status}</Pill>
+                          <Pill tone={STATUS_TONE[i.status] ?? ''}>{REQUEST_LABEL[i.status] ?? i.status}</Pill>
                           {i.status === 'new' && replyLate(i.created_at) && <Pill tone={LATE}>needs a reply</Pill>}
                           {i.owner_id === userId && (
                             <span className="rounded bg-gold/20 px-1.5 py-0.5 text-[10px] font-bold text-navy">mine</span>
@@ -170,7 +171,7 @@ export default function InboxClient({
                           aria-label={`Status for ${i.name}`}
                           className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium"
                         >
-                          {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                          {STATUSES.map((s) => <option key={s} value={s}>{REQUEST_LABEL[s]}</option>)}
                         </select>
 
                         <button

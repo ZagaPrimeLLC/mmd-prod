@@ -55,6 +55,7 @@ class Query implements PromiseLike<Out> {
   eq(k: string, v: unknown) { return this.where((r) => r[k] === v); }
   neq(k: string, v: unknown) { return this.where((r) => r[k] !== v); }
   is(k: string, v: unknown) { return this.where((r) => (r[k] ?? null) === v); }
+  not(k: string, _is: 'is', v: null) { return this.where((r) => (r[k] ?? null) !== v); }
   in(k: string, v: unknown[]) { return this.where((r) => v.includes(r[k])); }
   gte(k: string, v: string) { return this.where((r) => r[k] != null && String(r[k]) >= v); }
   lt(k: string, v: string) { return this.where((r) => r[k] != null && String(r[k]) < v); }
@@ -90,6 +91,14 @@ class Query implements PromiseLike<Out> {
       });
       if (this.op === 'insert' && rows.some((r) => table.has(keyOf(this.table, r)))) return this.fail('duplicate key');
       for (const r of rows) table.set(keyOf(this.table, r), r);
+      // ... and when a member of staff came from an application.
+      for (const r of this.table === 'employees' ? rows : []) {
+        const free = (a: Row) => ![...db.employees.values()].some((e) => e !== r && e.application_id === a.id);
+        const mine = (a: Row) => r.email && db.applicants?.get(String(a.applicant_id))?.email === r.email && free(a);
+        r.application_id ??= [...(db.applications?.values() ?? [])].filter(mine).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]?.id ?? null;
+        const app = db.applications?.get(String(r.application_id));
+        if (app) db.applications.set(String(app.id), { ...app, stage: 'completed', follow_up_on: null });
+      }
       // What the database triggers do when a contact is noted.
       for (const r of this.table === 'contact_log' ? rows : []) {
         const about = r.application_id ? 'applications' : 'inquiries';
@@ -99,7 +108,12 @@ class Query implements PromiseLike<Out> {
     } else {
       rows = [...table.values()].filter((r) => this.filters.every((f) => f(r)));
       if (this.op === 'update') {
-        rows = rows.map((r) => ({ ...r, ...this.values[0] }));
+        const k = { applications: 'stage', inquiries: 'status' }[this.table];
+        rows = rows.map((r) => {
+          const next = { ...r, ...this.values[0] };
+          if (k && next[k] !== r[k]) next.closed_from = next[k] === 'archived' || next[k] === 'closed' ? r[k] : null;
+          return next;
+        });
         for (const r of rows) table.set(keyOf(this.table, r), r);
       }
       if (this.op === 'delete') for (const r of rows) table.delete(keyOf(this.table, r));

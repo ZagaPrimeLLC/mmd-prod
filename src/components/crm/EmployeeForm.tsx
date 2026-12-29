@@ -9,7 +9,10 @@ import { FIELD, LABEL, PRIMARY, Saved } from '@/components/crm/form';
 
 export type TeamMember = { user_id: string; name: string };
 
-export default function EmployeeForm({ person, team }: { person: Employee | null; team: TeamMember[] }) {
+/** The application a new member of staff came from. */
+export type Hire = { id: string; full_name: string; email: string | null; phone: string | null; job_title: string | null };
+
+export default function EmployeeForm({ person, team, from }: { person: Employee | null; team: TeamMember[]; from?: Hire }) {
   const [pending, start] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [employment, setEmployment] = useState(person?.employment ?? 'onboarding');
@@ -31,22 +34,23 @@ export default function EmployeeForm({ person, team }: { person: Employee | null
       }}
       className="space-y-4 p-5"
     >
+      {from && <input type="hidden" name="application_id" value={from.id} />}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="e-name" className={LABEL}>Full name</label>
-          <input id="e-name" name="full_name" required maxLength={120} defaultValue={person?.full_name} className={FIELD} />
+          <input id="e-name" name="full_name" required maxLength={120} defaultValue={person?.full_name ?? from?.full_name} className={FIELD} />
         </div>
         <div>
           <label htmlFor="e-title" className={LABEL}>Job title</label>
-          <input id="e-title" name="job_title" required maxLength={120} defaultValue={person?.job_title ?? 'Direct Support Professional'} className={FIELD} />
+          <input id="e-title" name="job_title" required maxLength={120} defaultValue={person?.job_title ?? from?.job_title ?? 'Direct Support Professional'} className={FIELD} />
         </div>
         <div>
           <label htmlFor="e-email" className={LABEL}>Email</label>
-          <input id="e-email" name="email" type="email" autoComplete="off" defaultValue={person?.email ?? ''} className={FIELD} />
+          <input id="e-email" name="email" type="email" autoComplete="off" defaultValue={person?.email ?? from?.email ?? ''} className={FIELD} />
         </div>
         <div>
           <label htmlFor="e-phone" className={LABEL}>Mobile</label>
-          <input id="e-phone" name="phone" type="tel" autoComplete="off" defaultValue={person?.phone ?? ''} className={FIELD} />
+          <input id="e-phone" name="phone" type="tel" autoComplete="off" defaultValue={person?.phone ?? from?.phone ?? ''} className={FIELD} />
         </div>
         <div>
           <label htmlFor="e-status" className={LABEL}>Status</label>

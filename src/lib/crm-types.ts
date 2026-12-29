@@ -1,4 +1,6 @@
 export type BoardCard = {
+  /** On the staff list. */
+  hired?: boolean;
   id: string;
   stage: string;
   owner: string | null;

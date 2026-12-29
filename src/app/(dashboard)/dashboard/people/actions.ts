@@ -26,7 +26,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PRIVATE = 'That looks like a Social Security number or a CDS UserID (learner ID). Keep those in the employee file, not here.';
 
 function touched(id?: string) {
-  for (const p of ['/dashboard', '/dashboard/people', '/dashboard/cds', '/dashboard/training', '/dashboard/licenses', '/dashboard/onboarding', '/dashboard/board', '/dashboard/my-work']) revalidatePath(p);
+  for (const p of ['/dashboard', '/dashboard/people', '/dashboard/cds', '/dashboard/training', '/dashboard/licenses', '/dashboard/onboarding', '/dashboard/board', '/dashboard/my-work', '/dashboard/recruitment', '/dashboard/follow-ups', '/dashboard/sources']) revalidatePath(p);
   if (id) revalidatePath(`/dashboard/people/${id}`);
 }
 
@@ -90,7 +90,18 @@ export async function saveEmployee(id: string | null, form: FormData): Promise<R
     return { ok: true, id };
   }
 
-  const { data, error } = await supabase.from('employees').insert({ ...row, created_by: user!.id }).select('id').single();
+  // With no application named, the database looks for one under the same email.
+  const application_id = text(form, 'application_id', 40);
+  if (application_id) {
+    const { data: found } = UUID.test(application_id)
+      ? await supabase.from('applications').select('id').eq('id', application_id).maybeSingle()
+      : { data: null };
+    if (!found) return { ok: false, error: 'That application could not be found.' };
+    const { data: already } = await supabase.from('employees').select('id').eq('application_id', application_id).limit(1);
+    if (already?.length) return { ok: false, error: 'This applicant is already on the staff list.' };
+  }
+
+  const { data, error } = await supabase.from('employees').insert({ ...row, ...(application_id && { application_id }), created_by: user!.id }).select('id').single();
   if (error || !data) return { ok: false, error: error?.message ?? 'Could not create the record.' };
   await refreshCdsCard(supabase);
   touched(data.id);
