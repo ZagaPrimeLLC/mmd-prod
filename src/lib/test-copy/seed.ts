@@ -1,4 +1,4 @@
-import { addDays, cdsAlert, type CdsAccess, type Employee } from '../crm/cds';
+import { addBusinessDays, addDays, cdsAlert, type CdsAccess, type Employee } from '../crm/cds';
 import { COURSES, courseFromName, type CourseKey } from '../crm/courses';
 import type { Row } from './store';
 
@@ -74,12 +74,19 @@ export function seedRows(today: string): Record<string, Row[]> {
   });
   const request = (n: number, name: string, over: Row): Row => ({
     id: `a1000000-0000-4000-8000-${String(n).padStart(12, '0')}`, name: `${name} Example`, email: `${name.toLowerCase()}@example.com`, phone: `732 555 02${String(n).padStart(2, '0')}`,
-    service_interested: null, message: null, source_page: '/contact', cta: 'contact-form', status: 'new', owner_id: null, answered_at: null, attribution: null, ...over,
+    service_interested: null, message: null, source_page: '/contact', cta: 'contact-form', status: 'new', owner_id: null, answered_at: null, attribution: null, contact_attempts: 0, last_contact_at: null, follow_up_on: null, ...over,
   });
   const alert = (n: number, kind: string, count: number, about: string | null, created_at: string, read = false): Row => ({
     id: `a2000000-0000-4000-8000-${String(n).padStart(12, '0')}`, user_id: TEST_USER, kind, about, n: count, created_at, read_at: read ? created_at : null,
   });
 
+  const JOB = 'a3000000-0000-4000-8000-000000000001';
+  const people = ['Reese', 'Skyler', 'Rowan', 'Parker', 'Sawyer', 'Hayden', 'Emerson', 'Dakota', 'Phoenix'];
+  const applicant = (n: number) => `a4000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  const application = (n: number, stage: string, days: number, follow_up_on: string | null, tries = 0): Row => ({
+    id: `a5000000-0000-4000-8000-${String(n).padStart(12, '0')}`, applicant_id: applicant(n), job_post_id: JOB, stage, qualified: tries > 1, ready: stage === 'ready', score: null,
+    follow_up_on, contact_attempts: tries, last_contact_at: tries ? at(ago(2)) : null, created_at: at(ago(days)), archive_reason: stage === 'archived' ? 'No answer' : null,
+  });
   const CDS = 'College of Direct Support';
   const training = (n: number, who: number, name: string, provider: string, status: string, completed_on: string | null, expires_on: string | null): Row => ({
     id: `f0000000-0000-4000-8000-${String(n).padStart(12, '0')}`, employee_id: id(who), name, provider, status, completed_on, expires_on, course: courseFromName(name),
@@ -98,15 +105,24 @@ export function seedRows(today: string): Record<string, Row[]> {
       license(7, 'cpr', -10), license(7, 'drivers_license', 500), license(7, 'auto_insurance', 12), license(7, 'registration', 220), license(7, 'professional', 365),
     ],
     inquiries: [
-      request(1, 'Jordan', { message: 'Best time to call: Morning', created_at: at(ago(5)), attribution: { referrer: 'https://www.google.com/' } }),
-      request(2, 'Morgan', { message: 'Best time to call: Afternoon', status: 'contacted', owner_id: TEST_USER, created_at: at(ago(6)), answered_at: `${ago(6)}T17:30:00.000Z` }),
+      request(1, 'Jordan', { follow_up_on: ago(4), message: 'Best time to call: Morning', created_at: at(ago(5)), attribution: { referrer: 'https://www.google.com/' } }),
+      request(2, 'Morgan', { follow_up_on: today, contact_attempts: 1, last_contact_at: `${ago(6)}T17:30:00.000Z`, message: 'Best time to call: Afternoon', status: 'contacted', owner_id: TEST_USER, created_at: at(ago(6)), answered_at: `${ago(6)}T17:30:00.000Z` }),
       request(3, 'Riley', { source_page: '/chat', cta: 'assistant', message: 'Asked for a call back.', status: 'closed', created_at: at(ago(9)), answered_at: `${ago(9)}T19:00:00.000Z` }),
-      request(4, 'Quinn', { status: 'qualified', owner_id: TEAM[1].user_id, created_at: at(ago(12)), answered_at: `${ago(12)}T15:10:00.000Z`, attribution: { utm_source: 'facebook', utm_medium: 'social' } }),
+      request(4, 'Quinn', { contact_attempts: 1, last_contact_at: `${ago(12)}T15:10:00.000Z`, status: 'qualified', owner_id: TEAM[1].user_id, created_at: at(ago(12)), answered_at: `${ago(12)}T15:10:00.000Z`, attribution: { utm_source: 'facebook', utm_medium: 'social' } }),
+    ],
+    applicants: people.map((name, i) => ({ id: applicant(i), name: `${name} Example`, email: `${name.toLowerCase()}@example.com`, phone: `732 555 03${String(i).padStart(2, '0')}`, source: i % 3 ? 'Indeed' : 'CareerPlug' })),
+    job_posts: [{ id: JOB, title: 'Direct Support Professional', location: 'Paterson, NJ', slug: 'example-dsp', status: 'draft', created_at: at(ago(20)) }],
+    applications: [
+      application(0, 'new', 1, today), application(1, 'new', 2, ago(1)), application(2, 'new', 40, null),
+      application(3, 'screening', 5, addBusinessDays(today, 1), 1), application(4, 'screening', 9, ago(2), 4),
+      application(5, 'ready', 8, today, 2), application(6, 'with_coordinator', 12, addBusinessDays(today, 2), 2),
+      application(7, 'appointment_set', 14, addBusinessDays(today, 2), 3), application(8, 'archived', 30, null, 4),
     ],
     bookings: [
       request(5, 'Sage', { status: 'confirmed', requested_slot: `${addDays(today, 3)}T16:00:00.000Z`, notes: null, created_at: at(ago(2)), answered_at: `${ago(2)}T18:00:00.000Z` }),
     ],
     team_alerts: [
+      alert(6, 'follow_up', 6, null, `${today}T13:05:00.000Z`),
       alert(5, 'course', 6, null, `${ago(1)}T12:20:00.000Z`),
       alert(1, 'license', 2, null, `${ago(1)}T12:10:00.000Z`),
       alert(2, 'unanswered', 1, null, `${ago(1)}T13:00:00.000Z`),

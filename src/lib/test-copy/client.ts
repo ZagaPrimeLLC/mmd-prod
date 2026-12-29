@@ -1,4 +1,4 @@
-import { officeDay, type CdsAccess, type Employee } from '../crm/cds';
+import { addBusinessDays, officeDay, type CdsAccess, type Employee } from '../crm/cds';
 import { CDS_CARD, OPERATIONS_BOARD, TEAM, TEST_USER, cdsCard } from './seed';
 import { keyOf, load, save, type CookieJar, type Row, type Tables } from './store';
 
@@ -15,6 +15,8 @@ const JOINS: Record<string, { from: string; one: boolean; on: (parent: Row, chil
   'trainings.employees':      { from: 'employees',      one: true,  on: (p, c) => p.employee_id === c.id },
   'assignments.employees':    { from: 'employees',      one: true,  on: (p, c) => p.employee_id === c.id },
   'assignments.workflows':    { from: 'workflows',      one: true,  on: (p, c) => p.workflow_id === c.id },
+  'applications.applicants':  { from: 'applicants',     one: true,  on: (p, c) => p.applicant_id === c.id },
+  'applications.job_posts':   { from: 'job_posts',      one: true,  on: (p, c) => p.job_post_id === c.id },
   'employees.trainings':      { from: 'trainings',      one: false, on: (p, c) => c.employee_id === p.id },
   'employees.cds_access':     { from: 'cds_access',     one: true,  on: (p, c) => c.employee_id === p.id },
   'employees.staff_licenses': { from: 'staff_licenses', one: false, on: (p, c) => c.employee_id === p.id },
@@ -27,7 +29,7 @@ const DEFAULTS: Record<string, () => Row> = {
   employees:   () => ({ email: null, phone: null, start_date: null, approved_on: null, ended_on: null, step: null, step_owner_id: null, is_example: false }),
   cds_access:  () => ({ prior_login: null, other_agency: null, requested_on: null, granted_on: null, removal_requested_on: null }),
   staff_licenses: () => ({ checked_on: null, reminded: null }),
-  inquiries:   () => ({ status: 'new', owner_id: null, answered_at: null, email: null, phone: null, message: null, service_interested: null, source_page: null, cta: null, attribution: null }),
+  inquiries:   () => ({ status: 'new', owner_id: null, answered_at: null, email: null, phone: null, message: null, service_interested: null, source_page: null, cta: null, attribution: null, contact_attempts: 0, last_contact_at: null, follow_up_on: addBusinessDays(officeDay(), 1) }),
   bookings:    () => ({ status: 'requested', answered_at: null, email: null, phone: null, notes: null, cta: null }),
   tasks:       () => ({ notes: null, stage: 'todo', status: 'open', labels: [], owner_id: null, due_at: null, completed_at: null }),
   assignments: () => ({ sent_at: null, open_count: 0, last_opened_at: null, token: crypto.randomUUID(), expires_at: new Date(Date.now() + 30 * 864e5).toISOString() }),
@@ -90,6 +92,12 @@ class Query implements PromiseLike<Out> {
       });
       if (this.op === 'insert' && rows.some((r) => table.has(keyOf(this.table, r)))) return this.fail('duplicate key');
       for (const r of rows) table.set(keyOf(this.table, r), r);
+      // What the database triggers do when a contact is noted.
+      for (const r of this.table === 'contact_log' ? rows : []) {
+        const about = r.application_id ? 'applications' : 'inquiries';
+        const row = db[about]?.get(String(r.application_id ?? r.inquiry_id));
+        if (row) db[about].set(String(row.id), { ...row, contact_attempts: Number(row.contact_attempts ?? 0) + 1, last_contact_at: now });
+      }
       // What the database triggers do when a request comes in.
       if (this.table === 'inquiries' || this.table === 'bookings') {
         for (const r of rows) {
