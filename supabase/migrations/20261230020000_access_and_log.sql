@@ -84,7 +84,7 @@ begin
     select array_agg(k order by k) into v_fields
       from jsonb_object_keys(v_new) k
      where v_new -> k is distinct from v_old -> k
-       and k not in ('updated_at', 'last_contact_at', 'contact_attempts', 'closed_from', 'answered_at', 'handled_at', 'reminded', 'checked_by');
+       and k not in ('updated_at', 'last_contact_at', 'contact_attempts', 'closed_from', 'answered_at', 'handled_at', 'reminded', 'checked_by', 'updated_by');
     if v_fields is null then return null; end if;
   end if;
   insert into proj_mmd.activity_log (actor_id, verb, entity_type, entity_id, meta)

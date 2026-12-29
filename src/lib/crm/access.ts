@@ -19,13 +19,14 @@ export const areaNames = (keys: Area[]) => AREAS.filter((a) => keys.includes(a.k
 export type LogRow = { id: string; actor_id: string | null; verb: string; entity_type: string | null; entity_id: string | null; meta: { fields?: string[] } | null; created_at: string };
 
 const THING: Record<string, string> = {
-  employee: 'a staff record', cds_access: 'CDS access', staff_license: 'a license', exclusion_check: 'an exclusion check', training: 'a training record', application: 'an applicant',
+  employee: 'a staff record', cds_access: 'CDS access', staff_license: 'a license', exclusion_check: 'an exclusion check', document: 'a document', training: 'a training record', application: 'an applicant',
   inquiry: 'a website request', booking: 'an appointment', team_role: 'someone’s access', team_member: 'the team', team_invite: 'the team',
   contact: 'a contact', job_post: 'a job',
 };
 const FIELD: Record<string, string> = {
   full_name: 'name', job_title: 'job title', employment: 'status', ended_on: 'last day', approved_on: 'approval date', start_date: 'start date',
   step_owner_id: 'who owns the next step', owner_id: 'who owns it', areas_off: 'what they can open', prior_login: 'earlier CDS login', application_id: 'the application it came from',
+  file_path: 'the file', file_name: 'the file name', body: 'the text', review_on: 'review date', archived_at: 'put away',
   requested_on: 'date requested', granted_on: 'date granted', removal_requested_on: 'date removal was requested', follow_up_on: 'follow up date',
 };
 
@@ -41,6 +42,7 @@ export function logHref(r: LogRow): string | null {
   if (!r.entity_id || r.verb === 'deleted') return null;
   if (['employee', 'cds_access', 'staff_license'].includes(r.entity_type ?? '')) return `/dashboard/people/${r.entity_id}`;
   if (r.entity_type === 'inquiry' || r.entity_type === 'booking') return `/dashboard/inbox?r=${r.entity_id}`;
+  if (r.entity_type === 'document') return `/dashboard/documents/${r.entity_id}`;
   if (r.entity_type === 'application') return '/dashboard/recruitment';
   return null;
 }

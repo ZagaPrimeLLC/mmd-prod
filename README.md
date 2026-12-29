@@ -307,3 +307,12 @@ The database adds the day and the person, takes only the current month, and neve
 A member of staff with checks cannot be deleted. Mark them as left instead.
 
 Apply `20261230030000_exclusion_checks.sql` after the access migration.
+
+## Documents and daily reports
+
+`/dashboard/documents` holds MMD's own policies, procedures and blank forms: a file, a link or the steps. Earlier versions are kept.
+Files sit in the private `mmd-documents` bucket and open through a link that lasts a minute. Client and staff files do not belong here.
+
+`/dashboard/reports` takes one short report per person per day, for today or yesterday only.
+
+Apply `20261230040000_documents_and_reports.sql` after the exclusion checks migration.

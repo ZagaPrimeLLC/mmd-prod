@@ -17,7 +17,7 @@ test('the menu and the address follow the switches', () => {
   const hrefs = (role, off) => navFor(role, off).flatMap((s) => s.items.map((i) => i.href));
   assert.equal(hrefs('ops', []).length, NAV.flatMap((s) => s.items).filter((i) => i.roles.includes('ops')).length);
   const left = hrefs('ops', ['staff', 'requests', 'applicants']);
-  assert.deepEqual(left.sort(), ['/dashboard', '/dashboard/activity', '/dashboard/board', '/dashboard/jobs', '/dashboard/my-work', '/dashboard/profile', '/dashboard/settings']);
+  assert.deepEqual(left.sort(), ['/dashboard', '/dashboard/activity', '/dashboard/board', '/dashboard/documents', '/dashboard/jobs', '/dashboard/my-work', '/dashboard/profile', '/dashboard/reports', '/dashboard/settings']);
   assert.equal(shutOut('/dashboard/people/123', ['staff']), true);
   assert.equal(shutOut('/dashboard/recruitment/import', ['staff']), false);
   assert.equal(shutOut('/dashboard/board', ['staff', 'requests', 'applicants']), false);
