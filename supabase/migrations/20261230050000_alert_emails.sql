@@ -29,6 +29,7 @@ alter table proj_mmd.alert_emails enable row level security;
 revoke all on proj_mmd.alert_emails from public, anon, authenticated;
 
 -- One row. The key is kept only as a SHA-256, like the applicant feed keys.
+-- One row. Supabase's API refuses an update with no where, so each one says where true.
 create table if not exists proj_mmd.alert_email_setup (
   only_row      boolean primary key default true check (only_row),
   send_url      text not null default 'https://crm.mmdcommunitycare.com/api/alert-emails',
@@ -146,9 +147,9 @@ begin
   perform proj_mmd.check_alert_email_key(p_key);
   if p_error is null then
     update proj_mmd.alert_emails set sent_at = now() where id = any(p_ids) and sent_at is null;
-    if found then update proj_mmd.alert_email_setup set last_sent_at = now(), last_error = null, last_error_at = null; end if;
+    if found then update proj_mmd.alert_email_setup set last_sent_at = now(), last_error = null, last_error_at = null where true; end if;
   else
-    update proj_mmd.alert_email_setup set last_error = left(p_error, 200), last_error_at = now();
+    update proj_mmd.alert_email_setup set last_error = left(p_error, 200), last_error_at = now() where true;
     if p_put_back then update proj_mmd.alert_emails set taken_at = null, tries = greatest(tries - 1, 0) where id = any(p_ids) and sent_at is null; end if;
   end if;
 end $$;
@@ -162,7 +163,7 @@ language plpgsql security definer set search_path = '' as $$
 declare v_key text := 'mmd_mail_' || replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
 begin
   if not proj_mmd.has_role('mmd', array['admin']) then raise exception 'Only an administrator can make the sending key.'; end if;
-  update proj_mmd.alert_email_setup set key_hash = encode(sha256(convert_to(v_key, 'UTF8')), 'hex'), key_made_at = now(), last_error = null, last_error_at = null;
+  update proj_mmd.alert_email_setup set key_hash = encode(sha256(convert_to(v_key, 'UTF8')), 'hex'), key_made_at = now(), last_error = null, last_error_at = null where true;
   return v_key;
 end $$;
 
@@ -170,7 +171,7 @@ create or replace function proj_mmd.stop_alert_emails() returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not proj_mmd.has_role('mmd', array['admin']) then raise exception 'Only an administrator can stop the emails.'; end if;
-  update proj_mmd.alert_email_setup set key_hash = null, key_made_at = null, last_error = null, last_error_at = null;
+  update proj_mmd.alert_email_setup set key_hash = null, key_made_at = null, last_error = null, last_error_at = null where true;
   delete from proj_mmd.alert_emails where sent_at is null;
 end $$;
 
