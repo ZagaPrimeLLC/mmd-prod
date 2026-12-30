@@ -12,10 +12,10 @@ export type NoteView = { id: string; system_id: string; body: string; who: strin
 /** The vendor's logo on a white tile, or its initials when there is none. */
 export function SystemLogo({ s, className = '' }: { s: Pick<System, 'name' | 'logo' | 'color'>; className?: string }) {
   return (
-    <span className={`grid shrink-0 place-items-center overflow-hidden rounded-lg bg-white ${className}`}>
+    <span className={`block shrink-0 overflow-hidden rounded-lg bg-white ${className}`}>
       {s.logo
         // eslint-disable-next-line @next/next/no-img-element -- a small file, or a picture kept with the record
-        ? <img src={s.logo} alt="" className="max-h-full max-w-full object-contain" />
+        ? <img src={s.logo} alt="" className="h-full w-full object-contain" />
         : <span className="grid h-full w-full place-items-center text-sm font-bold text-white" style={{ backgroundColor: s.color }}>{initials(s.name)}</span>}
     </span>
   );
@@ -31,7 +31,7 @@ export default function SystemsHub({ systems, notes, writes }: { systems: System
       <section aria-labelledby="our-systems">
         <h2 id="our-systems" className="text-lg font-bold text-navy-deep">Where we sign in</h2>
         <p className="mt-0.5 text-sm text-slate-600">Press a picture to go straight to its sign in page. It opens in a new tab.</p>
-        <ul className="mt-4 grid gap-6 sm:grid-cols-2 2xl:grid-cols-3">
+        <ul className="mt-4 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {systems.map((s) => (
             <Panel key={s.id} s={s} systems={systems} edges={edges} notes={notes.filter((n) => n.system_id === s.id).length} onOpen={() => setOpen(s.id)} />
           ))}
@@ -77,7 +77,7 @@ function HowItConnects({ systems, edges, onOpen }: { systems: System[]; edges: E
               <button key={n.id} type="button" onClick={() => onOpen(n.id)} onMouseEnter={() => setAt({ id: n.id })} onFocus={() => setAt({ id: n.id })} onBlur={() => setAt({})}
                 className={`absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-xl border-b-4 bg-white px-3 shadow-xl transition duration-200 hover:scale-105 ${near(n.id) ? '' : 'opacity-40'}`}
                 style={{ left: pct(n.x, map.width), top: pct(n.y, map.height), width: pct(map.box.w, map.width), height: pct(map.box.h, map.height), borderColor: s.color }}>
-                <SystemLogo s={s} className="h-1/2 w-full" />
+                <SystemLogo s={s} className="h-[56%] w-full !rounded-none" />
                 <span className="max-w-full truncate text-xs font-bold text-navy-deep">{s.name}</span>
               </button>
             );
