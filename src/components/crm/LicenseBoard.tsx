@@ -69,7 +69,7 @@ function LicenseFields({ row, people, person, kind, names, today, done }: {
         </div>
       </div>
       {asks && <p className="text-xs text-amber-800">They are marked as not driving for work. Saving this marks them as driving, so insurance and registration are tracked too.</p>}
-      <p className="text-xs text-slate-600">Dates only. The number and the copy stay in the employee file. Adding one they already have records the renewal.</p>
+      <p className="text-xs text-slate-600">Dates only. The number and the copy stay in the employee file.{!row && ' Adding one they already have records the renewal.'}</p>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className={PRIMARY}>{pending && <Loader2 className="h-4 w-4 animate-spin" />} {row ? 'Save changes' : 'Add license'}</button>
         <button type="button" onClick={() => done()} className={SECONDARY}>Cancel</button>
