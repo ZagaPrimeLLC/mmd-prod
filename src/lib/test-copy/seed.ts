@@ -1,6 +1,7 @@
 import { addBusinessDays, addDays, cdsAlert, type CdsAccess, type Employee } from '../crm/cds';
 import { COURSES, courseFromName, type CourseKey } from '../crm/courses';
 import type { Row } from './store';
+import SYSTEMS from './systems.json';
 
 /** TEST COPY ONLY. Made up people, with dates that move so there is always something due. */
 
@@ -171,6 +172,8 @@ export function seedRows(today: string): Record<string, Row[]> {
     ].map(([kind, title, body, link, review_on], i) => ({
       id: `a7000000-0000-4000-8000-00000000000${i}`, kind, title, body, link, file_path: null, file_name: null, review_on, archived_at: null, created_at: at(ago(30)), updated_at: at(ago(30 - i)), updated_by: TEST_USER,
     })),
+    systems: SYSTEMS as Row[],
+    system_notes: [{ id: 'a9000000-0000-4000-8000-000000000001', system_id: SYSTEMS[0].id, body: 'Example note. Check the week’s visits on Monday morning, before the timesheets are due.', author: TEAM[1].user_id, created_at: at(ago(2)), archived_at: null }],
     daily_reports: [{ id: 'a8000000-0000-4000-8000-000000000001', day: ago(1), author: TEAM[1].user_id, done: 'Called four applicants and booked one.', stuck: 'Two onboarding packs are waiting on a signature.', next: 'Finish the exclusion checks.', updated_at: at(ago(1)) }],
     team_roles: TEAM.map((t) => ({ id: t.user_id, user_id: t.user_id, role: t.role, areas_off: [], email_alerts: [] })),
     alert_email_setup: [{ id: '1', key_made_at: null, last_sent_at: null, last_error: null, last_error_at: null }],

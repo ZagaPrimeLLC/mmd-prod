@@ -5,7 +5,7 @@
 // replaced here before anything can read them. It can never switch on in production.
 const testCopy = process.env.VERCEL_ENV !== 'production' && (
   process.env.VERCEL
-    ? process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'crm-alerts-licenses'
+    ? process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'systems-hub'
     : process.env.MMD_TEST_COPY === '1'
 );
 const testCopyEnv = testCopy

@@ -35,6 +35,8 @@ const DEFAULTS: Record<string, () => Row> = {
   inquiries:   () => ({ status: 'new', owner_id: null, answered_at: null, email: null, phone: null, message: null, service_interested: null, source_page: null, cta: null, attribution: null, contact_attempts: 0, last_contact_at: null, follow_up_on: addBusinessDays(officeDay(), 1) }),
   bookings:    () => ({ status: 'requested', answered_at: null, email: null, phone: null, notes: null, cta: null }),
   documents:   () => ({ archived_at: null, updated_by: TEST_USER }),
+  systems:     () => ({ archived_at: null, to_check: false }),
+  system_notes: () => ({ archived_at: null, author: TEST_USER }),
   exclusion_checks: () => ({ checked_on: officeDay(), checked_by: TEST_USER }),
   tasks:       () => ({ notes: null, stage: 'todo', status: 'open', labels: [], owner_id: null, due_at: null, completed_at: null }),
   assignments: () => ({ sent_at: null, open_count: 0, last_opened_at: null, token: crypto.randomUUID(), expires_at: new Date(Date.now() + 30 * 864e5).toISOString() }),
@@ -42,7 +44,7 @@ const DEFAULTS: Record<string, () => Row> = {
 const NO_ID = new Set(['cds_access', 'staff_licenses', 'board_items']);
 
 /** The change log, as the database trigger keeps it: field names, never values. */
-const LOGGED: Record<string, string> = { employees: 'employee', cds_access: 'cds_access', staff_licenses: 'staff_license', trainings: 'training', training_types: 'training_type', applications: 'application', inquiries: 'inquiry', bookings: 'booking', team_roles: 'team_role', exclusion_checks: 'exclusion_check', documents: 'document' };
+const LOGGED: Record<string, string> = { employees: 'employee', cds_access: 'cds_access', staff_licenses: 'staff_license', trainings: 'training', training_types: 'training_type', applications: 'application', inquiries: 'inquiry', bookings: 'booking', team_roles: 'team_role', exclusion_checks: 'exclusion_check', documents: 'document', systems: 'system', system_notes: 'system_note' };
 const QUIET = ['updated_at', 'last_contact_at', 'contact_attempts', 'closed_from', 'answered_at', 'handled_at', 'reminded', 'checked_by', 'updated_by'];
 function logChange(db: Tables, table: string, before: Row | undefined, after: Row | undefined) {
   if (!LOGGED[table] || (!before && ['applications', 'inquiries', 'bookings', 'exclusion_checks'].includes(table))) return;
