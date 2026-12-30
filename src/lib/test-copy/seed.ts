@@ -165,7 +165,7 @@ export function seedRows(today: string): Record<string, Row[]> {
     exclusion_checks: employees.filter((p) => p.employment === 'active').flatMap((p, i) => ['nj_medicaid', 'oig', 'nj_treasury', 'nj_dca', 'nj_doh'].slice(0, i ? 3 : 5).map((source) => ({
       month: `${today.slice(0, 7)}-01`, source, employee_id: p.id, other_id: null, result: 'clear', checked_on: today, checked_by: TEST_USER,
     }))),
-    documents: [
+    library_documents: [
       ['procedure', 'How we answer a website request', '1. Open the request from the bell.\n2. Call first. If nobody answers, leave a message.\n3. Note what happened, so the next follow up date sets itself.', null, addDays(today, 20)],
       ['policy', 'Example policy', 'Made up text for the test copy.', null, ago(5)],
       ['state', 'DDD staff requirements guide', null, 'https://www.nj.gov/humanservices/ddd/assets/documents/providers/sca-staff-requirements-guide.pdf', null],
