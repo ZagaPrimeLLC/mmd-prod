@@ -30,6 +30,7 @@ const DEFAULTS: Record<string, () => Row> = {
   employees:   () => ({ email: null, phone: null, start_date: null, approved_on: null, ended_on: null, step: null, step_owner_id: null, is_example: false }),
   cds_access:  () => ({ prior_login: null, other_agency: null, requested_on: null, granted_on: null, removal_requested_on: null }),
   staff_licenses: () => ({ checked_on: null, reminded: null }),
+  training_types: () => ({ category: 'Everything else', renews_months: null, archived_at: null }),
   inquiries:   () => ({ status: 'new', owner_id: null, answered_at: null, email: null, phone: null, message: null, service_interested: null, source_page: null, cta: null, attribution: null, contact_attempts: 0, last_contact_at: null, follow_up_on: addBusinessDays(officeDay(), 1) }),
   bookings:    () => ({ status: 'requested', answered_at: null, email: null, phone: null, notes: null, cta: null }),
   documents:   () => ({ archived_at: null, updated_by: TEST_USER }),
@@ -40,7 +41,7 @@ const DEFAULTS: Record<string, () => Row> = {
 const NO_ID = new Set(['cds_access', 'staff_licenses', 'board_items']);
 
 /** The change log, as the database trigger keeps it: field names, never values. */
-const LOGGED: Record<string, string> = { employees: 'employee', cds_access: 'cds_access', staff_licenses: 'staff_license', trainings: 'training', applications: 'application', inquiries: 'inquiry', bookings: 'booking', team_roles: 'team_role', exclusion_checks: 'exclusion_check', documents: 'document' };
+const LOGGED: Record<string, string> = { employees: 'employee', cds_access: 'cds_access', staff_licenses: 'staff_license', trainings: 'training', training_types: 'training_type', applications: 'application', inquiries: 'inquiry', bookings: 'booking', team_roles: 'team_role', exclusion_checks: 'exclusion_check', documents: 'document' };
 const QUIET = ['updated_at', 'last_contact_at', 'contact_attempts', 'closed_from', 'answered_at', 'handled_at', 'reminded', 'checked_by', 'updated_by'];
 function logChange(db: Tables, table: string, before: Row | undefined, after: Row | undefined) {
   if (!LOGGED[table] || (!before && ['applications', 'inquiries', 'bookings', 'exclusion_checks'].includes(table))) return;
@@ -136,6 +137,7 @@ class Query implements PromiseLike<Out> {
     } else {
       rows = [...table.values()].filter((r) => this.filters.every((f) => f(r)));
       if (this.op === 'update') {
+        const before = rows;
         const k = { applications: 'stage', inquiries: 'status' }[this.table];
         rows = rows.map((r) => {
           const next = { ...r, ...this.values[0] };
@@ -153,6 +155,7 @@ class Query implements PromiseLike<Out> {
         if ('status' in this.values[0] && 'answered_at' in (rows[0] ?? {})) {
           rows = rows.map((r) => ({ ...r, answered_at: r.status === 'new' || r.status === 'requested' ? null : r.answered_at ?? now }));
         }
+        for (const r of before) table.delete(keyOf(this.table, r));
         for (const r of rows) table.set(keyOf(this.table, r), r);
       }
       if (this.op === 'delete') for (const r of rows) { table.delete(keyOf(this.table, r)); logChange(db, this.table, r, undefined); }

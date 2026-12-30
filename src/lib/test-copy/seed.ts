@@ -89,8 +89,13 @@ export function seedRows(today: string): Record<string, Row[]> {
     closed_from: stage === 'archived' ? 'screening' : null, screening_answers: n % 3 === 2 ? { attribution: n === 2 ? { utm_source: 'facebook' } : { referrer: 'https://www.google.com/' } } : {},
   });
   const CDS = 'College of Direct Support';
+  const types = ([
+    ['CPR and First Aid', 'Health and safety', 24], ['Seizure response', 'Health and safety', 12],
+    ['Crisis prevention refresher', 'Behavior and crisis', 12], ['Defensive driving', 'Job skills', 36],
+    ['Staff handbook read and signed', 'Orientation and MMD policies', null],
+  ] as const).map(([name, category, renews_months], i) => ({ id: `a9000000-0000-4000-8000-00000000000${i}`, name, category, renews_months, archived_at: null, created_at: at(ago(90)) }));
   const training = (n: number, who: number, name: string, provider: string, status: string, completed_on: string | null, expires_on: string | null): Row => ({
-    id: `f0000000-0000-4000-8000-${String(n).padStart(12, '0')}`, employee_id: id(who), name, provider, status, completed_on, expires_on, course: courseFromName(name),
+    id: `f0000000-0000-4000-8000-${String(n).padStart(12, '0')}`, employee_id: id(who), name, provider, status, completed_on, expires_on, course: courseFromName(name), type_id: types.find((t) => t.name === name)?.id ?? null,
   });
   let made = 100;
   const finished = (who: number, days: number, ...keys: CourseKey[]) => keys.map((key) => training(++made, who, COURSES.find((c) => c.key === key)!.label, CDS, 'complete', ago(days), null));
@@ -103,7 +108,7 @@ export function seedRows(today: string): Record<string, Row[]> {
       license(3, 'cpr', 6),
       license(4, 'cpr', 300, null),
       license(6, 'cpr', 45), license(6, 'drivers_license', 700), license(6, 'auto_insurance', 90), license(6, 'registration', 180),
-      license(7, 'cpr', -10), license(7, 'drivers_license', 500), license(7, 'auto_insurance', 12), license(7, 'registration', 220), license(7, 'professional', 365),
+      license(7, 'cpr', -10), license(7, 'drivers_license', 500), license(7, 'auto_insurance', 12), license(7, 'registration', 220), license(7, 'professional', 365), license(8, 'CHHA certificate', 40),
     ],
     inquiries: [
       request(1, 'Jordan', { follow_up_on: ago(4), message: 'Best time to call: Morning', created_at: at(ago(5)), attribution: { referrer: 'https://www.google.com/' } }),
@@ -131,7 +136,11 @@ export function seedRows(today: string): Record<string, Row[]> {
       alert(4, 'booking', 1, 'a1000000-0000-4000-8000-000000000005', at(ago(2)), true),
     ],
     cds_access: cds,
+    training_types: types,
     trainings: [
+      training(7, 7, 'Staff handbook read and signed', 'MMD', 'complete', ago(280), null),
+      training(8, 7, 'Crisis prevention refresher', 'Example provider', 'complete', ago(340), addDays(today, 25)),
+      training(9, 6, 'Defensive driving', 'Example provider', 'assigned', null, null),
       training(1, 4, 'Failure to Report', CDS, 'complete', ago(5), null),
       training(2, 4, 'Prevention of Abuse, Neglect and Exploitation', CDS, 'in_progress', null, null),
       training(3, 6, 'CPR and First Aid', 'Example provider', 'complete', ago(700), addDays(today, 30)),
