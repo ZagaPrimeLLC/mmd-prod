@@ -22,6 +22,13 @@ test('the picture runs left to right and keeps every box inside it', () => {
   assert.equal(s.mapOf([{ id: A, links: [] }]), null);
 });
 
+test('a line that skips a column passes over the boxes in it', () => {
+  const m = s.mapOf([{ id: A, links: [link(B), link(C), link(D)] }, { id: B, links: [link(D)] }, { id: C, links: [] }, { id: D, links: [] }]);
+  const skip = m.edges.find((e) => e.from === A && e.to === D);
+  const highest = Math.min(...m.nodes.map((n) => n.y - m.box.h / 2));
+  assert.ok(skip.my < highest - 20 && skip.my > 14, `${skip.my} against ${highest}`);
+});
+
 test('two that feed each other still draw', () => {
   const m = s.mapOf([{ id: A, links: [link(B)] }, { id: B, links: [link(A)] }]);
   assert.equal(m.edges.length, 2);

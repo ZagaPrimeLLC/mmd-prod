@@ -94,18 +94,27 @@ function HowItConnects({ systems, edges, onOpen }: { systems: System[]; edges: E
             <li key={e.n} onMouseEnter={() => setAt({ n: e.n })} className={`flex gap-3 rounded-xl bg-white/[0.07] p-3 transition duration-200 ${lit(e) ? 'ring-1 ring-white/15' : 'opacity-40'}`}>
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold text-xs font-bold text-navy-deep">{e.n}</span>
               <div className="min-w-0 text-sm">
-                <p className="flex flex-wrap items-center gap-x-1.5 font-semibold">
-                  <button type="button" onClick={() => onOpen(e.from)} className="underline decoration-white/30 underline-offset-4 hover:decoration-gold">{name(e.from).name}</button>
-                  <ArrowRight className="h-4 w-4 text-gold" aria-label="to" />
-                  <button type="button" onClick={() => onOpen(e.to)} className="underline decoration-white/30 underline-offset-4 hover:decoration-gold">{name(e.to).name}</button>
+                <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-semibold">
+                  <End s={name(e.from)} onOpen={onOpen} />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-gold" aria-label="to" />
+                  <End s={name(e.to)} onOpen={onOpen} />
                 </p>
-                <p className="mt-0.5 leading-snug text-white/80">{e.what}</p>
+                <p className="mt-1.5 leading-snug text-white/80 lg:mt-0.5">{e.what}</p>
               </div>
             </li>
           ))}
         </ol>
       </div>
     </section>
+  );
+}
+
+/** One end of a connection. The picture above is for wide screens, so smaller ones get the logo here. */
+function End({ s, onOpen }: { s: System; onOpen: (id: string) => void }) {
+  return (
+    <button type="button" onClick={() => onOpen(s.id)} className="text-left underline decoration-white/30 underline-offset-4 hover:decoration-gold">
+      <SystemLogo s={s} className="mb-1 h-9 w-24 p-1 lg:hidden" />{s.name}
+    </button>
   );
 }
 

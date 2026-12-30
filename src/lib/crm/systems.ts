@@ -125,7 +125,11 @@ export function mapOf(systems: Pick<System, 'id' | 'links'>[]): SystemMap | null
       const a = at.get(e.from)!; const b = at.get(e.to)!;
       if (arched(e)) {
         const x1 = a.x + spread(e, 'from'); const x2 = b.x + spread(e, 'to');
-        const y1 = a.y - box.h / 2; const y2 = b.y - box.h / 2 - 8; const up = 88;
+        const y1 = a.y - box.h / 2; const y2 = b.y - box.h / 2 - 8;
+        // High enough to pass over every box in the columns between them.
+        const [c1, c2] = [col.get(e.from)!, col.get(e.to)!].sort((p, q) => p - q);
+        const over = Math.min(y1, y2, ...[...at.values()].filter((n) => col.get(n.id)! > c1 && col.get(n.id)! < c2).map((n) => n.y - box.h / 2));
+        const up = Math.max(88, ((y1 + y2) / 2 - over + 34) / 0.75);
         return { ...e, d: `M ${x1} ${y1} C ${x1} ${y1 - up}, ${x2} ${y2 - up}, ${x2} ${y2}`, mx: (x1 + x2) / 2, my: (y1 + y2) / 2 - up * 0.75 };
       }
       const x1 = a.x + box.w / 2; const x2 = b.x - box.w / 2 - 8; const y1 = a.y + spread(e, 'from'); const y2 = b.y + spread(e, 'to'); const mid = (x1 + x2) / 2;
