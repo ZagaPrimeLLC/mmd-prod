@@ -2,9 +2,12 @@
 -- earlier version kept, and a short daily report from each person in the office.
 -- Neither is a place for client or staff files.
 --
+-- The table is library_documents because proj_mmd.documents already holds the files
+-- that onboarding packs send out.
+--
 -- Needs 20261230030000_exclusion_checks.sql. Apply this BEFORE deploying the pages.
 
-create table if not exists proj_mmd.documents (
+create table if not exists proj_mmd.library_documents (
   id          uuid primary key default gen_random_uuid(),
   title       text not null check (char_length(title) between 1 and 160),
   kind        text not null check (kind in ('policy', 'procedure', 'form', 'training', 'state', 'other')),
@@ -21,7 +24,7 @@ create table if not exists proj_mmd.documents (
 );
 create table if not exists proj_mmd.document_versions (
   id          uuid primary key default gen_random_uuid(),
-  document_id uuid not null references proj_mmd.documents(id) on delete cascade,
+  document_id uuid not null references proj_mmd.library_documents(id) on delete cascade,
   body        text,
   link        text,
   file_path   text,
@@ -44,11 +47,11 @@ begin
   return new;
 end $$;
 revoke all on function proj_mmd.trg_document_saved() from public, anon, authenticated;
-drop trigger if exists document_saved on proj_mmd.documents;
-create trigger document_saved before insert or update on proj_mmd.documents
+drop trigger if exists document_saved on proj_mmd.library_documents;
+create trigger document_saved before insert or update on proj_mmd.library_documents
   for each row execute function proj_mmd.trg_document_saved();
-drop trigger if exists log_change on proj_mmd.documents;
-create trigger log_change after insert or update on proj_mmd.documents
+drop trigger if exists log_change on proj_mmd.library_documents;
+create trigger log_change after insert or update on proj_mmd.library_documents
   for each row execute function proj_mmd.trg_log_change('document');
 
 create table if not exists proj_mmd.daily_reports (
@@ -77,20 +80,20 @@ drop trigger if exists daily_report on proj_mmd.daily_reports;
 create trigger daily_report before insert or update on proj_mmd.daily_reports
   for each row execute function proj_mmd.trg_daily_report();
 
-alter table proj_mmd.documents enable row level security;
+alter table proj_mmd.library_documents enable row level security;
 alter table proj_mmd.document_versions enable row level security;
 alter table proj_mmd.daily_reports enable row level security;
-revoke all on proj_mmd.documents, proj_mmd.document_versions, proj_mmd.daily_reports from public, anon, authenticated;
-grant select, insert, update on proj_mmd.documents, proj_mmd.daily_reports to authenticated;
+revoke all on proj_mmd.library_documents, proj_mmd.document_versions, proj_mmd.daily_reports from public, anon, authenticated;
+grant select, insert, update on proj_mmd.library_documents, proj_mmd.daily_reports to authenticated;
 grant select on proj_mmd.document_versions to authenticated;
 
 -- Procedures are for everyone on the team.
-drop policy if exists documents_read on proj_mmd.documents;
-create policy documents_read on proj_mmd.documents for select to authenticated using (proj_mmd.has_role('mmd', array['admin', 'ops', 'leadership', 'viewer']));
-drop policy if exists documents_add on proj_mmd.documents;
-create policy documents_add on proj_mmd.documents for insert to authenticated with check (proj_mmd.has_role('mmd', array['admin', 'ops']));
-drop policy if exists documents_edit on proj_mmd.documents;
-create policy documents_edit on proj_mmd.documents for update to authenticated
+drop policy if exists documents_read on proj_mmd.library_documents;
+create policy documents_read on proj_mmd.library_documents for select to authenticated using (proj_mmd.has_role('mmd', array['admin', 'ops', 'leadership', 'viewer']));
+drop policy if exists documents_add on proj_mmd.library_documents;
+create policy documents_add on proj_mmd.library_documents for insert to authenticated with check (proj_mmd.has_role('mmd', array['admin', 'ops']));
+drop policy if exists documents_edit on proj_mmd.library_documents;
+create policy documents_edit on proj_mmd.library_documents for update to authenticated
   using (proj_mmd.has_role('mmd', array['admin', 'ops'])) with check (proj_mmd.has_role('mmd', array['admin', 'ops']));
 drop policy if exists versions_read on proj_mmd.document_versions;
 create policy versions_read on proj_mmd.document_versions for select to authenticated using (proj_mmd.has_role('mmd', array['admin', 'ops', 'leadership']));

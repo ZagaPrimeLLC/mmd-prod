@@ -95,20 +95,20 @@ const DOC = '00000000-0000-4000-8000-0000000000d1';
 const today = () => sql("select (now() at time zone 'America/New_York')::date");
 
 test('everyone on the team reads the library, and only the office changes it', () => {
-  as('ops', `insert into proj_mmd.documents (id, title, kind, body) values ('${DOC}', 'Phones', 'procedure', 'One')`);
-  assert.equal(as('viewer', 'select title from proj_mmd.documents'), 'Phones');
-  as('viewer', "update proj_mmd.documents set title = 'x'");
-  assert.equal(one('documents', DOC, 'title, updated_by'), `Phones|${U.ops}`);
-  refused(() => as('leadership', "insert into proj_mmd.documents (title, kind, body) values ('x', 'policy', 'x')"));
-  refused(() => as('admin', 'delete from proj_mmd.documents'));
-  refused(() => visitor('select * from proj_mmd.documents'));
-  assert.throws(() => as('ops', "insert into proj_mmd.documents (title, kind, link) values ('x', 'policy', 'javascript:alert(1)')"), /check constraint/);
-  assert.throws(() => as('ops', "insert into proj_mmd.documents (title, kind) values ('x', 'policy')"), /check constraint/);
+  as('ops', `insert into proj_mmd.library_documents (id, title, kind, body) values ('${DOC}', 'Phones', 'procedure', 'One')`);
+  assert.equal(as('viewer', 'select title from proj_mmd.library_documents'), 'Phones');
+  as('viewer', "update proj_mmd.library_documents set title = 'x'");
+  assert.equal(one('library_documents', DOC, 'title, updated_by'), `Phones|${U.ops}`);
+  refused(() => as('leadership', "insert into proj_mmd.library_documents (title, kind, body) values ('x', 'policy', 'x')"));
+  refused(() => as('admin', 'delete from proj_mmd.library_documents'));
+  refused(() => visitor('select * from proj_mmd.library_documents'));
+  assert.throws(() => as('ops', "insert into proj_mmd.library_documents (title, kind, link) values ('x', 'policy', 'javascript:alert(1)')"), /check constraint/);
+  assert.throws(() => as('ops', "insert into proj_mmd.library_documents (title, kind) values ('x', 'policy')"), /check constraint/);
 });
 
 test('a change keeps the version before, and is logged', () => {
-  as('admin', `update proj_mmd.documents set body = 'Two' where id = '${DOC}'`);
-  as('admin', `update proj_mmd.documents set title = 'Phones and texts' where id = '${DOC}'`);
+  as('admin', `update proj_mmd.library_documents set body = 'Two' where id = '${DOC}'`);
+  as('admin', `update proj_mmd.library_documents set title = 'Phones and texts' where id = '${DOC}'`);
   assert.equal(sql('select body, saved_by from proj_mmd.document_versions'), `One|${U.ops}`);
   refused(() => as('ops', "update proj_mmd.document_versions set body = 'x'"));
   assert.equal(as('viewer', 'select count(*) from proj_mmd.document_versions'), '0');
@@ -140,7 +140,7 @@ test('people write their own report, for today or yesterday', () => {
 
 test('the rollback closes both and keeps what was saved', () => {
   sql(file('rollback', '20261230040000_documents_and_reports'));
-  refused(() => as('admin', 'select * from proj_mmd.documents'));
-  assert.equal(sql('select count(*) from proj_mmd.documents'), '1');
+  refused(() => as('admin', 'select * from proj_mmd.library_documents'));
+  assert.equal(sql('select count(*) from proj_mmd.library_documents'), '1');
   assert.equal(as('ops', 'select count(*) from storage.objects'), '0');
 });

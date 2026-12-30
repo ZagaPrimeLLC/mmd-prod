@@ -20,7 +20,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { supabase, role } = await getSession();
   const [{ data }, { data: old }] = await Promise.all([
-    supabase.from('documents').select('*').eq('id', id).maybeSingle(),
+    supabase.from('library_documents').select('*').eq('id', id).maybeSingle(),
     supabase.from('document_versions').select('*').eq('document_id', id).order('until_at', { ascending: false }).limit(50),
   ]);
   if (!data) notFound();

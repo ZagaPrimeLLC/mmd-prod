@@ -38,8 +38,8 @@ export async function saveDocument(id: string | null, form: FormData): Promise<R
   if (wrong) return { ok: false, error: wrong };
 
   const { data, error } = id
-    ? await supabase.from('documents').update(row).eq('id', id).select('id').maybeSingle()
-    : await supabase.from('documents').insert(row).select('id').single();
+    ? await supabase.from('library_documents').update(row).eq('id', id).select('id').maybeSingle()
+    : await supabase.from('library_documents').insert(row).select('id').single();
   if (error || !data) return { ok: false, error: error?.message ?? 'That document could not be found.' };
   revalidatePath('/dashboard/documents');
   revalidatePath(`/dashboard/documents/${data.id}`);
@@ -51,7 +51,7 @@ export async function archiveDocument(id: string, away: boolean): Promise<Result
   const { supabase, canWrite } = await ctx();
   if (!canWrite) return { ok: false, error: NO_WRITE };
   if (!UUID.test(id)) return { ok: false, error: 'That document could not be found.' };
-  const { data, error } = await supabase.from('documents').update({ archived_at: away ? new Date().toISOString() : null }).eq('id', id).select('id').maybeSingle();
+  const { data, error } = await supabase.from('library_documents').update({ archived_at: away ? new Date().toISOString() : null }).eq('id', id).select('id').maybeSingle();
   if (error || !data) return { ok: false, error: error?.message ?? 'That document could not be found.' };
   revalidatePath('/dashboard/documents');
   revalidatePath(`/dashboard/documents/${id}`);

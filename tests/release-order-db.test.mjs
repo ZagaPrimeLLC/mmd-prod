@@ -45,6 +45,6 @@ test('every step can be undone in reverse and run again', { skip: !url && 'no TE
   run('migrations', steps);
   run('rollback', [...steps].reverse());
   assert.equal(sql("select count(*) from pg_trigger t join pg_class c on c.oid = t.tgrelid where c.relnamespace = 'proj_mmd'::regnamespace and tgname in ('log_change', 'queue_alert_email')"), '0');
-  assert.equal(sql("select count(*) from information_schema.role_table_grants where table_schema = 'proj_mmd' and grantee in ('anon', 'authenticated') and table_name in ('documents', 'daily_reports', 'exclusion_checks', 'contact_log', 'staff_licenses', 'training_types', 'site_visits', 'site_events', 'systems', 'system_notes')"), '0');
+  assert.equal(sql("select count(*) from information_schema.role_table_grants where table_schema = 'proj_mmd' and grantee in ('anon', 'authenticated') and table_name in ('library_documents', 'daily_reports', 'exclusion_checks', 'contact_log', 'staff_licenses', 'training_types', 'site_visits', 'site_events', 'systems', 'system_notes')"), '0');
   run('migrations', steps);
 });

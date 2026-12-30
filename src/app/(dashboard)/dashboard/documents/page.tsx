@@ -14,7 +14,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const { supabase, role } = await getSession();
   const writes = canWrite(role);
-  const { data, error } = await supabase.from('documents').select('*').order('title');
+  const { data, error } = await supabase.from('library_documents').select('*').order('title');
   const today = officeDay();
   const q = (sp.q ?? '').trim().toLowerCase().slice(0, 80);
   const away = sp.away === '1';
