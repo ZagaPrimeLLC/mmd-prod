@@ -5,13 +5,15 @@
 begin;
 update proj_mmd.team_roles set areas_off = '{}' where areas_off <> '{}';
 do $$
-declare t text;
+declare r record;
 begin
-  foreach t in array array['inquiries', 'bookings', 'contacts', 'applicants', 'applications', 'employees', 'cds_access', 'staff_licenses', 'trainings', 'assignments', 'contact_log'] loop
-    if to_regclass('proj_mmd.' || t) is not null then execute format('drop policy if exists area_off on proj_mmd.%I', t); end if;
+  -- Found by name, so tables that later steps put these on are covered too.
+  for r in select tablename as tab from pg_policies where schemaname = 'proj_mmd' and policyname = 'area_off' loop
+    execute format('drop policy area_off on proj_mmd.%I', r.tab);
   end loop;
-  foreach t in array array['employees', 'cds_access', 'staff_licenses', 'trainings', 'applications', 'inquiries', 'bookings', 'team_roles'] loop
-    execute format('drop trigger if exists log_change on proj_mmd.%I', t);
+  for r in select c.relname as tab from pg_trigger g join pg_class c on c.oid = g.tgrelid
+           where g.tgname = 'log_change' and c.relnamespace = 'proj_mmd'::regnamespace loop
+    execute format('drop trigger log_change on proj_mmd.%I', r.tab);
   end loop;
 end $$;
 drop function if exists proj_mmd.trg_log_change();
