@@ -62,3 +62,12 @@ daily check and the page agree on who is due. To run it without Docker, point
 `request-alerts.test.mjs`, `licenses.test.mjs` and `courses.test.mjs` cover the wording, the reply, expiry and deadline rules and
 the save actions. Their `-db` suites run the migrations and check that the SQL and the pages agree.
 Each needs its own empty database when run through `TEST_DATABASE_URL`.
+
+`training-list.test.mjs` covers the training list and adding, moving and removing records.
+`release-order-db.test.mjs` runs every step from December 29 on in order, undoes them in reverse and runs them again.
+
+## Website analytics
+
+`website-analytics.test.mjs` checks what `/api/t` keeps and refuses, and the names and
+periods the pages use. `website-analytics-db.test.mjs` runs the migration, the limits,
+who can read, and the rollback. It takes `TEST_DATABASE_URL` too.

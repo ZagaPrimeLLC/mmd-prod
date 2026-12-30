@@ -100,6 +100,8 @@ export const values = [
  */
 export const legal = {
   effective: 'December 29, 2026',
+  // The day the visit counts go live. Set it on the day of that release.
+  privacyEffective: 'December 30, 2026',
   privacyOfficer: {
     title: 'Privacy Officer',
   },

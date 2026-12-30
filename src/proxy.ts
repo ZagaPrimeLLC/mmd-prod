@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { TEAM_COOKIE, teamCookieDomain } from '@/lib/analytics/team';
 import { crmRewrite, isCrmHost } from '@/lib/crm-host';
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions };
@@ -46,6 +47,14 @@ export async function proxy(request: NextRequest) {
   );
 
   const { data: { user } } = await supabase.auth.getUser();
+
+  // Read by /api/t, so the team's own visits to the website are not counted.
+  if (user && !request.cookies.has(TEAM_COOKIE)) {
+    response.cookies.set(TEAM_COOKIE, '1', {
+      domain: teamCookieDomain(request.headers.get('host')),
+      path: '/', maxAge: 60 * 60 * 24 * 180, sameSite: 'lax', httpOnly: true, secure: process.env.NODE_ENV === 'production',
+    });
+  }
 
   if (!user) {
     const url = request.nextUrl.clone();
