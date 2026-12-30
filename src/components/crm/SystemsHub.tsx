@@ -138,7 +138,8 @@ function Panel({ s, systems, edges, notes, onOpen }: { s: System; systems: Syste
               {does.slice(0, 3).map((d) => <span key={d} className="flex gap-2 text-[13px] leading-snug"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" /><span className="line-clamp-2">{d}</span></span>)}
               {joined.length > 0 && (
                 <span className="mt-auto line-clamp-2 border-t border-white/15 pt-2 text-xs text-white/80">
-                  {joined.map((e) => (e.from === s.id ? `Sends to ${other(e.to)}` : `Gets from ${other(e.from)}`)).filter((t, i, all) => all.indexOf(t) === i).join('. ')}.
+                  {[['Gets from', joined.filter((e) => e.to === s.id).map((e) => other(e.from))] as const, ['Sends to', joined.filter((e) => e.from === s.id).map((e) => other(e.to))] as const]
+                    .filter(([, who]) => who.length > 0).map(([way, who]) => `${way} ${[...new Set(who)].join(', ').replace(/, ([^,]*)$/, ' and $1')}.`).join(' ')}
                 </span>
               )}
             </span>
@@ -180,7 +181,7 @@ function Details({ s, systems, edges, notes, writes, onGo, onClose }: { s: Syste
 
   return (
     <dialog ref={box} onClose={onClose} onClick={(e) => { if (e.target === box.current) box.current?.close(); }} aria-labelledby="sys-name"
-      className="mmd-sheet m-0 ml-auto h-dvh max-h-none w-full max-w-lg bg-white p-0 shadow-2xl backdrop:bg-navy-deep/60">
+      className="mmd-sheet !m-0 !ml-auto h-dvh max-h-none w-full max-w-lg bg-white p-0 shadow-2xl backdrop:bg-navy-deep/60">
       <div className="flex min-h-full flex-col">
         <header className="border-t-[6px] px-5 pb-5 pt-4 sm:px-6" style={{ borderColor: s.color }}>
           <div className="flex items-start justify-between gap-3">
