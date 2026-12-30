@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 
-/** Runs the two systems steps on a throwaway PostgreSQL: Docker, or the empty database in TEST_DATABASE_URL. */
+/** Runs the three systems steps on a throwaway PostgreSQL: Docker, or the empty database in TEST_DATABASE_URL. */
 const url = process.env.TEST_DATABASE_URL;
 const container = `mmd-systems-${randomUUID().slice(0, 8)}`;
 let started = false;
@@ -13,7 +13,7 @@ const run = (cmd, args, input) => execFileSync(cmd, args, { input, encoding: 'ut
 const PSQL = ['-X', '-v', 'ON_ERROR_STOP=1', '-Atq'];
 const sql = (text) => (url ? run('psql', [url, ...PSQL], text) : run('docker', ['exec', '-i', container, 'psql', '-U', 'postgres', ...PSQL], text));
 const file = (kind, name) => readFileSync(new URL(`../supabase/${kind}/${name}.sql`, import.meta.url), 'utf8');
-const HUB = '20261230080000_systems_hub'; const LIST = '20261230080100_systems_mmd_list';
+const HUB = '20261230080000_systems_hub'; const LIST = '20261230080100_systems_mmd_list'; const ADP = '20261230080200_systems_add_adp';
 const U = { admin: '00000000-0000-4000-8000-0000000000a1', ops: '00000000-0000-4000-8000-0000000000a2', leadership: '00000000-0000-4000-8000-0000000000a3', viewer: '00000000-0000-4000-8000-0000000000a4', nobody: '00000000-0000-4000-8000-0000000000a5' };
 const as = (role, query) => sql(`begin; set local role authenticated; set local request.jwt.claim.sub = '${U[role]}'; set local test.team_role = '${role}'; ${query}; commit;`);
 const refused = (fn) => assert.throws(fn, /permission denied|row-level security/);
@@ -39,18 +39,18 @@ before(async () => {
     create table proj_mmd.activity_log (id uuid primary key default gen_random_uuid(), actor_id uuid, verb text not null, entity_type text, entity_id uuid, meta jsonb not null default '{}', created_at timestamptz not null default now());
     ${LOG}
   `);
-  for (let i = 0; i < 2; i++) for (const f of [HUB, LIST]) sql(file('migrations', f)); // twice, to show it is safe to run again
+  for (let i = 0; i < 2; i++) for (const f of [HUB, LIST, ADP]) sql(file('migrations', f)); // twice, to show it is safe to run again
 });
 after(() => { if (started) run('docker', ['stop', container]); });
 
-test('MMD’s three are there, marked to check, and every connection leads somewhere', () => {
-  assert.equal(sql('select string_agg(name, \', \' order by position) from proj_mmd.systems where to_check'), 'Carecenta, HHAeXchange, NJMMIS');
+test('MMD’s four are there, marked to check, and every connection leads somewhere', () => {
+  assert.equal(sql('select string_agg(name, \', \' order by position) from proj_mmd.systems where to_check'), 'Carecenta, HHAeXchange, NJMMIS, ADP');
   assert.equal(sql("select count(*) from proj_mmd.systems s, jsonb_array_elements(s.links) l where not exists (select 1 from proj_mmd.systems t where t.id::text = l ->> 'to')"), '0');
   assert.equal(sql('select count(*) from proj_mmd.activity_log'), '0');
 });
 
 test('everyone on the team reads, only operations writes, strangers see nothing', () => {
-  for (const r of ['admin', 'ops', 'leadership', 'viewer']) assert.equal(as(r, 'select count(*) from proj_mmd.systems'), '3', r);
+  for (const r of ['admin', 'ops', 'leadership', 'viewer']) assert.equal(as(r, 'select count(*) from proj_mmd.systems'), '4', r);
   assert.equal(as('nobody', 'select count(*) from proj_mmd.systems'), '0');
   refused(() => sql('begin; set local role anon; select * from proj_mmd.systems; commit;'));
   const add = "insert into proj_mmd.systems (name, url, purpose) values ('X', 'https://x.example/', 'Y')";
@@ -81,13 +81,15 @@ test('the database refuses addresses and pictures from anywhere else', () => {
 
 test('undoing keeps what people wrote and closes the door, and it can run again', () => {
   as('ops', "update proj_mmd.systems set purpose = 'Our wording' where name = 'NJMMIS'");
+  sql(file('rollback', ADP));
+  assert.equal(sql("select string_agg(name, ', ' order by name) from proj_mmd.systems"), 'Carecenta, HHAeXchange, NJMMIS, X', 'ADP goes alone');
   sql(file('rollback', LIST));
   assert.equal(sql("select string_agg(name, ', ' order by name) from proj_mmd.systems"), 'Carecenta, NJMMIS, X', 'only the untouched one goes');
   sql(file('rollback', HUB));
   refused(() => as('admin', 'select * from proj_mmd.systems'));
   refused(() => as('admin', 'select * from proj_mmd.system_notes'));
   refused(() => as('admin', 'update proj_mmd.system_notes set archived_at = null'));
-  for (const f of [HUB, LIST]) sql(file('migrations', f));
-  assert.equal(as('viewer', 'select count(*) from proj_mmd.systems'), '4');
+  for (const f of [HUB, LIST, ADP]) sql(file('migrations', f));
+  assert.equal(as('viewer', 'select count(*) from proj_mmd.systems'), '5');
   assert.equal(sql("select purpose from proj_mmd.systems where name = 'NJMMIS'"), 'Our wording');
 });
