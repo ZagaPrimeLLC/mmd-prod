@@ -26,6 +26,12 @@ input, select, textarea { font-size: 16px; }
   100% { transform: scale(1.5); opacity: 0; }
 }
 
+/* Systems page: the lines run the way the work moves, and details slide in. */
+@keyframes mmd-flow { to { stroke-dashoffset: -28; } }
+@keyframes mmd-sheet { from { transform: translateX(2.5rem); opacity: 0; } }
+.mmd-flow { stroke-dasharray: 4 24; animation: mmd-flow 1.6s linear infinite; }
+.mmd-sheet[open] { animation: mmd-sheet 0.2s ease-out; }
+
 .mmd-chat-fab { animation: mmd-heartbeat 3.2s ease-in-out infinite; }
 .mmd-chat-halo { animation: mmd-halo 3.2s ease-out infinite; }
 
@@ -33,7 +39,9 @@ input, select, textarea { font-size: 16px; }
    reduce motion gets a static button, not a pulsing one. */
 @media (prefers-reduced-motion: reduce) {
   .mmd-chat-fab,
-  .mmd-chat-halo { animation: none; }
+  .mmd-chat-halo,
+  .mmd-flow,
+  .mmd-sheet[open] { animation: none; }
   .mmd-chat-halo { opacity: 0; }
 }
 

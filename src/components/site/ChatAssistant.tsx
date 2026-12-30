@@ -109,6 +109,8 @@ export default function ChatAssistant() {
         <button
           ref={launcher}
           type="button"
+          data-area="chat"
+          data-cta={open ? undefined : 'open-chat'}
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-label={open ? 'Close the assistant' : 'Open the assistant'}
@@ -122,6 +124,7 @@ export default function ChatAssistant() {
         <div
           ref={panel}
           role="dialog"
+          data-area="chat"
           aria-label="MMD assistant"
           tabIndex={-1}
           className="fixed bottom-24 right-5 z-[60] flex max-h-[min(34rem,calc(100dvh-8rem))] w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl sm:w-[23rem]"

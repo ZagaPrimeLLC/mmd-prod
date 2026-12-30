@@ -20,13 +20,17 @@ type Row = {
 export default async function RecruitmentPage() {
   const { supabase, role } = await getSession();
 
-  const { data, error } = await supabase
+  const [{ data, error }, { data: staff }] = await Promise.all([supabase
     .from('applications')
     .select('id, stage, qualified, ready, score, last_contact_at, created_at, contact_attempts, archive_reason, applicants(name, phone, email, source), job_posts(title, location)')
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false }),
+    supabase.from('employees').select('application_id').not('application_id', 'is', null),
+  ]);
+  const hired = new Set((staff ?? []).map((e) => e.application_id));
 
   const cards: BoardCard[] = ((data ?? []) as unknown as Row[]).map((r) => ({
     id: r.id,
+    hired: hired.has(r.id),
     stage: r.stage,
     owner: null,
     qualified: r.qualified,
@@ -57,7 +61,7 @@ export default async function RecruitmentPage() {
           <Notice tone="warn">Could not load applicants: {error.message}</Notice>
         </div>
       )}
-      <Board cards={cards} />
+      <Board cards={cards} canWrite={canWrite(role)} />
     </>
   );
 }

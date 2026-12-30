@@ -18,7 +18,7 @@ export default function CdsForm({ employeeId, access }: { employeeId: string; ac
         setResult(null);
         start(async () => {
           const r = await saveCds(employeeId, fd);
-          setResult(r.ok ? { ok: true, text: 'Saved' } : { ok: false, text: r.error });
+          setResult(r.ok ? { ok: true, text: ['Saved.', r.message].filter(Boolean).join(' ') } : { ok: false, text: r.error });
         });
       }}
       className="space-y-4 p-5"

@@ -221,3 +221,185 @@ answer shows as Not checked, and is due the same day.
 Released with `20261228170000_staff_and_cds_access.sql`, applied before the pages were
 deployed. To go back, promote the earlier deployment in Vercel, then run
 `supabase/rollback/20261228170000_staff_and_cds_access.sql`.
+
+## Request alerts
+
+A bell in the CRM tells the team when a request, an appointment or a job application comes
+in, and each weekday morning when a request has waited more than one business day.
+
+- `team_alerts` holds a kind, a count and which record to open. Never a name or a message.
+- Triggers raise the alerts. If one fails, the request is still saved.
+- `answered_at` is set the first time someone moves a request off New. Making a card is not a reply.
+- `run_request_check()` runs at 13:00 UTC on weekdays through pg_cron.
+- The emails are a separate part, under Alert emails.
+
+Apply `20261229210000_request_alerts.sql` before deploying the pages.
+
+## Alert emails
+
+The same alerts by email, sent through MMD's own Microsoft 365 from one mailbox. An email
+says what came in and links to the CRM. It has no names, no messages and no record ids.
+
+- An administrator ticks who gets what in **Settings → Team and access**: new requests, or morning reminders. Nobody is ticked to begin with, and nobody is emailed about something they cannot open.
+- `alert_emails` is the waiting list. pg_net calls `/api/alert-emails` when something is added, and pg_cron looks again every five minutes. The call carries nothing.
+- The route sends only when `VERCEL_ENV` is `production`. It reads the list with `MMD_ALERT_EMAIL_KEY`, which an administrator makes in Settings. The database keeps only its SHA-256.
+- Several alerts at once go as one email. One person gets ten an hour at most. One that fails is tried six times.
+- There is no Microsoft secret. Vercel signs a short lived token for this project and Microsoft trusts that project alone.
+- Wording: `src/lib/crm/alert-mail.ts`. Sending: `src/lib/crm/microsoft-mail.ts`.
+
+Settings in Vercel, production only:
+
+| Name | What it is |
+| --- | --- |
+| `MMD_MAIL_TENANT_ID` | Directory (tenant) ID of the app in Microsoft Entra |
+| `MMD_MAIL_CLIENT_ID` | Application (client) ID of the same app |
+| `MMD_MAIL_FROM` | The address that sends, such as a shared mailbox |
+| `MMD_ALERT_EMAIL_KEY` | The sending key made in the CRM. Mark it as sensitive |
+
+Set up in Microsoft:
+
+1. In Entra, register an app for this directory only, with no redirect address and no secret. Under **API permissions**, remove what is there and add nothing. A `Mail.Send` permission there would let it send as anyone.
+2. In the app, under **Certificates & secrets → Federated credentials**, add one for **Other issuer**. Issuer `https://oidc.vercel.com/TEAM`, subject `owner:TEAM:project:PROJECT:environment:production`, audience `https://vercel.com/TEAM`.
+3. In Exchange Online PowerShell, let the app send from that one mailbox:
+
+```powershell
+New-Mailbox -Shared -Name "CRM alerts" -Alias crmalerts -PrimarySmtpAddress ADDRESS
+New-ServicePrincipal -AppId APP_ID -ObjectId ENTERPRISE_OBJECT_ID -DisplayName "MMD CRM alerts"
+New-ManagementScope -Name "CRM alerts mailbox" -RecipientRestrictionFilter "Alias -eq 'crmalerts'"
+New-ManagementRoleAssignment -App APP_ID -Role "Application Mail.Send" -CustomResourceScope "CRM alerts mailbox"
+Test-ServicePrincipalAuthorization -Identity APP_ID -Resource ADDRESS
+```
+
+The object ID is the one on the app's **Enterprise applications** page, not on App registrations.
+Microsoft can take up to two hours to apply a change. Renaming the Vercel team or project breaks step 2.
+
+Apply `20261230050000_alert_emails.sql` before deploying the pages.
+
+## Licenses
+
+Expiry dates for CPR and First Aid, driver's license, auto insurance, vehicle registration,
+a professional license, and anything else the office names. The rules are in `src/lib/crm/licenses.ts` and are repeated in SQL
+for the daily check, so change both.
+
+- Dates only. No license or policy numbers and no copies.
+- They are added, edited and removed on the Licenses page, or on the person's own page. One person has one of each kind, so adding it again records the renewal.
+- Driving papers count only for people marked as driving for work. Adding one marks them.
+- `run_license_check()` runs at 12:10 UTC. Each person's paper is told once at 60, 30 and 7 days, and once when it runs out.
+
+Apply `20261229220000_staff_licenses.sql` after the alerts migration. It copies CPR dates
+already on the training list.
+
+## State courses
+
+Deadlines for the courses in Appendix E (November 2026) of the DDD policy manuals. The rules are
+in `src/lib/crm/courses.ts` and are repeated in SQL for the daily check, so change both.
+
+- Deadlines are worked out from the start date and never stored.
+- A finished course is a row in `trainings` with its `course` key set.
+- Direct support staff take them unless their record says otherwise.
+- People who started before July 1, 2026 show Not recorded for empty courses and are not chased, except for Failure to Report.
+- `run_course_check()` runs at 12:20 UTC. Each course is told at 14 and 3 days, and once when late. Late onboarding packs are told once.
+- Not tracked: the yearly professional development hours, and courses for supported employment and supports brokers.
+
+Apply `20261229230000_state_courses.sql` after the licenses migration.
+
+## Training list
+
+MMD's own trainings sit in `training_types`, each in a category. The office adds, moves, renames and
+takes them off on the Training page. A record in `trainings` points at the list with `type_id`, so a
+category belongs to the training and not to each record. State courses are never on this list.
+
+- A training taken off the list keeps its records and can be put back.
+- Removing a record deletes it. The change log keeps who did it, not what it said.
+
+Apply `20261230060000_training_list.sql` after the alert emails migration. It puts the trainings already
+recorded on the list under Everything else, to be sorted by hand.
+
+## Follow ups
+
+Applicants can be moved between stages, and each open applicant and request has a follow up date.
+The rules are in `src/lib/crm/follow-ups.ts`.
+
+- Noting a call, text or email in `contact_log` sets the next date by itself. There is no column for what was said.
+- `run_follow_up_check()` runs at 13:05 UTC on weekdays and puts one count in the bell.
+- Nothing is sent. The page opens the phone, text or mail app, and has a message to copy.
+- On release, what came in during the last 14 days is due that day. Older open records show No date.
+
+Apply `20261230000000_follow_ups.sql` after the state courses migration.
+
+## Sources
+
+`/dashboard/sources` counts requests and applicants by where they came from, and how far they got. Totals only.
+For families the count stops at handed to intake. The names and counts are in `src/lib/crm/sources.ts`.
+
+- `closed_from` keeps the last step before a record was closed. Records closed before the release have none.
+- `employees.application_id` links a hire to an application, by the Hired link on the card or by the same email address.
+- Page visits are not on this page. They need the visit counts, which are a separate release.
+
+Apply `20261230010000_sources_and_hires.sql` after the follow ups migration.
+
+## Access for one person, and the change log
+
+In Settings, an administrator can switch off website requests, applicants or staff records for one person, on top of their role.
+`team_roles.areas_off` holds the list. Restrictive policies enforce it in the database, and the menu follows. An administrator is never shut out.
+
+`activity_log` now has a line for every change a signed in person makes: who, when and which fields. It never keeps the old or new value.
+
+Apply `20261230020000_access_and_log.sql` after the sources migration. It stops if `contacts` turns out to be a view on the live database.
+
+## Answering from the inbox
+
+Answer in the inbox opens a ready reply in the person's own mail or phone. Nothing is sent from the CRM and the words are not kept.
+I sent it notes the contact and moves the request to contacted. Sending from the CRM itself waits for an email service.
+
+## Exclusion checks
+
+DDD asks for five lists at hire and every month after. The rules are in `src/lib/crm/exclusions.ts`.
+The database adds the day and the person, takes only the current month, and never deletes a check.
+`run_exclusion_check()` runs at 13:20 UTC on weekdays: new hires near their start any day, everyone from the 20th.
+A member of staff with checks cannot be deleted. Mark them as left instead.
+
+Apply `20261230030000_exclusion_checks.sql` after the access migration.
+
+## Documents and daily reports
+
+`/dashboard/documents` holds MMD's own policies, procedures and blank forms: a file, a link or the steps. Earlier versions are kept.
+Files sit in the private `mmd-documents` bucket and open through a link that lasts a minute. Client and staff files do not belong here.
+
+`/dashboard/reports` takes one short report per person per day, for today or yesterday only.
+
+Apply `20261230040000_documents_and_reports.sql` after the exclusion checks migration.
+
+## Hiring steps and the audit pack
+
+A new hire's step moves on by itself once the record is there: CDS access, the courses due before their first day, CPR, then orientation.
+Approval and background checks are always moved by a person. The rules are in `src/lib/crm/steps.ts`.
+Adding a hire from an application also prepares an onboarding pack. It is a draft until someone sends it.
+
+`/dashboard/audit` lists what is on record and what is missing for each person, for print or as a spreadsheet. Neither needs a migration of its own.
+
+## Website analytics
+
+`/dashboard/analytics` shows visits, sources, places, pages, time and clicks for the
+public site, for admin, ops and leadership. The site counts its own visits: the
+browser sends small batches to `/api/t`, which cuts them to the list in
+`src/lib/analytics/events.ts` and passes them to `record_site_events`.
+
+- Nothing kept can identify a visitor: no cookie, internet address or name, nothing
+  typed into a form or picked in the assistant, and no link between a visit and a
+  request. Keep it that way. A visit tied to a person asking about care could count as
+  health information.
+- Nobody can read single visits, not even an administrator. The pages get totals from
+  `site_report` and `site_live`, and towns with one or two visits are not named.
+- Not counted: signed in team browsers, robots, previews, and browsers that ask not to
+  be tracked. Counts are deleted after thirteen months.
+- To count a button that is not a link, give it a `data-cta` name. Links count by
+  themselves. Tag links in ads and emails with `utm_source` and `utm_campaign`.
+
+To release: update the cookies and tracking section of the privacy policy, apply
+`20261229190000_website_analytics.sql`, then deploy. To go back, promote the earlier
+deployment, then run the file of the same name in `supabase/rollback`.
+
+The `staging` branch has an older design for the same job (`web_*` tables, and visits
+linked to requests). When the two meet, keep this one: its table names are different,
+so the older migrations are harmless but no longer needed.

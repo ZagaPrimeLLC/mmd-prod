@@ -5,6 +5,7 @@ import { Notice } from '@/components/crm/ui';
 import { getSession } from '@/lib/crm/session';
 import { canWrite } from '@/lib/crm/nav';
 import type { Board } from '@/lib/crm/board';
+import { replySummary, waited, type Asked } from '@/lib/crm/alerts';
 import { sourceLabel, type Attribution } from '@/lib/attribution';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +18,7 @@ const page = (v: string | undefined) => Math.max(1, Math.min(10_000, Number.pars
 
 export default async function InboxPage({
   searchParams,
-}: { searchParams: Promise<{ ip?: string; bp?: string; bview?: string }> }) {
+}: { searchParams: Promise<{ ip?: string; bp?: string; bview?: string; r?: string }> }) {
   const sp = await searchParams;
   const ip = page(sp.ip);
   const bp = page(sp.bp);
@@ -37,15 +38,21 @@ export default async function InboxPage({
     : bookingsQuery.lt('requested_slot', cutoff).order('requested_slot', { ascending: false })
   ).range((bp - 1) * BOOK_PAGE, bp * BOOK_PAGE - 1);
 
-  const [inqRes, bookRes, boardRes, linkedRes] = await Promise.all([
+  // eslint-disable-next-line react-hooks/purity
+  const month = new Date(Date.now() - 28 * 864e5).toISOString();
+
+  const [inqRes, bookRes, boardRes, linkedRes, askedInq, askedBook] = await Promise.all([
     supabase.from('inquiries').select('*', { count: 'exact' })
       .order('created_at', { ascending: false })
       .range((ip - 1) * INQ_PAGE, ip * INQ_PAGE - 1),
     bookingsPage,
     supabase.from('boards').select('*').eq('archived', false).order('position'),
     supabase.from('tasks').select('linked_id').eq('linked_type', 'inquiry'),
+    supabase.from('inquiries').select('status, created_at, answered_at').gte('created_at', month).order('created_at', { ascending: false }).limit(1000),
+    supabase.from('bookings').select('status, created_at, answered_at').gte('created_at', month).order('created_at', { ascending: false }).limit(1000),
   ]);
 
+  const reply = replySummary([...(askedInq.data ?? []), ...(askedBook.data ?? [])] as Asked[]);
   const linked = new Set((linkedRes.data ?? []).map((t) => t.linked_id));
 
   const inquiries = (inqRes.data ?? []).map((i) => ({
@@ -59,7 +66,7 @@ export default async function InboxPage({
 
   const bookings = (bookRes.data ?? []).map((b) => ({
     id: b.id, name: b.name, email: b.email, phone: b.phone,
-    requested_slot: b.requested_slot, notes: b.notes, status: b.status, cta: b.cta,
+    requested_slot: b.requested_slot, notes: b.notes, status: b.status, cta: b.cta, created_at: b.created_at,
   }));
 
   return (
@@ -73,6 +80,18 @@ export default async function InboxPage({
           <Notice tone="warn">Could not load the inbox: {inqRes.error.message}</Notice>
         </div>
       )}
+      <dl aria-label="The last 28 days" className="flex flex-wrap gap-x-8 gap-y-3 px-5 pt-5 text-sm sm:px-8">
+        {([
+          ['Waiting for a first reply', String(reply.waiting), false],
+          ['Waiting more than a business day', String(reply.late), reply.late > 0],
+          ['Usual time to first reply', reply.usual === null ? 'No replies yet' : waited(reply.usual), false],
+        ] as const).map(([label, value, bad]) => (
+          <div key={label}>
+            <dt className="text-xs text-slate-600">{label}</dt>
+            <dd className={`mt-0.5 text-xl font-bold tabular-nums ${bad ? 'text-red-700' : 'text-navy-deep'}`}>{value}</dd>
+          </div>
+        ))}
+      </dl>
       <Pager
         ip={ip} bp={bp} bview={bview}
         inqTotal={inqRes.count ?? 0} bookTotal={bookRes.count ?? 0}
@@ -88,6 +107,7 @@ export default async function InboxPage({
         boards={(boardRes.data ?? []) as Board[]}
         canWrite={writes}
         userId={user?.id ?? null}
+        show={sp.r ?? null}
       />
     </>
   );

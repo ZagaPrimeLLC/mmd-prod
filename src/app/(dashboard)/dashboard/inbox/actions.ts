@@ -2,6 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { officeDay } from '@/lib/crm/cds';
+import { REQUEST_LABEL } from '@/lib/crm/sources';
+import { afterStage } from '@/lib/crm/follow-ups';
 
 async function ctx() {
   const supabase = await createClient();
@@ -18,6 +21,7 @@ const STATUSES = ['new', 'contacted', 'qualified', 'converted', 'closed'];
 function touched() {
   revalidatePath('/dashboard/inbox');
   revalidatePath('/dashboard/contacts');
+  revalidatePath('/dashboard/follow-ups');
   revalidatePath('/dashboard');
 }
 
@@ -28,7 +32,7 @@ export async function setInquiryStatus(id: string, status: string): Promise<Resu
 
   const { data: row, error } = await supabase
     .from('inquiries')
-    .update({ status, handled_at: status === 'new' ? null : new Date().toISOString() })
+    .update({ status, handled_at: status === 'new' ? null : new Date().toISOString(), follow_up_on: afterStage('inquiry', status, officeDay()) })
     .eq('id', id)
     .select('contact_id')
     .single();
@@ -44,7 +48,7 @@ export async function setInquiryStatus(id: string, status: string): Promise<Resu
   }
 
   touched();
-  return { ok: true, note: `Marked ${status}.` };
+  return { ok: true, note: `Marked ${REQUEST_LABEL[status]}.` };
 }
 
 export async function claimInquiry(id: string, take: boolean): Promise<Result> {
@@ -88,7 +92,7 @@ export async function inquiryToTask(
 
   const { data: inq, error: readErr } = await supabase
     .from('inquiries')
-    .select('id, name, email, phone, service_interested, message, source_page, cta, status')
+    .select('id, name, email, phone, service_interested, message, source_page, cta, owner_id')
     .eq('id', inquiryId)
     .single();
 
@@ -130,12 +134,8 @@ export async function inquiryToTask(
 
   if (linkErr) return { ok: false, error: linkErr.message };
 
-  if (inq.status === 'new') {
-    await supabase
-      .from('inquiries')
-      .update({ status: 'contacted', handled_at: new Date().toISOString() })
-      .eq('id', inq.id);
-  }
+  // Making a card is not a reply, so the request stays new until someone answers it.
+  if (!inq.owner_id) await supabase.from('inquiries').update({ owner_id: user?.id ?? null }).eq('id', inq.id);
 
   touched();
   revalidatePath('/dashboard/board');

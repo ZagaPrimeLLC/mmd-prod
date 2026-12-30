@@ -2,8 +2,9 @@ import Link from 'next/link';
 import PageHeader from '@/components/crm/PageHeader';
 import { Card, CardHead, Empty, Pill, Stat, ago, dateLabel } from '@/components/crm/ui';
 import StartOnboardingForm from '@/components/crm/StartOnboardingForm';
+import { officeDay } from '@/lib/crm/cds';
 import { getSession } from '@/lib/crm/session';
-import { Route, ListChecks, Send, Eye, ArrowRight, FileText } from 'lucide-react';
+import { AlertTriangle, Route, ListChecks, Send, Eye, ArrowRight, FileText } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Onboarding' };
@@ -31,6 +32,9 @@ export default async function OnboardingPage() {
   const assignments = asg.data ?? [];
   const live = assignments.filter((a) => a.status === 'sent' || a.status === 'in_progress');
   const opened = assignments.filter((a) => a.open_count > 0);
+  const today = officeDay();
+  const isLate = (a: { status: string; due_on: string | null }) => (a.status === 'sent' || a.status === 'in_progress') && !!a.due_on && a.due_on < today;
+  const late = assignments.filter(isLate);
 
   return (
     <>
@@ -40,8 +44,9 @@ export default async function OnboardingPage() {
       />
 
       <div className="space-y-6 p-5 sm:p-8">
-        <section className="grid gap-4 sm:grid-cols-3">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Stat icon={Route}      label="Packs in flight" value={live.length}      sub="sent or in progress" />
+          <Stat icon={AlertTriangle} label="Past the due date" value={late.length} sub="not finished yet" tone="alert" />
           <Stat icon={Eye}        label="Opened"          value={opened.length}    sub="the new hire has looked" />
           <Stat icon={ListChecks} label="Workflows"       value={workflows.length} sub="templates you can assign" />
         </section>
@@ -69,6 +74,7 @@ export default async function OnboardingPage() {
                               {a.employees?.full_name}
                             </span>
                             <Pill tone={STATUS[a.status] ?? ''}>{a.status.replace('_', ' ')}</Pill>
+                            {isLate(a) && <Pill tone={STATUS.revoked}>late</Pill>}
                           </span>
                           <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                             {/* @ts-expect-error supabase embeds a single row here */}

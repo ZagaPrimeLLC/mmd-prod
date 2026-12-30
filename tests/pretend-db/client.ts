@@ -1,4 +1,4 @@
-import { officeDay, type CdsAccess, type Employee } from '../../src/lib/crm/cds';
+import { addBusinessDays, officeDay, type CdsAccess, type Employee } from '../../src/lib/crm/cds';
 import { CDS_CARD, OPERATIONS_BOARD, TEAM, TEST_USER, cdsCard } from './seed';
 import { keyOf, load, save, type CookieJar, type Row, type Tables } from './store';
 
@@ -15,8 +15,12 @@ const JOINS: Record<string, { from: string; one: boolean; on: (parent: Row, chil
   'trainings.employees':      { from: 'employees',      one: true,  on: (p, c) => p.employee_id === c.id },
   'assignments.employees':    { from: 'employees',      one: true,  on: (p, c) => p.employee_id === c.id },
   'assignments.workflows':    { from: 'workflows',      one: true,  on: (p, c) => p.workflow_id === c.id },
+  'applications.applicants':  { from: 'applicants',     one: true,  on: (p, c) => p.applicant_id === c.id },
+  'applications.job_posts':   { from: 'job_posts',      one: true,  on: (p, c) => p.job_post_id === c.id },
   'employees.trainings':      { from: 'trainings',      one: false, on: (p, c) => c.employee_id === p.id },
+  'employees.assignments':    { from: 'assignments',    one: false, on: (p, c) => c.employee_id === p.id },
   'employees.cds_access':     { from: 'cds_access',     one: true,  on: (p, c) => c.employee_id === p.id },
+  'employees.staff_licenses': { from: 'staff_licenses', one: false, on: (p, c) => c.employee_id === p.id },
   'workflows.workflow_steps': { from: 'workflow_steps', one: false, on: (p, c) => c.workflow_id === p.id },
   'board_items.tasks':        { from: 'tasks',          one: true,  on: (p, c) => p.task_id === c.id },
   'board_items.boards':       { from: 'boards',         one: true,  on: (p, c) => p.board_id === c.id },
@@ -25,10 +29,29 @@ const JOINS: Record<string, { from: string; one: boolean; on: (parent: Row, chil
 const DEFAULTS: Record<string, () => Row> = {
   employees:   () => ({ email: null, phone: null, start_date: null, approved_on: null, ended_on: null, step: null, step_owner_id: null, is_example: false }),
   cds_access:  () => ({ prior_login: null, other_agency: null, requested_on: null, granted_on: null, removal_requested_on: null }),
+  staff_licenses: () => ({ checked_on: null, reminded: null }),
+  training_types: () => ({ category: 'Everything else', renews_months: null, archived_at: null }),
+  library_documents: () => ({ archived_at: null, updated_by: TEST_USER }),
+  systems:     () => ({ archived_at: null, to_check: false }),
+  system_notes: () => ({ archived_at: null, author: TEST_USER }),
+  exclusion_checks: () => ({ checked_on: officeDay(), checked_by: TEST_USER }),
   tasks:       () => ({ notes: null, stage: 'todo', status: 'open', labels: [], owner_id: null, due_at: null, completed_at: null }),
   assignments: () => ({ sent_at: null, open_count: 0, last_opened_at: null, token: crypto.randomUUID(), expires_at: new Date(Date.now() + 30 * 864e5).toISOString() }),
 };
-const NO_ID = new Set(['cds_access', 'board_items']);
+const NO_ID = new Set(['cds_access', 'staff_licenses', 'board_items']);
+
+/** The change log, as the database trigger keeps it: field names, never values. */
+const LOGGED: Record<string, string> = { employees: 'employee', cds_access: 'cds_access', staff_licenses: 'staff_license', trainings: 'training', training_types: 'training_type', applications: 'application', inquiries: 'inquiry', bookings: 'booking', team_roles: 'team_role', exclusion_checks: 'exclusion_check', library_documents: 'document' };
+const QUIET = ['updated_at', 'last_contact_at', 'contact_attempts', 'closed_from', 'answered_at', 'handled_at', 'reminded', 'checked_by', 'updated_by'];
+function logChange(db: Tables, table: string, before: Row | undefined, after: Row | undefined) {
+  if (!LOGGED[table] || (!before && ['applications', 'inquiries', 'bookings', 'exclusion_checks'].includes(table))) return;
+  const fields = before && after ? Object.keys(after).filter((k) => !QUIET.includes(k) && JSON.stringify(after[k]) !== JSON.stringify(before[k])) : [];
+  if (before && after && fields.length === 0) return;
+  const r = (after ?? before)!;
+  const row = { id: crypto.randomUUID(), actor_id: TEST_USER, verb: !before ? 'added' : after ? 'changed' : 'deleted', entity_type: LOGGED[table],
+    entity_id: r.employee_id ?? r.user_id ?? r.id, meta: fields.length ? { fields } : {}, created_at: new Date().toISOString() };
+  (db.activity_log ??= new Map()).set(row.id, row);
+}
 
 class Query implements PromiseLike<Out> {
   private op: 'select' | 'insert' | 'update' | 'upsert' | 'delete' = 'select';
@@ -51,6 +74,7 @@ class Query implements PromiseLike<Out> {
   eq(k: string, v: unknown) { return this.where((r) => r[k] === v); }
   neq(k: string, v: unknown) { return this.where((r) => r[k] !== v); }
   is(k: string, v: unknown) { return this.where((r) => (r[k] ?? null) === v); }
+  not(k: string, _is: 'is', v: null) { return this.where((r) => (r[k] ?? null) !== v); }
   in(k: string, v: unknown[]) { return this.where((r) => v.includes(r[k])); }
   gte(k: string, v: string) { return this.where((r) => r[k] != null && String(r[k]) >= v); }
   lt(k: string, v: string) { return this.where((r) => r[k] != null && String(r[k]) < v); }
@@ -85,14 +109,46 @@ class Query implements PromiseLike<Out> {
         return { ...(old ?? base), ...v };
       });
       if (this.op === 'insert' && rows.some((r) => table.has(keyOf(this.table, r)))) return this.fail('duplicate key');
-      for (const r of rows) table.set(keyOf(this.table, r), r);
+      for (const r of rows) {
+        logChange(db, this.table, this.op === 'upsert' ? table.get(keyOf(this.table, r)) : undefined, r);
+        table.set(keyOf(this.table, r), r);
+      }
+      // ... and when a member of staff came from an application.
+      for (const r of this.table === 'employees' ? rows : []) {
+        const free = (a: Row) => ![...db.employees.values()].some((e) => e !== r && e.application_id === a.id);
+        const mine = (a: Row) => r.email && db.applicants?.get(String(a.applicant_id))?.email === r.email && free(a);
+        r.application_id ??= [...(db.applications?.values() ?? [])].filter(mine).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]?.id ?? null;
+        const app = db.applications?.get(String(r.application_id));
+        if (app) db.applications.set(String(app.id), { ...app, stage: 'completed', follow_up_on: null });
+      }
+      // What the database triggers do when a contact is noted.
+      for (const r of this.table === 'contact_log' ? rows : []) {
+        const about = r.application_id ? 'applications' : 'inquiries';
+        const row = db[about]?.get(String(r.application_id ?? r.inquiry_id));
+        if (row) db[about].set(String(row.id), { ...row, contact_attempts: Number(row.contact_attempts ?? 0) + 1, last_contact_at: now });
+      }
     } else {
       rows = [...table.values()].filter((r) => this.filters.every((f) => f(r)));
       if (this.op === 'update') {
-        rows = rows.map((r) => ({ ...r, ...this.values[0] }));
+        const before = rows;
+        const k = { applications: 'stage', inquiries: 'status' }[this.table];
+        rows = rows.map((r) => {
+          const next = { ...r, ...this.values[0] };
+          if (k && next[k] !== r[k]) next.closed_from = next[k] === 'archived' || next[k] === 'closed' ? r[k] : null;
+          if (this.table === 'library_documents') {
+            Object.assign(next, { updated_at: now });
+            if (['body', 'link', 'file_path'].some((f) => next[f] !== r[f])) {
+              const v = { id: crypto.randomUUID(), document_id: r.id, body: r.body, link: r.link, file_path: r.file_path, file_name: r.file_name, from_at: r.updated_at, until_at: now };
+              (db.document_versions ??= new Map()).set(v.id, v);
+            }
+          }
+          logChange(db, this.table, r, next);
+          return next;
+        });
+        for (const r of before) table.delete(keyOf(this.table, r));
         for (const r of rows) table.set(keyOf(this.table, r), r);
       }
-      if (this.op === 'delete') for (const r of rows) table.delete(keyOf(this.table, r));
+      if (this.op === 'delete') for (const r of rows) { table.delete(keyOf(this.table, r)); logChange(db, this.table, r, undefined); }
     }
     if (this.op !== 'select' && !save(this.jar, db, today)) return this.fail(FULL);
 
@@ -172,6 +228,7 @@ export function pretendClient(jar: CookieJar) {
     rpc: async (name: string): Promise<Out> => {
       if (name === 'mmd_role') return { data: 'admin', error: null, count: null };
       if (name === 'team_list') return { data: TEAM, error: null, count: null };
+      if (name === 'my_areas_off') return { data: [], error: null, count: null };
       if (name === 'run_cds_check') return runCheck(jar);
       if (name === 'remove_example_staff') return removeExamples(jar);
       return { data: null, error: { message: 'That is not part of the pretend database.' }, count: null };

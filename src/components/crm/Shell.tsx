@@ -5,18 +5,21 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Menu, X, LogOut, ShieldCheck, Eye } from 'lucide-react';
-import { navFor, canWrite, ROLE_LABELS, type Role } from '@/lib/crm/nav';
+import { navFor, shutOut, canWrite, ROLE_LABELS, type Role } from '@/lib/crm/nav';
 import { site } from '@/lib/site';
 import Avatar from '@/components/crm/Avatar';
+import AlertBell from '@/components/crm/AlertBell';
+import type { Area } from '@/lib/crm/access';
 import type { Profile } from '@/lib/crm/session';
 
 export default function Shell({
-  who, profile, role, children,
-}: { who: string; profile: Profile | null; role: Role | null; children: React.ReactNode }) {
+  who, profile, role, off = [], children,
+}: { who: string; profile: Profile | null; role: Role | null; off?: Area[]; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const sections = navFor(role);
+  const sections = navFor(role, off);
   const writes = canWrite(role);
+  const alerts = role !== null && role !== 'viewer';
   // The most specific match wins, so /dashboard/recruitment/import lights up
   // "Import applicants" rather than "Applicants" as well.
   const activeHref = sections
@@ -59,7 +62,7 @@ export default function Shell({
   );
 
   const brand = (
-    <div className="flex items-center gap-2.5 border-b border-white/10 px-5 py-4">
+    <div className="flex items-center gap-2.5 px-5 py-4">
       <span className="grid shrink-0 place-items-center rounded-lg bg-white p-1">
         <Image src={site.logo} alt="" width={616} height={484} className="h-8 w-auto" />
       </span>
@@ -104,8 +107,11 @@ export default function Shell({
   return (
     <div className="min-h-dvh bg-slate-100">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[260px] flex-col bg-navy-deep lg:flex">
-        {brand}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[260px] flex-col bg-navy-deep lg:flex print:hidden">
+        <div className="flex items-center border-b border-white/10">
+          <div className="min-w-0 flex-1">{brand}</div>
+          {alerts && <div className="pr-3"><AlertBell dark /></div>}
+        </div>
         {nav}
         {footer}
       </aside>
@@ -119,7 +125,7 @@ export default function Shell({
             onClick={() => setOpen(false)}
           />
           <aside className="absolute inset-y-0 left-0 flex w-[270px] flex-col bg-navy-deep shadow-2xl">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between border-b border-white/10">
               <div className="flex-1">{brand}</div>
               <button
                 onClick={() => setOpen(false)}
@@ -135,9 +141,9 @@ export default function Shell({
         </div>
       )}
 
-      <div className="lg:pl-[260px]">
+      <div className="lg:pl-[260px] print:!pl-0">
         {/* Mobile top bar */}
-        <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
+        <div className="print:hidden sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
           <button
             onClick={() => setOpen(true)}
             aria-label="Open menu"
@@ -147,9 +153,16 @@ export default function Shell({
           </button>
           <Image src={site.logo} alt="" width={616} height={484} className="h-7 w-auto" />
           <span className="text-sm font-bold text-navy">MMD Operations</span>
+          {alerts && <span className="ml-auto"><AlertBell /></span>}
         </div>
 
-        {children}
+        {shutOut(pathname, off) ? (
+          <div className="p-5 sm:p-8">
+            <p className="max-w-xl rounded-lg bg-white p-5 text-sm leading-relaxed text-slate-700 ring-1 ring-slate-200">
+              This page is switched off for you. An administrator can switch it on in Settings.
+            </p>
+          </div>
+        ) : children}
       </div>
     </div>
   );

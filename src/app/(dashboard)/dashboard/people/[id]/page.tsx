@@ -1,18 +1,28 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, GraduationCap, KeyRound, UserCog } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, GraduationCap, KeyRound, UserCog, ListChecks } from 'lucide-react';
 import PageHeader from '@/components/crm/PageHeader';
 import { Card, CardHead, Notice, Pill } from '@/components/crm/ui';
 import EmployeeForm from '@/components/crm/EmployeeForm';
 import CdsForm from '@/components/crm/CdsForm';
-import TrainingRecords, { type Training } from '@/components/crm/TrainingRecords';
+import LicenseForm from '@/components/crm/LicenseForm';
+import TrainingRecords from '@/components/crm/TrainingRecords';
+import { NamedLicenses } from '@/components/crm/LicenseBoard';
 import { getSession } from '@/lib/crm/session';
+import CourseForm from '@/components/crm/CourseForm';
+import { COURSES, courseProgress, courseSays, courseView, takesCourses } from '@/lib/crm/courses';
 import { canWrite } from '@/lib/crm/nav';
 import { loadTeam } from '@/lib/crm/team';
 import {
   ALERT_TEXT, EMPLOYMENT_LABELS, PRIOR_LOGIN_LABELS, cdsAlert, cdsMeta, cdsStatus, dayLabel, officeDay, stepLabel,
   type CdsAccess, type Employee,
 } from '@/lib/crm/cds';
+
+import { monthOf, type Check } from '@/lib/crm/exclusions';
+import { waitingOn } from '@/lib/crm/steps';
+import { LICENSE_KINDS, licenseKinds, licenseLabel, licenseRow, licenseState, type License } from '@/lib/crm/licenses';
+import type { TrainingRow } from '@/lib/crm/training-list';
+import { loadTypes } from '@/lib/crm/training-save';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Staff record' };
@@ -37,15 +47,23 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
   const { supabase, role } = await getSession();
   const writes = canWrite(role);
 
-  const { data } = await supabase.from('employees').select('*, trainings(*), cds_access(*)').eq('id', id).maybeSingle();
+  const { data } = await supabase.from('employees').select('*, trainings(*), cds_access(*), staff_licenses(*)').eq('id', id).maybeSingle();
   if (!data) notFound();
+  const { data: checks } = await supabase.from('exclusion_checks').select('*').eq('employee_id', id).eq('month', monthOf(officeDay()));
 
-  const person = data as unknown as Employee & { trainings: Training[]; cds_access: CdsAccess | null };
+  const person = data as unknown as Employee & { trainings: TrainingRow[]; cds_access: CdsAccess | null; staff_licenses: License[] | null; drives: boolean | null; state_courses: boolean | null };
   const today = officeDay();
   const status = cdsMeta(cdsStatus(person, person.cds_access, today));
   const alert = cdsAlert(person, person.cds_access, today);
   const trainings = [...person.trainings].sort((a, b) => a.name.localeCompare(b.name));
   const a = person.cds_access;
+  const licenses = person.staff_licenses ?? [];
+  const drives = person.drives ?? null;
+  const waiting = person.employment === 'onboarding' && person.step
+    ? waitingOn(person, person.step, { cds: a, courses: person.trainings, licenses, checks: (checks ?? []) as Check[] }, today)
+    : null;
+  const named = licenseKinds(licenses).slice(LICENSE_KINDS.length);
+  const progress = courseProgress(person, person.trainings, today);
 
   return (
     <>
@@ -60,6 +78,9 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
       />
       <div className="space-y-6 p-5 sm:p-8">
         {person.is_example && <Notice>This is an example record, not a real person.</Notice>}
+        {waiting && role !== 'viewer' && (
+          <Notice><strong>{stepLabel(person.step)}:</strong> waiting on {waiting}.{!['approved', 'checks'].includes(person.step ?? '') && ' The step moves on once that is recorded.'}</Notice>
+        )}
         {alert && (
           <Notice tone="warn">
             <strong>{alert.late ? 'Late' : 'Due'}:</strong> {ALERT_TEXT[alert.kind]}. Due {dayLabel(alert.dueOn)}.
@@ -76,9 +97,36 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                     ['Start date', dayLabel(person.start_date)], ['Last day', dayLabel(person.ended_on)],
                   ]} />}
             </Card>
+            {role !== 'viewer' && (
+              <Card>
+                <div id="licenses" className="scroll-mt-20" />
+                <CardHead title="Licenses and certificates" sub="Expiry dates only. Numbers and copies stay in the employee file" icon={BadgeCheck} />
+                {writes
+                  ? <>
+                      <LicenseForm person={{ ...person, drives }} rows={licenses} today={today} />
+                      <NamedLicenses
+                        rows={licenses.filter((l) => named.includes(l.kind)).map((l) => licenseRow({ ...person, drives }, l, today))}
+                        people={[{ id: person.id, name: person.full_name, drives }]} person={person.id} names={named} today={today}
+                      />
+                    </>
+                  : <Facts rows={licenseKinds(licenses)
+                      .map((key) => ({ key, row: licenses.find((r) => r.kind === key) }))
+                      .filter((k) => k.row || licenseState({ ...person, drives }, k.key, undefined, today) === 'missing')
+                      .map((k) => [licenseLabel(k.key), k.row ? `Expires ${dayLabel(k.row.expires_on)}` : 'Missing'])} />}
+              </Card>
+            )}
+            {role !== 'viewer' && (writes || takesCourses(person)) && (
+              <Card>
+                <div id="courses" className="scroll-mt-20" />
+                <CardHead title="State courses" sub={takesCourses(person) ? `${progress.done} of ${progress.of} recorded as finished` : 'Not needed for this job'} icon={ListChecks} />
+                {writes
+                  ? <CourseForm person={{ ...person, state_courses: person.state_courses ?? null }} rows={person.trainings} today={today} />
+                  : <Facts rows={COURSES.filter((c) => c.days !== null).map((c) => [c.label, courseSays(courseView(person, c.key, person.trainings, today))])} />}
+              </Card>
+            )}
             <Card>
               <CardHead title="Training" sub="What they completed and when it runs out. Never a medical result" icon={GraduationCap} />
-              <TrainingRecords employeeId={person.id} rows={trainings} canWrite={writes} today={today} />
+              <TrainingRecords employeeId={person.id} rows={trainings} types={await loadTypes(supabase)} canWrite={writes} today={today} />
             </Card>
           </div>
           <Card className="self-start">

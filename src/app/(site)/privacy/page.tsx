@@ -15,7 +15,7 @@ export default function PrivacyPage() {
     <LegalLayout
       title="Website Privacy Policy"
       intro="This policy covers the information this website collects. It is separate from our Notice of Privacy Practices, which covers health information we hold as a care provider."
-      effective={legal.effective}
+      effective={legal.privacyEffective}
     >
       <Section heading="What this policy covers">
         <p>
@@ -97,16 +97,36 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
+      <Section heading="How we count visits">
+        <p>
+          We count visits to this website ourselves, so that we can see which pages are useful. For
+          each visit we keep the pages opened, the links pressed, whether a form was started, how
+          long a page was on screen and how far it was scrolled, the website or campaign link that
+          led here, the type of device, and an estimated town and state.
+        </p>
+        <p>
+          We do not keep your name, your internet address, or anything you type or choose in a form
+          or in the chat with these counts, and we do not match a visit to a form you send us. A
+          random number, kept in your browser only until you close the tab, tells us which pages
+          belong to the same visit. We do not share the counts with advertisers or with any other
+          website.
+        </p>
+        <p>
+          If your browser sends a Global Privacy Control or Do Not Track signal, we do not count
+          your visit. We delete the counts after 13 months.
+        </p>
+      </Section>
+
       <Section heading="Cookies">
         <p>
           The public pages of this website set no cookies. There is no advertising network, no
           social media pixel, no session recording, and no tracking of what you do on other
-          websites. Because of that, the site works the same way whether or not your browser sends a
-          Do Not Track signal.
+          websites. If your browser sends a Global Privacy Control or Do Not Track signal, we do not
+          count your visit.
         </p>
         <p>
-          Cookies are used in one place only: the private staff area, where a sign in cookie keeps
-          an authorized MMD employee signed in.
+          Cookies are used only for MMD staff who sign in to the private staff area. One keeps them
+          signed in, and one tells us not to count their visits.
         </p>
         <p>
           Our hosting provider keeps standard server logs, which include the internet address of the
@@ -142,7 +162,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Supabase</strong> stores call back requests, appointment requests, job
-            applications, resumes and the email list.
+            applications, resumes, the email list and our visit counts.
           </li>
         </ul>
         <p>

@@ -1,3 +1,4 @@
+import { REQUEST_LABEL } from '@/lib/crm/sources';
 import PageHeader from '@/components/crm/PageHeader';
 import { Card, CardHead, Empty, Pill, Stat, ago } from '@/components/crm/ui';
 import { getSession } from '@/lib/crm/session';
@@ -37,7 +38,7 @@ export default async function ContactsPage() {
       <div className="space-y-6 p-5 sm:p-8">
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Stat icon={Contact2} label="People"       value={contacts.length} />
-          <Stat icon={Mail}     label="Still open"   value={open.length}       sub="not converted or closed" />
+          <Stat icon={Mail}     label="Still open"   value={open.length}       sub="not handed to intake or closed" />
           <Stat icon={Repeat}   label="Came back"    value={repeat.length}     sub="contacted us more than once" />
           <Stat icon={Phone}    label="Job seekers"  value={applicants.length} sub="applied for a role" />
         </section>
@@ -97,7 +98,7 @@ export default async function ContactsPage() {
                       </td>
                       <td className="px-5 py-3 text-xs font-semibold tabular-nums text-slate-700">{c.touches}</td>
                       <td className="px-5 py-3 text-xs text-slate-500">{ago(c.last_seen_at)}</td>
-                      <td className="px-5 py-3"><Pill tone={TONE[c.status] ?? ''}>{c.status}</Pill></td>
+                      <td className="px-5 py-3"><Pill tone={TONE[c.status] ?? ''}>{REQUEST_LABEL[c.status] ?? c.status}</Pill></td>
                     </tr>
                   ))}
                 </tbody>

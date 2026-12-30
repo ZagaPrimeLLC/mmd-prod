@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import { Phone, MessageSquare, Mail, AlertTriangle, Star } from 'lucide-react';
+import ApplicantStage from './ApplicantStage';
 import type { BoardCard } from '@/lib/crm-types';
 import { isStale, STALE_HOURS } from '@/lib/pipeline';
 
@@ -14,7 +16,7 @@ function sinceLabel(iso: string | null) {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-export default function ApplicantCard({ card }: { card: BoardCard }) {
+export default function ApplicantCard({ card, canWrite }: { card: BoardCard; canWrite: boolean }) {
   const { applicant: a } = card;
   const stale = isStale(card.lastContactAt, card.createdAt);
   const live = card.stage !== 'completed' && card.stage !== 'archived';
@@ -39,6 +41,7 @@ export default function ApplicantCard({ card }: { card: BoardCard }) {
       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
         {a.source && <span className="rounded bg-gray-100 px-1.5 py-0.5 text-gray-600">{a.source}</span>}
         {card.qualified && <span className="rounded bg-blue-50 px-1.5 py-0.5 font-medium text-blue-700">Qualified</span>}
+        {card.hired && <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-800">Hired</span>}
         {card.ready && <span className="rounded bg-violet-50 px-1.5 py-0.5 font-medium text-violet-700">Ready</span>}
       </div>
 
@@ -72,6 +75,11 @@ export default function ApplicantCard({ card }: { card: BoardCard }) {
         <span>{sinceLabel(card.lastContactAt)}{card.attempts > 0 ? ` · ${card.attempts} attempt${card.attempts > 1 ? 's' : ''}` : ''}</span>
         {card.owner && <span className="font-medium text-gray-600">{card.owner}</span>}
       </div>
+
+      {canWrite && <ApplicantStage id={card.id} name={a.name} stage={card.stage} />}
+      {canWrite && !card.hired && ['ready', 'with_coordinator', 'appointment_set', 'completed'].includes(card.stage) && (
+        <Link href={`/dashboard/people/new?applicant=${card.id}`} className="mt-2 block text-xs font-semibold text-navy underline">Hired, add to staff</Link>
+      )}
 
       {card.archiveReason && <p className="mt-2 text-[11px] italic text-gray-500">{card.archiveReason}</p>}
 

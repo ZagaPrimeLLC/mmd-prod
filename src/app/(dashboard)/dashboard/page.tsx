@@ -4,9 +4,12 @@ import {
   Inbox, CalendarCheck, GraduationCap, ArrowRight, Route,
 } from 'lucide-react';
 import PageHeader from '@/components/crm/PageHeader';
-import { Card, CardHead, Stat, Pill, Empty, ago, dateLabel } from '@/components/crm/ui';
+import { Card, CardHead, Stat, Pill, Empty, ago, dateLabel, Notice } from '@/components/crm/ui';
 import CdsDueNotice from '@/components/crm/CdsDueNotice';
+import CourseDueNotice from '@/components/crm/CourseDueNotice';
+import LicenseDueNotice from '@/components/crm/LicenseDueNotice';
 import { getSession } from '@/lib/crm/session';
+import { areaNames } from '@/lib/crm/access';
 import { canWrite } from '@/lib/crm/nav';
 import { typeMeta, priorityMeta, stageMeta, isOverdue, type WorkItem } from '@/lib/crm/board';
 
@@ -46,7 +49,7 @@ function WorkRow({ item }: { item: WorkItem }) {
 }
 
 export default async function OverviewPage() {
-  const { supabase, email, role } = await getSession();
+  const { supabase, email, role, off } = await getSession();
   const writes = canWrite(role);
   const leadership = role === 'leadership';
 
@@ -101,7 +104,10 @@ export default async function OverviewPage() {
       />
 
       <div className="space-y-6 p-5 sm:p-8">
+        {off.length > 0 && <Notice>The numbers here leave out {areaNames(off)}, which are switched off for you.</Notice>}
         {role !== 'viewer' && <CdsDueNotice supabase={supabase} />}
+        {role !== 'viewer' && <LicenseDueNotice supabase={supabase} />}
+        {role !== 'viewer' && <CourseDueNotice supabase={supabase} />}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <Stat icon={ListTodo}      label="Open items"      value={open.length}     sub="everything not done" href="/dashboard/board" />
           <Stat icon={Timer}         label="In progress"     value={wip.length}      sub="someone is on it"    href="/dashboard/board" />
@@ -242,7 +248,7 @@ export default async function OverviewPage() {
                 <li key={b.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                   <span className="font-medium text-navy-deep">
                     {new Date(b.requested_slot).toLocaleString('en-US', {
-                      weekday: 'short', month: 'short', day: 'numeric',
+                      timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric',
                       hour: 'numeric', minute: '2-digit',
                     })}
                   </span>

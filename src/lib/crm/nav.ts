@@ -1,7 +1,9 @@
 import {
   LayoutDashboard, KanbanSquare, UserCheck, Inbox, Users,
-  GraduationCap, KeyRound, Route, History, CircleUser, Settings, Contact2, Briefcase, FileUp, UserCog,
+  GraduationCap, KeyRound, BadgeCheck, CalendarClock, Route, History, CircleUser, Settings, Contact2, Briefcase, Signpost, SearchCheck, FolderOpen, NotebookPen, ClipboardCheck, FileUp, UserCog, BarChart3, Network,
 } from 'lucide-react';
+
+import type { Area } from './access';
 
 /**
  * Roles come from hub.memberships.role. Everything here is deliberately blunt:
@@ -20,6 +22,8 @@ export type NavItem = {
   icon: typeof LayoutDashboard;
   roles: Role[];
   hint?: string;
+  /** Hidden when any of these is switched off for this person. */
+  areas?: Area[];
 };
 
 export type NavSection = { title: string; items: NavItem[] };
@@ -34,27 +38,46 @@ export const NAV: NavSection[] = [
       { href: '/dashboard',          label: 'Overview',   icon: LayoutDashboard, roles: ALL },
       { href: '/dashboard/board',    label: 'Work board', icon: KanbanSquare,    roles: ALL },
       { href: '/dashboard/my-work',  label: 'My work',    icon: CircleUser,      roles: OPS },
+      { areas: ['requests', 'applicants'], href: '/dashboard/follow-ups', label: 'Follow ups', icon: CalendarClock, roles: ['admin', 'ops', 'leadership'] },
+      { areas: ['requests', 'applicants'], href: '/dashboard/sources', label: 'Sources',     icon: Signpost,       roles: ['admin', 'ops', 'leadership'] },
+    ],
+  },
+  {
+    title: 'Office',
+    items: [
+      { href: '/dashboard/systems', label: 'Systems', icon: Network, roles: ALL },
+      { href: '/dashboard/documents', label: 'Documents', icon: FolderOpen, roles: ALL },
+      { href: '/dashboard/reports', label: 'Daily reports', icon: NotebookPen, roles: ['admin', 'ops', 'leadership'] },
     ],
   },
   {
     title: 'Recruitment',
     items: [
       { href: '/dashboard/jobs',        label: 'Jobs',       icon: Briefcase, roles: ALL },
-      { href: '/dashboard/recruitment', label: 'Applicants', icon: UserCheck, roles: ALL },
-      { href: '/dashboard/recruitment/import', label: 'Import applicants', icon: FileUp, roles: OPS,
+      { areas: ['applicants'], href: '/dashboard/recruitment', label: 'Applicants', icon: UserCheck, roles: ALL },
+      { areas: ['applicants'], href: '/dashboard/recruitment/import', label: 'Import applicants', icon: FileUp, roles: OPS,
         hint: 'CareerPlug, Indeed, CSV' },
-      { href: '/dashboard/inbox',       label: 'Inbox',      icon: Inbox,     roles: ALL,
+      { areas: ['requests'], href: '/dashboard/inbox',       label: 'Inbox',      icon: Inbox,     roles: ALL,
         hint: 'from the website' },
-      { href: '/dashboard/contacts',    label: 'Contacts',   icon: Contact2,  roles: ALL },
+      { areas: ['requests'], href: '/dashboard/contacts',    label: 'Contacts',   icon: Contact2,  roles: ALL },
     ],
   },
   {
     title: 'People',
     items: [
-      { href: '/dashboard/people',     label: 'Employees',  icon: Users,          roles: ALL },
-      { href: '/dashboard/onboarding', label: 'Onboarding', icon: Route,          roles: OPS },
-      { href: '/dashboard/cds',        label: 'CDS access', icon: KeyRound,       roles: ['admin', 'ops', 'leadership'] },
-      { href: '/dashboard/training',   label: 'Training',   icon: GraduationCap,  roles: ALL },
+      { areas: ['staff'], href: '/dashboard/people',     label: 'Employees',  icon: Users,          roles: ALL },
+      { areas: ['staff'], href: '/dashboard/onboarding', label: 'Onboarding', icon: Route,          roles: OPS },
+      { areas: ['staff'], href: '/dashboard/cds',        label: 'CDS access', icon: KeyRound,       roles: ['admin', 'ops', 'leadership'] },
+      { areas: ['staff'], href: '/dashboard/licenses',   label: 'Licenses',   icon: BadgeCheck,     roles: ['admin', 'ops', 'leadership'] },
+      { areas: ['staff'], href: '/dashboard/exclusions', label: 'Exclusion checks', icon: SearchCheck, roles: ['admin', 'ops', 'leadership'] },
+      { areas: ['staff'], href: '/dashboard/audit', label: 'Audit pack', icon: ClipboardCheck, roles: ['admin', 'ops', 'leadership'] },
+      { areas: ['staff'], href: '/dashboard/training',   label: 'Training',   icon: GraduationCap,  roles: ALL },
+    ],
+  },
+  {
+    title: 'Website',
+    items: [
+      { href: '/dashboard/analytics', label: 'Website analytics', icon: BarChart3, roles: ['admin', 'ops', 'leadership'] },
     ],
   },
   {
@@ -67,10 +90,17 @@ export const NAV: NavSection[] = [
   },
 ];
 
-export function navFor(role: Role | null): NavSection[] {
+const longest = (path: string) => NAV.flatMap((s) => s.items)
+  .filter((i) => path === i.href || (i.href !== '/dashboard' && path.startsWith(`${i.href}/`)))
+  .sort((a, b) => b.href.length - a.href.length)[0];
+
+/** Whether this address belongs to an area that is switched off for this person. */
+export const shutOut = (path: string, off: Area[]) => Boolean(longest(path)?.areas?.some((a) => off.includes(a)));
+
+export function navFor(role: Role | null, off: Area[] = []): NavSection[] {
   const r = role ?? 'viewer';
   return NAV
-    .map((s) => ({ ...s, items: s.items.filter((i) => i.roles.includes(r)) }))
+    .map((s) => ({ ...s, items: s.items.filter((i) => i.roles.includes(r) && !i.areas?.some((a) => off.includes(a))) }))
     .filter((s) => s.items.length > 0);
 }
 
