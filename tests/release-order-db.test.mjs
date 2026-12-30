@@ -41,7 +41,7 @@ test('every step can be undone in reverse and run again', { skip: !url && 'no TE
     create table proj_mmd.contacts (id uuid primary key, full_name text);
     create table proj_mmd.activity_log (id uuid primary key default gen_random_uuid(), actor_id uuid, verb text not null, entity_type text, entity_id uuid, meta jsonb not null default '{}', created_at timestamptz not null default now());
   `);
-  assert.equal(steps.length, 13);
+  assert.equal(steps.length, 14);
   run('migrations', steps);
   run('rollback', [...steps].reverse());
   assert.equal(sql("select count(*) from pg_trigger t join pg_class c on c.oid = t.tgrelid where c.relnamespace = 'proj_mmd'::regnamespace and tgname in ('log_change', 'queue_alert_email')"), '0');
