@@ -10,7 +10,7 @@ export type SystemInput = Pick<System, 'name' | 'url' | 'purpose' | 'does' | 'ti
 export type SystemNote = { id: string; system_id: string; body: string; author: string | null; created_at: string; archived_at: string | null };
 
 export const COLORS = [
-  { key: '#1e3a8a', label: 'Navy' }, { key: '#c8141c', label: 'Red' }, { key: '#c2570c', label: 'Orange' },
+  { key: '#1e3a8a', label: 'Navy' }, { key: '#0b5cab', label: 'Blue' }, { key: '#c8141c', label: 'Red' }, { key: '#c2570c', label: 'Orange' },
   { key: '#0b6b35', label: 'Green' }, { key: '#0f6b7a', label: 'Teal' }, { key: '#6b2fa0', label: 'Purple' },
 ] as const;
 export const LOGO_MAX = 60000;
@@ -28,6 +28,9 @@ export const isPicture = (v: string, max: number) => v.length <= max && PICTURE.
 export function secretIn(v: string): string | null {
   if (hasSsn(v)) return 'That looks like it holds a Social Security number. Keep those out.';
   if (/(?<!\d)\d{12}(?!\d)/.test(v)) return 'That looks like it holds a Medicaid number. Keep client details out.';
+  if (/\b(learner ?ids?|user ?ids?|verification ?codes?|last ?(four|4)( digits)?)\b[^\n]{0,20}?\d{4}/i.test(v)) {
+    return 'That looks like it holds a course login, which has Social Security digits in it. Keep those out.';
+  }
   if (/\b(pass ?words?|pass ?codes?|pwd|pin|user ?names?|user ?id)\s*[:=]\s*\S/i.test(v) || /\b(pass ?word|pass ?code|pwd|pin)\s+is\s+(?=\S*[\d!@#$%^&*])\S+/i.test(v)) {
     return 'That looks like it holds a login. Keep passwords out of here.';
   }

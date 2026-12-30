@@ -88,7 +88,7 @@ test('refuses what does not belong', async () => {
     { does: 'password: abc123' }, { logo: 'https://evil.example/x.png' }, { logo: 'data:image/svg+xml;base64,AAAA' }, { picture: `data:image/webp;base64,${'A'.repeat(170000)}` }];
   for (const b of bad) assert.equal((await t.saveSystem(null, form({ ...ok, ...b }))).ok, false, JSON.stringify(b).slice(0, 60));
   const { id } = await t.saveSystem(null, form(ok));
-  for (const body of ['', ' ', 'SSN 123-45-6789', 'pwd: x']) assert.equal((await t.addNote(id, form({ body }))).ok, false, body);
+  for (const body of ['', ' ', 'SSN 123-45-6789', 'pwd: x', 'Learner ID 48211234', 'verification code is 1234', 'last four 1234']) assert.equal((await t.addNote(id, form({ body }))).ok, false, body);
   const v = setup('viewer');
   for (const r of [v.saveSystem(null, form(ok)), v.confirmSystem(id), v.archiveSystem(id, true), v.addNote(id, form({ body: 'x' })), v.archiveNote(id)]) assert.equal((await r).ok, false);
 });
