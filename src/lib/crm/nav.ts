@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, KanbanSquare, UserCheck, Inbox, Users,
-  GraduationCap, KeyRound, BadgeCheck, CalendarClock, Route, History, CircleUser, Settings, Contact2, Briefcase, Signpost, SearchCheck, FolderOpen, NotebookPen, ClipboardCheck, FileUp, UserCog, BarChart3,
+  GraduationCap, KeyRound, BadgeCheck, CalendarClock, Route, History, CircleUser, Settings, Contact2, Briefcase, Signpost, SearchCheck, FolderOpen, NotebookPen, ClipboardCheck, FileUp, UserCog, BarChart3, Network,
 } from 'lucide-react';
 
 import type { Area } from './access';
@@ -45,6 +45,7 @@ export const NAV: NavSection[] = [
   {
     title: 'Office',
     items: [
+      { href: '/dashboard/systems', label: 'Systems', icon: Network, roles: ALL },
       { href: '/dashboard/documents', label: 'Documents', icon: FolderOpen, roles: ALL },
       { href: '/dashboard/reports', label: 'Daily reports', icon: NotebookPen, roles: ['admin', 'ops', 'leadership'] },
     ],

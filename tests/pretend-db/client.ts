@@ -32,6 +32,8 @@ const DEFAULTS: Record<string, () => Row> = {
   staff_licenses: () => ({ checked_on: null, reminded: null }),
   training_types: () => ({ category: 'Everything else', renews_months: null, archived_at: null }),
   documents:   () => ({ archived_at: null, updated_by: TEST_USER }),
+  systems:     () => ({ archived_at: null, to_check: false }),
+  system_notes: () => ({ archived_at: null, author: TEST_USER }),
   exclusion_checks: () => ({ checked_on: officeDay(), checked_by: TEST_USER }),
   tasks:       () => ({ notes: null, stage: 'todo', status: 'open', labels: [], owner_id: null, due_at: null, completed_at: null }),
   assignments: () => ({ sent_at: null, open_count: 0, last_opened_at: null, token: crypto.randomUUID(), expires_at: new Date(Date.now() + 30 * 864e5).toISOString() }),
