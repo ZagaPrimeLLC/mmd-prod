@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { areaNames, cleanAreas } from '@/lib/crm/access';
+import { cleanGroups, groupNames } from '@/lib/crm/alert-mail';
 
 const ROLES = ['admin', 'ops', 'leadership', 'viewer'];
 
@@ -135,6 +136,44 @@ export async function setTeamAreas(userId: string, off: string[]): Promise<Resul
   if (error || !data) return { ok: false, error: error?.message ?? 'That person could not be changed.' };
   revalidatePath('/dashboard', 'layout');
   return { ok: true, note: areas_off.length ? `Switched off for them: ${areaNames(areas_off)}.` : 'They can open everything their role allows.' };
+}
+
+/** Which alerts go to one person by email. A viewer gets no alerts, so no emails either. */
+export async function setEmailAlerts(userId: string, groups: string[]): Promise<Result> {
+  const { supabase, isAdmin } = await ctx();
+  if (!isAdmin) return { ok: false, error: 'Only an administrator can change who is emailed.' };
+  const email_alerts = cleanGroups(groups);
+  const { data, error } = await supabase.from('team_roles').update({ email_alerts, updated_at: new Date().toISOString() })
+    .eq('user_id', userId).neq('role', 'viewer').select('user_id').maybeSingle();
+  if (error || !data) return { ok: false, error: error?.message ?? 'That person could not be changed.' };
+  revalidatePath('/dashboard/settings');
+  return { ok: true, note: email_alerts.length ? `They will be emailed: ${groupNames(email_alerts)}.` : 'They will not be emailed.' };
+}
+
+export async function makeAlertEmailKey(): Promise<KeyResult> {
+  const { supabase, isAdmin } = await ctx();
+  if (!isAdmin) return { ok: false, error: 'Only an administrator can make the sending key.' };
+  const { data, error } = await supabase.rpc('make_alert_email_key');
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/dashboard/settings');
+  return { ok: true, key: data as string };
+}
+
+export async function stopAlertEmails(): Promise<Result> {
+  const { supabase, isAdmin } = await ctx();
+  if (!isAdmin) return { ok: false, error: 'Only an administrator can stop the emails.' };
+  const { error } = await supabase.rpc('stop_alert_emails');
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/dashboard/settings');
+  return { ok: true, note: 'Alert emails are off. The bell still works.' };
+}
+
+export async function testAlertEmail(): Promise<Result> {
+  const { supabase, isAdmin } = await ctx();
+  if (!isAdmin) return { ok: false, error: 'Only an administrator can send a test.' };
+  const { error } = await supabase.rpc('test_alert_email');
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, note: 'A test is on its way to your sign in address. Reload this page in a minute to see whether it went.' };
 }
 
 export type AddMemberResult =

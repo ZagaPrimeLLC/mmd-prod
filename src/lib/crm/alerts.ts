@@ -30,21 +30,6 @@ export function alertHref(kind: AlertKind, about: string | null): string {
   return about ? `/dashboard/inbox?r=${about}` : '/dashboard/inbox';
 }
 
-/** The email for the same alert. It says something came in and links to the CRM, and nothing else. */
-export function alertEmail(kind: AlertKind, n: number, crm: string): { subject: string; text: string } {
-  const title = alertTitle(kind, n);
-  return {
-    subject: `MMD: ${title}`,
-    text: [
-      `${title}.`,
-      '',
-      `Open it in the CRM: ${crm}${alertHref(kind, null)}`,
-      '',
-      'This email leaves out names and messages on purpose. Sign in to see them.',
-    ].join('\n'),
-  };
-}
-
 // ── Reply times. The website promises an answer within one business day. ────
 
 const clock = (at: Date | string) => new Intl.DateTimeFormat('en-GB', {

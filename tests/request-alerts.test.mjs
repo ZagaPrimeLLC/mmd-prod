@@ -4,7 +4,8 @@ import { loadTs } from './load-ts.mjs';
 
 /** What an alert says, where it opens, and when a request counts as late. */
 
-const { alertEmail, alertHref, alertTitle, replyLate, replySummary, waited } = loadTs('lib/crm/alerts.ts');
+const { alertMail } = loadTs('lib/crm/alert-mail.ts');
+const { alertHref, alertTitle, replyLate, replySummary, waited } = loadTs('lib/crm/alerts.ts');
 const KINDS = ['request', 'booking', 'application', 'unanswered', 'license'];
 const at = (s) => new Date(s);
 
@@ -19,7 +20,7 @@ test('every alert has words and a page inside the CRM', () => {
 
 test('the email links to the CRM and carries no record id', () => {
   for (const kind of KINDS) {
-    const { subject, text } = alertEmail(kind, 2, 'https://crm.example');
+    const { subject, text } = alertMail([{ kind, n: 2 }], 'https://crm.example');
     assert.match(text, /https:\/\/crm\.example\/dashboard\//);
     assert.doesNotMatch(subject + text, /\?r=|[\u2013\u2014]/);
   }

@@ -5,9 +5,10 @@ import Link from 'next/link';
 import { Check, Copy, Mail, UserMinus, UserPlus, Users2, X } from 'lucide-react';
 import { Card, CardHead, ago } from '@/components/crm/ui';
 import { AREAS, type Area } from '@/lib/crm/access';
+import { EMAIL_GROUPS, type EmailGroup } from '@/lib/crm/alert-mail';
 import Avatar from '@/components/crm/Avatar';
 import {
-  addTeamMember, removeTeamMember, revokeTeamInvite, setTeamAreas, setTeamRole,
+  addTeamMember, removeTeamMember, revokeTeamInvite, setEmailAlerts, setTeamAreas, setTeamRole,
 } from '@/app/(dashboard)/dashboard/settings/actions';
 
 export const ROLE_OPTIONS = [
@@ -20,7 +21,7 @@ export const ROLE_OPTIONS = [
 export type Member = {
   user_id: string; email: string; role: string; job_title: string | null;
   display_name: string | null; avatar_url: string | null; last_sign_in_at: string | null;
-  areas_off?: Area[];
+  areas_off?: Area[]; email_alerts?: EmailGroup[];
 };
 export type Invite = { id: string; email: string; role: string; job_title: string | null; created_at: string };
 
@@ -194,6 +195,24 @@ export default function TeamAccess({
                     );
                   })}
                   <Link href={`/dashboard/activity?who=${m.user_id}`} className="ml-auto font-semibold text-navy underline">What they changed</Link>
+                </fieldset>
+              )}
+              {isAdmin && m.role !== 'viewer' && (
+                <fieldset disabled={pending} className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 rounded-lg bg-slate-50 px-4 py-3 text-xs text-slate-700">
+                  <legend className="sr-only">What {m.display_name || m.email} is emailed</legend>
+                  <span aria-hidden className="font-semibold">Email them</span>
+                  {EMAIL_GROUPS.map((g) => {
+                    const on = m.email_alerts ?? [];
+                    return (
+                      <label key={g.key} title={g.hint} className="inline-flex items-center gap-2">
+                        <input
+                          type="checkbox" checked={on.includes(g.key)} className="h-4 w-4 rounded border-slate-300 text-navy"
+                          onChange={(e) => act(() => setEmailAlerts(m.user_id, e.target.checked ? [...on, g.key] : on.filter((k) => k !== g.key)))}
+                        />
+                        {g.label}
+                      </label>
+                    );
+                  })}
                 </fieldset>
               )}
             </li>

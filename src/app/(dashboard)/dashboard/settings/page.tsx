@@ -9,7 +9,8 @@ import { site } from '@/lib/site';
 import type { Board } from '@/lib/crm/board';
 import { CRM_HOSTS } from '@/lib/crm-host';
 import { cleanAreas } from '@/lib/crm/access';
-import { alertEmail } from '@/lib/crm/alerts';
+import { alertMail, cleanGroups } from '@/lib/crm/alert-mail';
+import AlertEmails, { type AlertEmailSetup } from '@/components/crm/AlertEmails';
 import { Bell, Building2, ShieldCheck, Database } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -39,7 +40,7 @@ export default async function SettingsPage() {
   }
 
   const isAdmin = role === 'admin';
-  const [boardsRes, teamRes, keysRes, invitesRes, areasRes] = await Promise.all([
+  const [boardsRes, teamRes, keysRes, invitesRes, rolesRes, mailRes] = await Promise.all([
     supabase.from('boards').select('*').eq('archived', false).order('position'),
     supabase.rpc('team_list'),
     isAdmin
@@ -49,13 +50,18 @@ export default async function SettingsPage() {
       ? supabase.from('team_invites').select('id, email, role, job_title, created_at')
           .is('accepted_at', null).is('revoked_at', null).order('created_at', { ascending: false })
       : Promise.resolve({ data: [] as Invite[] }),
-    supabase.from('team_roles').select('user_id, areas_off'),
+    supabase.from('team_roles').select('user_id, areas_off, email_alerts'),
+    isAdmin
+      ? supabase.from('alert_email_setup').select('key_made_at, last_sent_at, last_error, last_error_at').maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
 
   const boards = (boardsRes.data ?? []) as Board[];
-  const off = new Map((areasRes.data ?? []).map((r) => [r.user_id, cleanAreas(r.areas_off)]));
-  const team = ((teamRes.data ?? []) as Member[]).map((m) => ({ ...m, areas_off: off.get(m.user_id) ?? [] }));
-  const example = alertEmail('request', 1, `https://${CRM_HOSTS[0]}`);
+  const roles = new Map((rolesRes.data ?? []).map((r) => [r.user_id, r]));
+  const team = ((teamRes.data ?? []) as Member[]).map((m) => ({
+    ...m, areas_off: cleanAreas(roles.get(m.user_id)?.areas_off), email_alerts: cleanGroups(roles.get(m.user_id)?.email_alerts),
+  }));
+  const example = alertMail([{ kind: 'request', n: 1 }], `https://${CRM_HOSTS[0]}`);
 
   return (
     <>
@@ -82,10 +88,11 @@ export default async function SettingsPage() {
         <Card className="xl:col-span-2">
           <CardHead title="Alerts" sub="Who is told when something comes in" icon={Bell} />
           <div className="grid gap-6 p-5 lg:grid-cols-2">
+            <div className="space-y-5">
             <dl className="space-y-3 text-sm">
               {[
                 ['The bell, on now', 'Administrators, operations and leadership see new requests, appointments, and anything left waiting more than a business day. Administrators and operations also see job applications, licenses, state courses, late onboarding packs, exclusion checks and how many follow ups are due each morning.'],
-                ['Email, not set up yet', 'Needs a sending service. Until then nothing is emailed.'],
+                ['Email, for the people you tick above', 'The same alerts, sent from MMD’s own Microsoft 365 within a minute or so. Several at once arrive as one email. Whatever someone cannot open in the CRM is never emailed to them.'],
               ].map(([k, v]) => (
                 <div key={k}>
                   <dt className="font-semibold text-navy-deep">{k}</dt>
@@ -93,6 +100,8 @@ export default async function SettingsPage() {
                 </div>
               ))}
             </dl>
+            {isAdmin && <AlertEmails setup={(mailRes.data ?? null) as AlertEmailSetup | null} ticked={team.filter((m) => m.email_alerts.length > 0).length} />}
+            </div>
             <figure>
               <figcaption className="text-xs font-semibold text-slate-700">What the email will say</figcaption>
               <div className="mt-1.5 rounded-lg bg-slate-50 p-4 text-sm text-slate-700 ring-1 ring-slate-200">

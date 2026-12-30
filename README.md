@@ -231,9 +231,49 @@ in, and each weekday morning when a request has waited more than one business da
 - Triggers raise the alerts. If one fails, the request is still saved.
 - `answered_at` is set the first time someone moves a request off New. Making a card is not a reply.
 - `run_request_check()` runs at 13:00 UTC on weekdays through pg_cron.
-- Nothing is emailed yet. `alertEmail()` in `src/lib/crm/alerts.ts` has the wording for when a sending service is chosen.
+- The emails are a separate part, under Alert emails.
 
 Apply `20261229210000_request_alerts.sql` before deploying the pages.
+
+## Alert emails
+
+The same alerts by email, sent through MMD's own Microsoft 365 from one mailbox. An email
+says what came in and links to the CRM. It has no names, no messages and no record ids.
+
+- An administrator ticks who gets what in **Settings → Team and access**: new requests, or morning reminders. Nobody is ticked to begin with, and nobody is emailed about something they cannot open.
+- `alert_emails` is the waiting list. pg_net calls `/api/alert-emails` when something is added, and pg_cron looks again every five minutes. The call carries nothing.
+- The route sends only when `VERCEL_ENV` is `production`. It reads the list with `MMD_ALERT_EMAIL_KEY`, which an administrator makes in Settings. The database keeps only its SHA-256.
+- Several alerts at once go as one email. One person gets ten an hour at most. One that fails is tried six times.
+- There is no Microsoft secret. Vercel signs a short lived token for this project and Microsoft trusts that project alone.
+- Wording: `src/lib/crm/alert-mail.ts`. Sending: `src/lib/crm/microsoft-mail.ts`.
+
+Settings in Vercel, production only:
+
+| Name | What it is |
+| --- | --- |
+| `MMD_MAIL_TENANT_ID` | Directory (tenant) ID of the app in Microsoft Entra |
+| `MMD_MAIL_CLIENT_ID` | Application (client) ID of the same app |
+| `MMD_MAIL_FROM` | The address that sends, such as a shared mailbox |
+| `MMD_ALERT_EMAIL_KEY` | The sending key made in the CRM. Mark it as sensitive |
+
+Set up in Microsoft:
+
+1. In Entra, register an app for this directory only, with no redirect address and no secret. Under **API permissions**, remove what is there and add nothing. A `Mail.Send` permission there would let it send as anyone.
+2. In the app, under **Certificates & secrets → Federated credentials**, add one for **Other issuer**. Issuer `https://oidc.vercel.com/TEAM`, subject `owner:TEAM:project:PROJECT:environment:production`, audience `https://vercel.com/TEAM`.
+3. In Exchange Online PowerShell, let the app send from that one mailbox:
+
+```powershell
+New-Mailbox -Shared -Name "CRM alerts" -Alias crmalerts -PrimarySmtpAddress ADDRESS
+New-ServicePrincipal -AppId APP_ID -ObjectId ENTERPRISE_OBJECT_ID -DisplayName "MMD CRM alerts"
+New-ManagementScope -Name "CRM alerts mailbox" -RecipientRestrictionFilter "Alias -eq 'crmalerts'"
+New-ManagementRoleAssignment -App APP_ID -Role "Application Mail.Send" -CustomResourceScope "CRM alerts mailbox"
+Test-ServicePrincipalAuthorization -Identity APP_ID -Resource ADDRESS
+```
+
+The object ID is the one on the app's **Enterprise applications** page, not on App registrations.
+Microsoft can take up to two hours to apply a change. Renaming the Vercel team or project breaks step 2.
+
+Apply `20261230050000_alert_emails.sql` last, before deploying the pages.
 
 ## Licenses
 

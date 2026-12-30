@@ -25,7 +25,7 @@ const THING: Record<string, string> = {
 };
 const FIELD: Record<string, string> = {
   full_name: 'name', job_title: 'job title', employment: 'status', ended_on: 'last day', approved_on: 'approval date', start_date: 'start date',
-  step_owner_id: 'who owns the next step', owner_id: 'who owns it', areas_off: 'what they can open', prior_login: 'earlier CDS login', application_id: 'the application it came from',
+  step_owner_id: 'who owns the next step', owner_id: 'who owns it', areas_off: 'what they can open', email_alerts: 'what they are emailed', prior_login: 'earlier CDS login', application_id: 'the application it came from',
   file_path: 'the file', file_name: 'the file name', body: 'the text', review_on: 'review date', archived_at: 'put away',
   requested_on: 'date requested', granted_on: 'date granted', removal_requested_on: 'date removal was requested', follow_up_on: 'follow up date',
 };
