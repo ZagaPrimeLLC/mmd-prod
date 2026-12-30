@@ -1,5 +1,6 @@
 import { addBusinessDays, officeDay, type CdsAccess, type Employee } from '../crm/cds';
 import { CDS_CARD, OPERATIONS_BOARD, TEAM, TEST_USER, cdsCard } from './seed';
+import { liveReport, siteReport } from './analytics';
 import { keyOf, load, save, type CookieJar, type Row, type Tables } from './store';
 
 /**
@@ -235,7 +236,9 @@ export function testCopyClient(jar: CookieJar) {
       signOut: async () => ({ error: null }),
     },
     from: (table: string) => new Query(table, jar),
-    rpc: async (name: string): Promise<Out> => {
+    rpc: async (name: string, args: Record<string, string> = {}): Promise<Out> => {
+      if (name === 'site_report') return { data: siteReport(jar, args.p_from, args.p_to), error: null, count: null };
+      if (name === 'site_live') return { data: liveReport(jar), error: null, count: null };
       if (name === 'mmd_role') return { data: 'admin', error: null, count: null };
       if (name === 'team_list') return { data: TEAM, error: null, count: null };
       if (name === 'my_areas_off') return { data: [], error: null, count: null };
