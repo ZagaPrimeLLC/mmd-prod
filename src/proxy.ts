@@ -28,6 +28,9 @@ export async function proxy(request: NextRequest) {
   };
   let response = build();
 
+  // The test copy has no database and no accounts, only example people.
+  if (process.env.NEXT_PUBLIC_MMD_TEST_COPY === '1') return response;
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,

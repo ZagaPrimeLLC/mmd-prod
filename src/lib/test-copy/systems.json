@@ -1,0 +1,115 @@
+[
+  {
+    "id": "5e000000-0000-4000-8000-000000000001",
+    "url": "https://mmd.carecenta.com/",
+    "does": "Build and change the weekly schedule\nSee who clocked in and out, and fix visits that need correcting\nKeep client records, authorizations and employee records\nPull reports such as the client list",
+    "logo": "/images/systems/carecenta-logo.webp",
+    "name": "Carecenta",
+    "tips": "Before billing, open Reports, then Schedule, then EVV Visits Requiring Correction",
+    "color": "#c8141c",
+    "links": [
+      {
+        "to": "5e000000-0000-4000-8000-000000000002",
+        "way": "out",
+        "what": "Visits with their clock in and clock out times"
+      },
+      {
+        "to": "5e000000-0000-4000-8000-000000000003",
+        "way": "out",
+        "what": "The client list, for the monthly Medicaid check"
+      }
+    ],
+    "picture": "/images/systems/carecenta-login.webp",
+    "purpose": "The daily schedule, staff clock in and out, and client and employee records.",
+    "position": 1,
+    "to_check": true,
+    "archived_at": null
+  },
+  {
+    "id": "5e000000-0000-4000-8000-000000000002",
+    "url": "https://app.hhaexchange.com/identity/account/login",
+    "does": "Check that every visit came over from Carecenta\nClear visits held in Prebilling Review\nSend the claims to New Jersey Medicaid",
+    "logo": "/images/systems/hhaexchange-logo.webp",
+    "name": "HHAeXchange",
+    "tips": "Set the client status filter to All, because discharged clients are hidden at first\nVisits that fail a check wait under Billing, then Prebilling Review",
+    "color": "#c2570c",
+    "links": [
+      {
+        "to": "5e000000-0000-4000-8000-000000000003",
+        "way": "out",
+        "what": "Claims for those visits"
+      }
+    ],
+    "picture": "/images/systems/hhaexchange-login.webp",
+    "purpose": "Takes the verified visits and sends the claims to Medicaid.",
+    "position": 2,
+    "to_check": true,
+    "archived_at": null
+  },
+  {
+    "id": "5e000000-0000-4000-8000-000000000003",
+    "url": "https://www.njmmis.com/login.aspx",
+    "does": "Check every client’s Medicaid on the 1st of each month\nBill visits that do not go through HHAeXchange",
+    "logo": "/images/systems/njmmis-logo.webp",
+    "name": "NJMMIS",
+    "tips": "Passwords expire every 90 days\nSign in at least once every 90 days, or the account is switched off\nEach person needs their own login",
+    "color": "#0b6b35",
+    "links": [],
+    "picture": "/images/systems/njmmis-login.webp",
+    "purpose": "New Jersey Medicaid’s own site, to check that clients are covered and to bill.",
+    "position": 3,
+    "to_check": true,
+    "archived_at": null
+  },
+  {
+    "id": "5e000000-0000-4000-8000-000000000004",
+    "url": "https://runpayroll.adp.com/",
+    "does": "Type in each person’s hours for the pay period\nCheck the totals, then run payroll",
+    "logo": "/images/systems/adp-logo.webp",
+    "name": "ADP",
+    "tips": "Check timesheets against the clock times in Carecenta first\nHours are typed in by hand, so read them back before you run it",
+    "color": "#1e3a8a",
+    "links": [
+      {
+        "to": "5e000000-0000-4000-8000-000000000001",
+        "way": "in",
+        "what": "Hours worked, typed in by hand"
+      }
+    ],
+    "picture": "/images/systems/adp-login.webp",
+    "purpose": "Payroll: where hours turn into pay for MMD’s staff.",
+    "position": 4,
+    "to_check": true,
+    "archived_at": null
+  },
+  {
+    "id": "5e000000-0000-4000-8000-000000000005",
+    "url": "https://www.collegeofdirectsupport.com/embcenter",
+    "does": "Give a new starter their courses\nSee which courses each person has finished\nOpen a new starter’s access when another agency already gave them a login",
+    "logo": "/images/systems/college-of-direct-support-logo.webp",
+    "name": "College of Direct Support",
+    "tips": "CDS access in this CRM shows who has access and who is late\nA course login has Social Security digits in it. Never write a learner ID or a verification code here",
+    "color": "#0f6b7a",
+    "links": [],
+    "picture": "/images/systems/college-of-direct-support-login.webp",
+    "purpose": "The state’s online courses for direct support staff.",
+    "position": 5,
+    "to_check": true,
+    "archived_at": null
+  },
+  {
+    "id": "5e000000-0000-4000-8000-000000000006",
+    "url": "https://outlook.office.com/mail/",
+    "does": "Read and answer MMD’s email in Outlook\nKeep the calendar and meetings\nShare files inside the team",
+    "logo": "/images/systems/microsoft-365-logo.webp",
+    "name": "Microsoft 365",
+    "tips": "Sign in with your MMD address, not a personal one",
+    "color": "#0b5cab",
+    "links": [],
+    "picture": "/images/systems/microsoft-365-login.webp",
+    "purpose": "Company email, calendar and shared files.",
+    "position": 6,
+    "to_check": true,
+    "archived_at": null
+  }
+]
