@@ -163,7 +163,8 @@ export function seedRows(today: string): Record<string, Row[]> {
       id: `a7000000-0000-4000-8000-00000000000${i}`, kind, title, body, link, file_path: null, file_name: null, review_on, archived_at: null, created_at: at(ago(30)), updated_at: at(ago(30 - i)), updated_by: TEST_USER,
     })),
     daily_reports: [{ id: 'a8000000-0000-4000-8000-000000000001', day: ago(1), author: TEAM[1].user_id, done: 'Called four applicants and booked one.', stuck: 'Two onboarding packs are waiting on a signature.', next: 'Finish the exclusion checks.', updated_at: at(ago(1)) }],
-    team_roles: TEAM.map((t) => ({ id: t.user_id, user_id: t.user_id, role: t.role, areas_off: [] })),
+    team_roles: TEAM.map((t) => ({ id: t.user_id, user_id: t.user_id, role: t.role, areas_off: [], email_alerts: [] })),
+    alert_email_setup: [{ id: '1', key_made_at: null, last_sent_at: null, last_error: null, last_error_at: null }],
     workflows: [{ id: WORKFLOW, name: 'Example new hire pack', summary: 'A short stand in for the real pack', kind: 'onboarding', active: true }],
     workflow_steps: [
       { id: 'd0000000-0000-4000-8000-000000000011', workflow_id: WORKFLOW, position: 1, title: 'Welcome', body: 'Example step.', owner_side: 'employee' },

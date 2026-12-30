@@ -238,6 +238,13 @@ export function testCopyClient(jar: CookieJar) {
       if (name === 'my_areas_off') return { data: [], error: null, count: null };
       if (name === 'run_cds_check') return runCheck(jar);
       if (name === 'remove_example_staff') return removeExamples(jar);
+      if (name === 'make_alert_email_key' || name === 'stop_alert_emails') {
+        const db = load(jar, officeDay());
+        const made = name === 'make_alert_email_key';
+        db.alert_email_setup.set('1', { id: '1', key_made_at: made ? new Date().toISOString() : null, last_sent_at: null, last_error: null, last_error_at: null });
+        return save(jar, db, officeDay()) ? { data: made ? 'mmd_mail_test_copy_not_a_real_key' : null, error: null, count: null } : { data: null, error: { message: FULL }, count: null };
+      }
+      if (name === 'test_alert_email') return { data: null, error: { message: 'Nothing is emailed from the test copy. On the live CRM this sends one to you.' }, count: null };
       return { data: null, error: { message: 'That is not part of the test copy.' }, count: null };
     },
   };
