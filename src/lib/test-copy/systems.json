@@ -60,5 +60,26 @@
     "position": 3,
     "to_check": true,
     "archived_at": null
+  },
+  {
+    "id": "5e000000-0000-4000-8000-000000000004",
+    "url": "https://runpayroll.adp.com/",
+    "does": "Type in each person’s hours for the pay period\nCheck the totals, then run payroll",
+    "logo": "/images/systems/adp-logo.webp",
+    "name": "ADP",
+    "tips": "Check timesheets against the clock times in Carecenta first\nHours are typed in by hand, so read them back before you run it",
+    "color": "#1f3f8f",
+    "links": [
+      {
+        "to": "5e000000-0000-4000-8000-000000000001",
+        "way": "in",
+        "what": "Hours worked, typed in by hand"
+      }
+    ],
+    "picture": "/images/systems/adp-login.webp",
+    "purpose": "Payroll: where hours turn into pay for MMD’s staff.",
+    "position": 4,
+    "to_check": true,
+    "archived_at": null
   }
 ]
