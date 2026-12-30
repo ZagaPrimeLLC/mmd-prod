@@ -2,11 +2,12 @@ import Link from 'next/link';
 import { AlertTriangle, BadgeCheck, Bell, Car, Clock } from 'lucide-react';
 import PageHeader from '@/components/crm/PageHeader';
 import { Card, CardHead, Empty, Notice, Pill, Stat } from '@/components/crm/ui';
+import LicenseBoard, { AddLicense } from '@/components/crm/LicenseBoard';
 import { getSession } from '@/lib/crm/session';
 import { canWrite } from '@/lib/crm/nav';
 import { EMPLOYMENT_LABELS, dayLabel, officeDay, type Employee } from '@/lib/crm/cds';
 import {
-  LICENSE_KINDS, LICENSE_TONE, licenseDue, licenseLabel, licenseState, onStaff, urgency, type License, type LicenseDue,
+  LICENSE_KINDS, LICENSE_TONE, licenseDue, licenseKinds, licenseLabel, licenseRow, licenseState, onStaff, urgency, type License, type LicenseDue,
 } from '@/lib/crm/licenses';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,8 @@ function says(d: LicenseDue, today: string): string {
   return `${d.state === 'expired' ? 'Expired' : 'Expires'} ${dayLabel(d.expires_on)}`;
 }
 
-export default async function LicensesPage() {
+export default async function LicensesPage({ searchParams }: { searchParams: Promise<{ person?: string | string[]; kind?: string | string[] }> }) {
+  const asked = await searchParams;
   const { supabase, role } = await getSession();
   if (role === 'viewer') {
     return (
@@ -39,6 +41,11 @@ export default async function LicensesPage() {
     .flatMap((p) => licenseDue(p, p.staff_licenses ?? [], today).map((d) => ({ ...d, person: p })))
     .sort((a, b) => urgency(a.state) - urgency(b.state) || (a.expires_on ?? '').localeCompare(b.expires_on ?? '') || a.person.full_name.localeCompare(b.person.full_name));
   const count = (...states: string[]) => due.filter((d) => states.includes(d.state)).length;
+  const rows = staff.flatMap((p) => (p.staff_licenses ?? []).map((r) => licenseRow(p, r, today))).sort((a, b) => a.expires_on.localeCompare(b.expires_on) || a.who.localeCompare(b.who));
+  const names = licenseKinds(rows).slice(LICENSE_KINDS.length);
+  const people = staff.map((p) => ({ id: p.id, name: p.full_name, drives: p.drives ?? null }));
+  const person = people.find((p) => p.id === asked.person)?.id;
+  const kind = LICENSE_KINDS.find((k) => k.key === asked.kind)?.key;
   const notAsked = staff.filter((p) => p.drives === null || p.drives === undefined);
 
   return (
@@ -49,6 +56,9 @@ export default async function LicensesPage() {
       />
       <div className="space-y-6 p-5 sm:p-8">
         {error && <Notice tone="warn">The list could not be loaded: {error.message}</Notice>}
+
+        {/* The key opens a fresh form when a link names someone else. */}
+        {writes && <AddLicense key={`${person}-${kind}`} people={people} names={names} person={person} kind={kind} today={today} />}
 
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Stat icon={AlertTriangle} label="Expired" value={count('expired')} tone="alert" />
@@ -69,12 +79,17 @@ export default async function LicensesPage() {
                     <Link href={`/dashboard/people/${d.person.id}#licenses`} className={`text-sm ${NAME}`}>{d.person.full_name}</Link>
                     <p className="mt-0.5 text-sm text-slate-700">{licenseLabel(d.kind)}</p>
                   </div>
-                  <Pill tone={LICENSE_TONE[d.state]}>{says(d, today)}</Pill>
+                  <span className="flex flex-wrap items-center gap-3">
+                    <Pill tone={LICENSE_TONE[d.state]}>{says(d, today)}</Pill>
+                    {writes && d.state === 'missing' && <Link href={`/dashboard/licenses?person=${d.person.id}&kind=${d.kind}#add`} className="text-xs font-semibold text-navy underline underline-offset-2" aria-label={`Add ${licenseLabel(d.kind)} for ${d.person.full_name}`}>Add it</Link>}
+                  </span>
                 </li>
               ))}
             </ul>
           )}
         </Card>
+
+        <LicenseBoard rows={rows} people={people} names={names} canWrite={writes} today={today} />
 
         {writes && notAsked.length > 0 && (
           <Card>
@@ -93,7 +108,7 @@ export default async function LicensesPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-left text-sm">
                 <thead className="border-b border-slate-100 bg-slate-50/60 text-[11px] uppercase tracking-wide text-slate-500">
-                  <tr>{['Name', ...LICENSE_KINDS.map((k) => k.short)].map((h) => <th key={h} scope="col" className="px-5 py-2.5 font-semibold">{h}</th>)}</tr>
+                  <tr>{['Name', ...LICENSE_KINDS.map((k) => k.short), ...(names.length ? ['Other'] : [])].map((h) => <th key={h} scope="col" className="px-5 py-2.5 font-semibold">{h}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {staff.map((p) => (
@@ -113,6 +128,13 @@ export default async function LicensesPage() {
                           </td>
                         );
                       })}
+                      {names.length > 0 && (
+                        <td className="px-5 py-3 text-xs">
+                          <span className="flex flex-wrap gap-1.5">
+                            {rows.filter((r) => r.employee_id === p.id && names.includes(r.kind)).map((r) => <Pill key={r.kind} tone={r.tone}>{r.kind}</Pill>)}
+                          </span>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

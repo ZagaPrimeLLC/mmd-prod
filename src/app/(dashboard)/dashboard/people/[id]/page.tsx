@@ -6,7 +6,8 @@ import { Card, CardHead, Notice, Pill } from '@/components/crm/ui';
 import EmployeeForm from '@/components/crm/EmployeeForm';
 import CdsForm from '@/components/crm/CdsForm';
 import LicenseForm from '@/components/crm/LicenseForm';
-import TrainingRecords, { type Training } from '@/components/crm/TrainingRecords';
+import TrainingRecords from '@/components/crm/TrainingRecords';
+import { NamedLicenses } from '@/components/crm/LicenseBoard';
 import { getSession } from '@/lib/crm/session';
 import CourseForm from '@/components/crm/CourseForm';
 import { COURSES, courseProgress, courseSays, courseView, takesCourses } from '@/lib/crm/courses';
@@ -19,7 +20,9 @@ import {
 
 import { monthOf, type Check } from '@/lib/crm/exclusions';
 import { waitingOn } from '@/lib/crm/steps';
-import { LICENSE_KINDS, licenseState, type License } from '@/lib/crm/licenses';
+import { LICENSE_KINDS, licenseKinds, licenseLabel, licenseRow, licenseState, type License } from '@/lib/crm/licenses';
+import type { TrainingRow } from '@/lib/crm/training-list';
+import { loadTypes } from '@/lib/crm/training-save';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Staff record' };
@@ -48,7 +51,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
   if (!data) notFound();
   const { data: checks } = await supabase.from('exclusion_checks').select('*').eq('employee_id', id).eq('month', monthOf(officeDay()));
 
-  const person = data as unknown as Employee & { trainings: (Training & { course: string | null })[]; cds_access: CdsAccess | null; staff_licenses: License[] | null; drives: boolean | null; state_courses: boolean | null };
+  const person = data as unknown as Employee & { trainings: TrainingRow[]; cds_access: CdsAccess | null; staff_licenses: License[] | null; drives: boolean | null; state_courses: boolean | null };
   const today = officeDay();
   const status = cdsMeta(cdsStatus(person, person.cds_access, today));
   const alert = cdsAlert(person, person.cds_access, today);
@@ -59,6 +62,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
   const waiting = person.employment === 'onboarding' && person.step
     ? waitingOn(person, person.step, { cds: a, courses: person.trainings, licenses, checks: (checks ?? []) as Check[] }, today)
     : null;
+  const named = licenseKinds(licenses).slice(LICENSE_KINDS.length);
   const progress = courseProgress(person, person.trainings, today);
 
   return (
@@ -98,11 +102,17 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                 <div id="licenses" className="scroll-mt-20" />
                 <CardHead title="Licenses and certificates" sub="Expiry dates only. Numbers and copies stay in the employee file" icon={BadgeCheck} />
                 {writes
-                  ? <LicenseForm person={{ ...person, drives }} rows={licenses} today={today} />
-                  : <Facts rows={LICENSE_KINDS
-                      .map((k) => ({ ...k, row: licenses.find((r) => r.kind === k.key) }))
+                  ? <>
+                      <LicenseForm person={{ ...person, drives }} rows={licenses} today={today} />
+                      <NamedLicenses
+                        rows={licenses.filter((l) => named.includes(l.kind)).map((l) => licenseRow({ ...person, drives }, l, today))}
+                        people={[{ id: person.id, name: person.full_name, drives }]} person={person.id} names={named} today={today}
+                      />
+                    </>
+                  : <Facts rows={licenseKinds(licenses)
+                      .map((key) => ({ key, row: licenses.find((r) => r.kind === key) }))
                       .filter((k) => k.row || licenseState({ ...person, drives }, k.key, undefined, today) === 'missing')
-                      .map((k) => [k.label, k.row ? `Expires ${dayLabel(k.row.expires_on)}` : 'Missing'])} />}
+                      .map((k) => [licenseLabel(k.key), k.row ? `Expires ${dayLabel(k.row.expires_on)}` : 'Missing'])} />}
               </Card>
             )}
             {role !== 'viewer' && (writes || takesCourses(person)) && (
@@ -116,7 +126,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
             )}
             <Card>
               <CardHead title="Training" sub="What they completed and when it runs out. Never a medical result" icon={GraduationCap} />
-              <TrainingRecords employeeId={person.id} rows={trainings} canWrite={writes} today={today} />
+              <TrainingRecords employeeId={person.id} rows={trainings} types={await loadTypes(supabase)} canWrite={writes} today={today} />
             </Card>
           </div>
           <Card className="self-start">

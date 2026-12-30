@@ -1,43 +1,13 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
-import { EMPLOYMENT, STEPS, addDays, checkSummary, isYmd, officeDay } from '@/lib/crm/cds';
+import { EMPLOYMENT, STEPS, addDays, checkSummary, officeDay } from '@/lib/crm/cds';
 import { refreshCdsCard } from '@/lib/crm/cds-card';
-import { COURSES, courseFromName, nextYear } from '@/lib/crm/courses';
+import { COURSES, nextYear } from '@/lib/crm/courses';
 import { moveOn } from '@/lib/crm/steps-data';
 import { LICENSE_KINDS } from '@/lib/crm/licenses';
 import { cleanRow, findMatch, looksPrivate, type Known, type StaffRow } from '@/lib/crm/staff-import';
-
-/**
- * Row level security is the lock on every one of these. The checks here exist
- * to give a clear message.
- */
-async function ctx() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const { data: role } = await supabase.rpc('mmd_role');
-  return { supabase, user, role, canWrite: !!user && (role === 'admin' || role === 'ops') };
-}
-
-export type Result = { ok: true; id?: string; pack?: string; message?: string; card?: boolean } | { ok: false; error: string };
-
-const NO_WRITE = 'Your role can see staff records but cannot change them.';
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const PRIVATE = 'That looks like a Social Security number or a CDS UserID (learner ID). Keep those in the employee file, not here.';
-
-function touched(id?: string) {
-  for (const p of ['/dashboard', '/dashboard/people', '/dashboard/cds', '/dashboard/training', '/dashboard/licenses', '/dashboard/onboarding', '/dashboard/board', '/dashboard/my-work', '/dashboard/recruitment', '/dashboard/follow-ups', '/dashboard/sources', '/dashboard/audit']) revalidatePath(p);
-  if (id) revalidatePath(`/dashboard/people/${id}`);
-}
-
-const text = (f: FormData, k: string, max: number) => String(f.get(k) ?? '').trim().slice(0, max) || null;
-
-/** undefined means the date was typed but is not a real one. */
-function day(f: FormData, k: string): string | null | undefined {
-  const v = String(f.get(k) ?? '').trim();
-  return v ? (isYmd(v) ? v : undefined) : null;
-}
+import { NO_WRITE, PRIVATE, UUID, ctx, day, text, touched, type Result } from '@/lib/crm/staff-save';
+import { readTraining } from '@/lib/crm/training-save';
 
 export async function saveEmployee(id: string | null, form: FormData): Promise<Result> {
   const { supabase, user, canWrite } = await ctx();
@@ -175,31 +145,23 @@ export async function quickCds(ids: string[], action: QuickAction): Promise<Resu
   return { ok: true, message };
 }
 
+/** One training record. The form can also hand it to someone else, when it was put on the wrong person. */
 export async function saveTraining(employeeId: string, trainingId: string | null, form: FormData): Promise<Result> {
   const { supabase, canWrite } = await ctx();
   if (!canWrite) return { ok: false, error: NO_WRITE };
   if (!UUID.test(employeeId) || (trainingId !== null && !UUID.test(trainingId))) return { ok: false, error: 'That record could not be found.' };
+  const to = (trainingId && text(form, 'person', 40)) || employeeId;
+  if (!UUID.test(to)) return { ok: false, error: 'Choose whose record it is.' };
 
-  const name = text(form, 'name', 160);
-  if (!name) return { ok: false, error: 'Enter the training.' };
-  const completed_on = day(form, 'completed_on');
-  const expires_on = day(form, 'expires_on');
-  if (completed_on === undefined || expires_on === undefined) return { ok: false, error: 'Check the dates.' };
-  if (completed_on && completed_on > officeDay()) return { ok: false, error: 'The completed date is in the future.' };
-  if (completed_on && expires_on && expires_on < completed_on) return { ok: false, error: 'It expires before it was completed.' };
-
-  let status = String(form.get('status') ?? 'assigned');
-  if (!['assigned', 'in_progress', 'complete', 'expired'].includes(status)) return { ok: false, error: 'Choose a status.' };
-  if (completed_on && (status === 'assigned' || status === 'in_progress')) status = 'complete';
-  if (status === 'complete' && !completed_on) return { ok: false, error: 'Enter the date it was completed.' };
-
-  const row = { name, provider: text(form, 'provider', 120), status, completed_on, expires_on, course: courseFromName(name) };
+  const read = await readTraining(supabase, form);
+  if (!read.ok) return read;
   const { data, error } = trainingId
-    ? await supabase.from('trainings').update(row).eq('id', trainingId).eq('employee_id', employeeId).select('id').maybeSingle()
-    : await supabase.from('trainings').insert({ ...row, employee_id: employeeId }).select('id').single();
+    ? await supabase.from('trainings').update({ ...read.row, employee_id: to }).eq('id', trainingId).eq('employee_id', employeeId).select('id').maybeSingle()
+    : await supabase.from('trainings').insert({ ...read.row, employee_id: employeeId }).select('id').single();
   if (error || !data) return { ok: false, error: error?.message ?? 'That training record could not be found.' };
-  const message = await moveOn(supabase, [employeeId]);
+  const message = await moveOn(supabase, [...new Set([employeeId, to])]);
   touched(employeeId);
+  if (to !== employeeId) touched(to);
   return { ok: true, message };
 }
 

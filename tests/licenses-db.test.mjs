@@ -85,6 +85,12 @@ test('who can see and change licenses', () => {
   as('ops', `${add} on conflict (employee_id, kind) do update set employee_id = excluded.employee_id, kind = excluded.kind, expires_on = excluded.expires_on`);
   assert.equal(sql("select updated_by from proj_mmd.staff_licenses where kind = 'professional'"), U.ops);
   as('ops', "delete from proj_mmd.staff_licenses where kind = 'professional'");
+  // Named by the office, and put right when it was on the wrong kind.
+  as('ops', add.replace("'professional'", "'CHHA certificate'"));
+  sql("update proj_mmd.staff_licenses set reminded = 30 where kind = 'CHHA certificate'");
+  as('ops', "update proj_mmd.staff_licenses set kind = 'Boat license' where kind = 'CHHA certificate'");
+  assert.equal(sql("select reminded is null from proj_mmd.staff_licenses where kind = 'Boat license'"), 't');
+  as('ops', "delete from proj_mmd.staff_licenses where kind = 'Boat license'");
 });
 
 test('the database and the page agree on what is due', () => {
@@ -94,7 +100,7 @@ test('the database and the page agree on what is due', () => {
   let n = 0;
   for (const employment of ['applicant', 'onboarding', 'active', 'inactive']) for (const start of [null, -5, 0, 5]) for (const ended of [null, 0, 3]) for (const drives of [null, true, false]) {
     const id = `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
-    const kinds = ['cpr', 'drivers_license', 'auto_insurance', 'registration', 'professional'].filter((_, k) => (n * 7 + k * 3) % 4);
+    const kinds = ['cpr', 'drivers_license', 'auto_insurance', 'registration', 'professional', 'CHHA certificate'].filter((_, k) => (n * 7 + k * 3) % 4);
     people.push({ id, employment, start_date: start === null ? null : addDays(day, start), ended_on: ended === null ? null : addDays(day, ended), drives,
       rows: kinds.map((kind, k) => ({ employee_id: id, kind, expires_on: addDays(day, [-1, 0, 7, 8, 30, 31, 60, 61][(n + k) % 8]), checked_on: null })) });
   }

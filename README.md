@@ -273,16 +273,17 @@ Test-ServicePrincipalAuthorization -Identity APP_ID -Resource ADDRESS
 The object ID is the one on the app's **Enterprise applications** page, not on App registrations.
 Microsoft can take up to two hours to apply a change. Renaming the Vercel team or project breaks step 2.
 
-Apply `20261230050000_alert_emails.sql` last, before deploying the pages.
+Apply `20261230050000_alert_emails.sql` before deploying the pages.
 
 ## Licenses
 
-Expiry dates for CPR and First Aid, driver's license, auto insurance, vehicle registration
-and a professional license. The rules are in `src/lib/crm/licenses.ts` and are repeated in SQL
+Expiry dates for CPR and First Aid, driver's license, auto insurance, vehicle registration,
+a professional license, and anything else the office names. The rules are in `src/lib/crm/licenses.ts` and are repeated in SQL
 for the daily check, so change both.
 
 - Dates only. No license or policy numbers and no copies.
-- Driving papers count only for people marked as driving for work.
+- They are added, edited and removed on the Licenses page, or on the person's own page. One person has one of each kind, so adding it again records the renewal.
+- Driving papers count only for people marked as driving for work. Adding one marks them.
 - `run_license_check()` runs at 12:10 UTC. Each person's paper is told once at 60, 30 and 7 days, and once when it runs out.
 
 Apply `20261229220000_staff_licenses.sql` after the alerts migration. It copies CPR dates
@@ -301,6 +302,18 @@ in `src/lib/crm/courses.ts` and are repeated in SQL for the daily check, so chan
 - Not tracked: the yearly professional development hours, and courses for supported employment and supports brokers.
 
 Apply `20261229230000_state_courses.sql` after the licenses migration.
+
+## Training list
+
+MMD's own trainings sit in `training_types`, each in a category. The office adds, moves, renames and
+takes them off on the Training page. A record in `trainings` points at the list with `type_id`, so a
+category belongs to the training and not to each record. State courses are never on this list.
+
+- A training taken off the list keeps its records and can be put back.
+- Removing a record deletes it. The change log keeps who did it, not what it said.
+
+Apply `20261230060000_training_list.sql` after the alert emails migration. It puts the trainings already
+recorded on the list under Everything else, to be sorted by hand.
 
 ## Follow ups
 

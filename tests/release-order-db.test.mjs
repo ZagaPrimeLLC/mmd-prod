@@ -11,7 +11,7 @@ import { test } from 'node:test';
 const url = process.env.TEST_DATABASE_URL;
 const dir = (kind) => new URL(`../supabase/${kind}/`, import.meta.url);
 const sql = (text) => execFileSync('psql', [url, '-X', '-v', 'ON_ERROR_STOP=1', '-Atq'], { input: text, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
-const steps = readdirSync(dir('migrations')).filter((f) => f >= '20261229210000' && f < '20261230060000').sort();
+const steps = readdirSync(dir('migrations')).filter((f) => f >= '20261229210000' && f < '20261230070000').sort();
 const run = (kind, files) => files.forEach((f) => sql(readFileSync(new URL(f, dir(kind)), 'utf8')));
 
 test('every step can be undone in reverse and run again', { skip: !url && 'no TEST_DATABASE_URL' }, () => {
@@ -41,10 +41,10 @@ test('every step can be undone in reverse and run again', { skip: !url && 'no TE
     create table proj_mmd.contacts (id uuid primary key, full_name text);
     create table proj_mmd.activity_log (id uuid primary key default gen_random_uuid(), actor_id uuid, verb text not null, entity_type text, entity_id uuid, meta jsonb not null default '{}', created_at timestamptz not null default now());
   `);
-  assert.equal(steps.length, 9);
+  assert.equal(steps.length, 10);
   run('migrations', steps);
   run('rollback', [...steps].reverse());
   assert.equal(sql("select count(*) from pg_trigger t join pg_class c on c.oid = t.tgrelid where c.relnamespace = 'proj_mmd'::regnamespace and tgname in ('log_change', 'queue_alert_email')"), '0');
-  assert.equal(sql("select count(*) from information_schema.role_table_grants where table_schema = 'proj_mmd' and grantee in ('anon', 'authenticated') and table_name in ('documents', 'daily_reports', 'exclusion_checks', 'contact_log', 'staff_licenses')"), '0');
+  assert.equal(sql("select count(*) from information_schema.role_table_grants where table_schema = 'proj_mmd' and grantee in ('anon', 'authenticated') and table_name in ('documents', 'daily_reports', 'exclusion_checks', 'contact_log', 'staff_licenses', 'training_types')"), '0');
   run('migrations', steps);
 });

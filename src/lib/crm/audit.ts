@@ -1,7 +1,7 @@
 import { cdsMeta, cdsStatus, dayLabel, stepLabel, type CdsAccess } from './cds';
 import { courseLabel, courseView, COURSES, takesCourses, type CourseRow } from './courses';
 import { checkedAll, monthLabel, type Check } from './exclusions';
-import { LICENSE_KINDS, licenseState, onStaff, type License } from './licenses';
+import { licenseKinds, licenseLabel, licenseState, onStaff, type License } from './licenses';
 import type { Hire } from './steps';
 
 /** What a reviewer asks to see for one member of staff, and what is missing. */
@@ -28,11 +28,11 @@ export function auditLines(p: AuditPerson, checks: Check[], today: string): Audi
   const packs = p.assignments ?? [];
   if (packs.length) add('Employment', 'Onboarding pack', packs.some((a) => a.status === 'complete') ? 'Finished' : 'Not finished', !packs.some((a) => a.status === 'complete'));
 
-  for (const k of LICENSE_KINDS) {
-    const row = (p.staff_licenses ?? []).find((l) => l.kind === k.key);
-    const state = licenseState(p, k.key, row, today);
+  for (const k of licenseKinds(p.staff_licenses ?? [])) {
+    const row = (p.staff_licenses ?? []).find((l) => l.kind === k);
+    const state = licenseState(p, k, row, today);
     if (!row && state !== 'missing') continue;
-    add('Licenses and certificates', k.label, row ? `${row.expires_on < today ? 'Expired' : 'In date until'} ${dayLabel(row.expires_on)}` : 'Missing', state === 'missing' || state === 'expired');
+    add('Licenses and certificates', licenseLabel(k), row ? `${row.expires_on < today ? 'Expired' : 'In date until'} ${dayLabel(row.expires_on)}` : 'Missing', state === 'missing' || state === 'expired');
   }
 
   const rows = p.trainings ?? [];

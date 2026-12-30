@@ -1,5 +1,6 @@
 -- Licenses and other papers that run out: CPR and First Aid, driver's license,
--- auto insurance, vehicle registration, and a professional license if they hold one.
+-- auto insurance, vehicle registration, a professional license if they hold one,
+-- and anything else the office names.
 --
 -- Expiry dates only. No license number, no policy number and no copy: there is
 -- no column for them here and there must not be one. Those stay in the employee file.
@@ -11,7 +12,8 @@ alter table proj_mmd.employees add column if not exists drives boolean;
 
 create table if not exists proj_mmd.staff_licenses (
   employee_id uuid not null references proj_mmd.employees(id) on delete cascade,
-  kind        text not null check (kind in ('cpr', 'drivers_license', 'auto_insurance', 'registration', 'professional')),
+  -- cpr, drivers_license, auto_insurance, registration, professional, or the name the office gave it.
+  kind        text not null check (char_length(kind) between 2 and 60),
   expires_on  date not null,
   checked_on  date,          -- the day someone at the office saw the card or paper
   reminded    integer,       -- the last mark a reminder went out for: 60, 30, 7, or 0 once it ran out
@@ -23,7 +25,7 @@ create table if not exists proj_mmd.staff_licenses (
 create or replace function proj_mmd.trg_staff_licenses_touch() returns trigger
 language plpgsql set search_path = '' as $$
 begin
-  if tg_op = 'UPDATE' and new.expires_on is distinct from old.expires_on then new.reminded := null; end if;
+  if tg_op = 'UPDATE' and (new.employee_id, new.kind, new.expires_on) is distinct from (old.employee_id, old.kind, old.expires_on) then new.reminded := null; end if;
   if tg_op = 'INSERT' or new.expires_on is distinct from old.expires_on or new.checked_on is distinct from old.checked_on then
     new.updated_at := now();
     new.updated_by := (select auth.uid());
@@ -71,7 +73,7 @@ language sql stable set search_path = '' as $$
     select s.id, k from staff s, unnest(array['drivers_license', 'auto_insurance', 'registration']) k where s.drives
   ), held as (
     select l.employee_id, l.kind, l.expires_on from proj_mmd.staff_licenses l join staff s on s.id = l.employee_id
-    where s.drives or l.kind in ('cpr', 'professional')
+    where s.drives or l.kind not in ('drivers_license', 'auto_insurance', 'registration')
   )
   select coalesce(n.id, h.employee_id), coalesce(n.kind, h.kind), h.expires_on,
          case when h.expires_on is null then null

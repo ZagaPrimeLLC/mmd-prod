@@ -1,7 +1,7 @@
 import { STEPS, cdsStatus, type CdsAccess, type Employee } from './cds';
 import { COURSES, takesCourses, type CourseRow } from './courses';
 import { checksFor, monthOf, SOURCES, type Check } from './exclusions';
-import { LICENSE_KINDS, licenseState, type License } from './licenses';
+import { licenseKinds, licenseLabel, licenseState, type License } from './licenses';
 
 /**
  * Moves a new hire along on what is already recorded, so nobody has to update
@@ -36,8 +36,8 @@ export function waitingOn(p: Hire, step: string, f: Facts, today: string): strin
     }
     case 'orientation': {
       if (!taken.has('orientation')) return 'the day they finished orientation';
-      const papers = LICENSE_KINDS.filter((k) => ['missing', 'expired'].includes(licenseState(p, k.key, f.licenses.find((l) => l.kind === k.key), today)));
-      if (papers.length) return `papers that are missing or out of date: ${papers.map((k) => lower(k.label)).join(', ')}`;
+      const papers = licenseKinds(f.licenses).filter((k) => ['missing', 'expired'].includes(licenseState(p, k, f.licenses.find((l) => l.kind === k), today)));
+      if (papers.length) return `papers that are missing or out of date: ${papers.map((k) => lower(licenseLabel(k))).join(', ')}`;
       const clear = new Set(checksFor(p.id, f.checks, monthOf(today)).filter((c) => c.result === 'clear').map((c) => c.source));
       return clear.size < SOURCES.length ? 'this month’s exclusion checks, clear on all five lists' : null;
     }
