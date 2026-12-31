@@ -18,6 +18,9 @@ export async function generateStaticParams() {
   return (await getOpenJobs()).map((j) => ({ slug: j.slug }));
 }
 
+/** Imported summaries stop at a fixed length, sometimes mid-word. End those on a whole word. */
+const wholeWords = (text: string) => (text.length < 240 || /[.!?)]$/.test(text.trim()) ? text : `${text.replace(/\s+\S*$/, '')}...`);
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const job = await getOpenJob(slug);
@@ -116,7 +119,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
       <section className="bg-white py-12 md:py-16">
         <div className="mx-auto grid w-full max-w-[84rem] gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:px-12">
           <article className="min-w-0">
-            {job.summary && <p className="text-lg leading-relaxed text-crest-ink sm:text-xl">{job.summary}</p>}
+            {job.summary && <p className="text-lg leading-relaxed text-crest-ink sm:text-xl">{wholeWords(job.summary)}</p>}
 
             <dl className="mt-8 grid gap-4 rounded-2xl bg-crest-mist p-5 sm:grid-cols-2">
               {facts.map(({ icon: Icon, label, value }) => (

@@ -118,7 +118,12 @@
 .mm-bar[data-up='true'] { transform: none; visibility: visible; }
 @media (min-width: 1024px) { .mm-bar { display: none; } }
 /* the chat button makes room for that bar */
-@media (max-width: 1023px) { .mmd-site:has(.mm-bar[data-up='true']) .mm-chat { bottom: calc(5.4rem + env(safe-area-inset-bottom)); } }
+@media (max-width: 1023px) {
+  .mmd-site:has(.mm-bar[data-up='true']) .mm-chat:not(:has([aria-expanded='true'])) { bottom: calc(5.4rem + env(safe-area-inset-bottom)); }
+  /* the open chat takes the bottom of the screen, and the open menu takes all of it */
+  .mmd-site:has(.mm-chat [aria-expanded='true']) .mm-bar { transform: translateY(110%); visibility: hidden; }
+  .mmd-site:has(.mm-menu) .mm-chat { visibility: hidden; }
+}
 .mm-chat { transition: bottom 0.4s var(--out); }
 
 /* ── Forms ───────────────────────────────────────────────────────────── */
