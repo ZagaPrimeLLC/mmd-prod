@@ -17,7 +17,7 @@ const csp = [
   "base-uri 'self'",
   "object-src 'none'",
   // nothing may put this site in a frame, which is what stops clickjacking
-  "frame-ancestors 'none'",
+  "frame-ancestors 'self'",
   // a form on this site can only post back to this site, so an injected form
   // cannot quietly ship what someone typed to another server
   "form-action 'self'",
@@ -37,7 +37,7 @@ const csp = [
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: csp },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Permissions-Policy',
