@@ -5,15 +5,16 @@ import { useMotionOn } from './state';
 
 /**
  * A silent clip laid over its own still picture. It is fetched once the page has
- * loaded and it is close to the screen, plays only on screen, and stays a still for reduced motion,
- * data saver or a browser that will not play it.
+ * loaded and it is close to the screen, and it plays only on screen. The still stays until enough of
+ * the clip is here to play without a stop, then the clip starts from the still's own pose. Reduced
+ * motion, data saver and a browser that will not play it keep the still.
  */
 export default function LoopVideo({ src, wideSrc, className = '', position }: { src: string; wideSrc?: string; className?: string; position?: string }) {
   const mark = useRef<HTMLSpanElement>(null);
   const ref = useRef<HTMLVideoElement>(null);
   const on = useMotionOn();
   const [source, setSource] = useState<string | null>(null);
-  const [playing, setPlaying] = useState(false);
+  const [shown, setShown] = useState(false);
 
   useEffect(() => {
     if (!on || source || !mark.current) return;
@@ -33,11 +34,26 @@ export default function LoopVideo({ src, wideSrc, className = '', position }: { 
     // iPhones only start a clip by themselves when it is muted before it plays.
     v.muted = true;
     let visible = false;
+    let begun = false;
+    const begin = () => {
+      const got = v.buffered.length ? v.buffered.end(0) : 0;
+      if (begun || !visible || !on || !v.duration || (v.readyState < 4 && got < Math.min(v.duration - 0.2, 6))) return;
+      begun = true;
+      if (v.currentTime < 0.1) return setShown(true);
+      v.addEventListener('seeked', () => setShown(true), { once: true });
+      v.currentTime = 0;
+    };
+    const steps = ['canplaythrough', 'progress', 'timeupdate'] as const;
+    steps.forEach((s) => v.addEventListener(s, begin));
     const sync = () => { if (on && visible && !document.hidden) v.play().catch(() => {}); else v.pause(); };
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0.05 });
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); begin(); }, { threshold: 0.05 });
     io.observe(v);
     document.addEventListener('visibilitychange', sync);
-    return () => { io.disconnect(); document.removeEventListener('visibilitychange', sync); };
+    return () => {
+      io.disconnect();
+      steps.forEach((s) => v.removeEventListener(s, begin));
+      document.removeEventListener('visibilitychange', sync);
+    };
   }, [source, on]);
 
   if (!source) return <span ref={mark} aria-hidden className="absolute inset-0 block" />;
@@ -52,10 +68,9 @@ export default function LoopVideo({ src, wideSrc, className = '', position }: { 
       aria-hidden
       tabIndex={-1}
       disablePictureInPicture
-      onPlaying={() => setPlaying(true)}
-      onError={() => setPlaying(false)}
+      onError={() => setShown(false)}
       style={position ? { objectPosition: position } : undefined}
-      className={`${className} transition-opacity duration-700 ${playing ? 'opacity-100' : 'opacity-0'}`}
+      className={`${className} transition-opacity duration-1000 ${shown ? 'opacity-100' : 'opacity-0'}`}
     />
   );
 }

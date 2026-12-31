@@ -9,7 +9,7 @@ import type { SitePhoto } from '@/lib/photos';
  * the drift. The box takes its shape from className.
  */
 export default function Photo({
-  photo, className = '', shape = 'card', sizes = '100vw', priority = false, wipe = true, children,
+  photo, className = '', shape = 'card', sizes = '100vw', priority = false, wipe = true, small = false, children,
 }: {
   photo: SitePhoto;
   className?: string;
@@ -17,6 +17,8 @@ export default function Photo({
   sizes?: string;
   priority?: boolean;
   wipe?: boolean;
+  /** a small box: plays the lighter copy of the clip */
+  small?: boolean;
   children?: React.ReactNode;
 }) {
   return (
@@ -25,7 +27,7 @@ export default function Photo({
       <div className="mm-photo-slide">
         <div className={photo.clip ? 'mm-photo-fill' : `mm-photo-fill mm-drift-${photo.drift ?? 'in'}`}>
           <Image src={photo.src} alt={photo.alt} fill sizes={sizes} priority={priority} className="object-cover" style={{ objectPosition: photo.focus ?? '50% 20%' }} />
-          {photo.clip && <LoopVideo src={photo.clip} position={photo.focus ?? '50% 20%'} className="absolute inset-0 h-full w-full object-cover" />}
+          {photo.clip && <LoopVideo src={small ? photo.clip.replace('/clips/', '/clips/small/') : photo.clip} position={photo.focus ?? '50% 20%'} className="absolute inset-0 h-full w-full object-cover" />}
         </div>
       </div>
       {wipe && (

@@ -13,7 +13,7 @@ function Row({ tiles, back }: { tiles: Tile[]; back?: boolean }) {
     <div className={`mm-reel-set ${again ? 'mm-again' : ''}`} aria-hidden={again || undefined}>
       {tiles.map(([photo, label, wide]) => (
         <figure key={label} style={{ '--w': wide } as React.CSSProperties}>
-          <Photo photo={again ? { ...photo, alt: '' } : photo} wipe={false} sizes="(min-width: 1024px) 27vw, 60vw" className="mm-reel-photo" />
+          <Photo photo={again ? { ...photo, alt: '' } : photo} wipe={false} small sizes="(min-width: 1024px) 27vw, 60vw" className="mm-reel-photo" />
           <figcaption className="mt-2.5 text-lg font-semibold">{label}</figcaption>
         </figure>
       ))}
