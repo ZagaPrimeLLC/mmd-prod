@@ -6,8 +6,8 @@
 .mmd-photo, .mmd-photo-slide, .mmd-photo-fill { position: absolute; inset: 0; }
 .mmd-photo { overflow: hidden; border-radius: inherit; }
 
-/* A tenth taller than its frame, so it has room to slide without showing an edge. */
-[data-motion='on'] .mmd-photo:not([data-photo='hero']) .mmd-photo-slide { bottom: -10%; transform: translate3d(0, calc(var(--p, 0) * -9%), 0); }
+/* A little taller than its frame, so it has room to slide without showing an edge. */
+[data-motion='on'] .mmd-photo:not([data-photo='hero']) .mmd-photo-slide { bottom: -7%; transform: translate3d(0, calc(var(--p, 0) * -6%), 0); }
 [data-motion='on'] .mmd-photo[data-photo='hero'] .mmd-photo-slide { transform: translate3d(0, calc(var(--p, 0) * 16%), 0) scale(calc(1 + var(--p, 0) * 0.05)); }
 
 [data-motion='on'] .mmd-photo[data-live='on'] [data-drift] { animation: mmd-drift-in 16s ease-in-out infinite alternate; transform-origin: 50% 25%; will-change: transform; }
@@ -21,7 +21,7 @@
 
 /* ─── Entrances ───────────────────────────────────────────────────────── */
 [data-motion='on'] [data-m='wait']:not([data-kind='card']) { opacity: 0; }
-[data-motion='on'] [data-m='wait'][data-kind='card'] { transform: translateY(44px) scale(0.97); }
+[data-motion='on'] [data-m='wait'][data-kind='card'] { transform: translateY(30px) scale(0.97); }
 [data-motion='on'] [data-m='wait']:focus-within, [data-motion='on'] [data-m='wait']:focus { opacity: 1; }
 
 [data-motion='on'] [data-m='in'] { animation: mmd-in-text 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--mmd-delay, 0ms) both; }
@@ -32,7 +32,7 @@
 @keyframes mmd-in-text { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
 @keyframes mmd-in-head { from { opacity: 0; transform: translateY(38px); } to { opacity: 1; transform: none; } }
 @keyframes mmd-in-item { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
-@keyframes mmd-in-card { from { transform: translateY(44px) scale(0.97); } to { transform: none; } }
+@keyframes mmd-in-card { from { transform: translateY(30px) scale(0.97); } to { transform: none; } }
 @keyframes mmd-in-photo { from { clip-path: inset(0 0 100% 0); transform: scale(1.12); } to { clip-path: inset(0); transform: none; } }
 
 /* Headline words rise out of their own line. */

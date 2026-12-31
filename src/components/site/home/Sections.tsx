@@ -30,7 +30,7 @@ const SERVICE_PHOTO: Record<string, Photo> = {
   respite: PHOTOS.respite,
 };
 
-const SERVICE_CLIP: Record<string, string | undefined> = {
+const SERVICE_CLIP: Record<string, string> = {
   'community-based-supports': CLIPS.walk,
   'individual-supports': CLIPS.boardgame,
   respite: CLIPS.respite,
