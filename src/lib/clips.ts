@@ -8,7 +8,7 @@
 const BASE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38tyTiLTum8k7mDtv7Fn9Kt7ZjI/';
 
 export const CLIPS = {
-  library: `${BASE}c71763f9-5446-4a5b-b4ba-4260d125ea8f.mp4`,
+  library: `${BASE}2eec99ae-b223-42a8-bd08-b2344d630e61.mp4`,
   porch: `${BASE}4f072d68-ddf4-49bb-a916-289b8e7749a7.mp4`,
   walk: `${BASE}7bf228f9-0ef8-4691-ad2b-dd8847497b4d.mp4`,
   boardgame: `${BASE}882a462b-1e77-40d9-aabe-e3ad75e2af2a.mp4`,
