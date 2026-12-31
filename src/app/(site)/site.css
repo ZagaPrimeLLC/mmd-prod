@@ -167,6 +167,7 @@
 
 /* service cards: each settles back a little as the next slides over it */
 [data-motion='on'] .mm-card-in { transform: scale(calc(1 - max(0, var(--p, 0) - 0.55) * 0.12)); transform-origin: 50% 0; }
+[data-motion='on'] .mm-stack > :last-child .mm-card-in { transform: none; }
 
 /* the reel: glides on its own, and faster while you scroll. Rows run opposite ways. */
 @keyframes mm-glide { to { transform: translate3d(-50%, 0, 0); } }

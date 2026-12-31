@@ -20,7 +20,7 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
 function progress(el: HTMLElement, mode: string, vh: number) {
   const r = el.getBoundingClientRect();
   if (mode === 'top') return clamp(-r.top / Math.max(r.height, 1));
-  if (mode === 'read') return clamp((vh * 0.86 - r.top) / (r.height + vh * 0.38));
+  if (mode === 'read') return clamp((vh * 0.86 - r.top) / (r.height + vh * 0.12));
   if (mode === 'line') return clamp((vh * 0.68 - r.top) / Math.max(r.height, 1));
   return clamp((vh - r.top) / (vh + r.height));
 }
