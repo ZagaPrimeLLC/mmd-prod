@@ -62,16 +62,15 @@ function Compose({ kind, people, address, from, signedBy, setSaid }: {
   const title = kind === 'request' ? 'Ask for secondary access' : 'Ask to remove access';
 
   const send = () => start(async () => {
-    setSaid(null);
+    setSaid(null); setNote(null);
     let r;
     try {
       r = await sendCds({ id, kind, to: to.trim(), signedBy: name.trim(), people: chosen.map((p) => ({ id: p.id, userId: of(p).userId, code: of(p).code })) });
     } catch {
       r = { ok: false as const, over: true as const, error: 'The CRM did not answer, so this may or may not have gone. Reload the page and look under Sent from here before you try again.' };
     }
-    setSaid({ ok: r.ok, text: r.ok ? r.message : r.error });
-    if (r.ok || r.over) { setTyped({}); setOver(true); setReading(false); }
-    else setId(crypto.randomUUID()); // it did not go, so the next try is a new email
+    if (r.ok || r.over) { setSaid({ ok: r.ok, text: r.ok ? r.message : r.error }); setTyped({}); setOver(true); setReading(false); }
+    else { setNote(r.error); setId(crypto.randomUUID()); } // said beside the button. It did not go, so the next try is a new email
   });
 
   if (over) return null;
@@ -151,7 +150,7 @@ function Compose({ kind, people, address, from, signedBy, setSaid }: {
                 {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {pending ? 'Sending' : 'Send to CDS'}
               </button>
             )}
-            <button type="button" disabled={pending} className={SECONDARY} onClick={() => setReading(false)}><ArrowLeft className="h-3.5 w-3.5" /> Change something</button>
+            <button type="button" disabled={pending} className={SECONDARY} onClick={() => { setNote(null); setReading(false); }}><ArrowLeft className="h-3.5 w-3.5" /> Change something</button>
             <button type="button" disabled={pending} className={SECONDARY} onClick={async () => {
               try { await navigator.clipboard.writeText(`Subject: ${mail.subject}\n\n${mail.text}`); setCopied(true); setTimeout(() => setCopied(false), 2000); }
               catch { setNote('Copy did not work here. Select the text and copy it.'); }
@@ -167,7 +166,7 @@ function Compose({ kind, people, address, from, signedBy, setSaid }: {
               </button>
             )}
           </div>
-          {note && <p role="status" className="text-sm text-red-700">{note}</p>}
+          <p role="status" className="text-sm font-semibold text-red-700">{note}</p>
         </div>
       )}
     </section>
