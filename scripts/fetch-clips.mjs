@@ -9,14 +9,14 @@ import { access, mkdir, writeFile } from 'node:fs/promises';
 const FROM = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38tyTiLTum8k7mDtv7Fn9Kt7ZjI/';
 const TO = new URL('../public/video/clips/', import.meta.url);
 const CLIPS = {
-  library: '2eec99ae-b223-42a8-bd08-b2344d630e61',
-  porch: '4f072d68-ddf4-49bb-a916-289b8e7749a7',
+  library: 'a47f583d-713e-44d6-b152-69bd3c0551af',
+  porch: '4ab957b1-8b06-4cf3-ae5d-9ab686c5449f',
   walk: '7bf228f9-0ef8-4691-ad2b-dd8847497b4d',
-  boardgame: '882a462b-1e77-40d9-aabe-e3ad75e2af2a',
-  album: '4745e16f-a17a-436a-9aea-a4f78e00fda3',
+  boardgame: 'afba846e-d888-4dc6-a118-d500be783b07',
+  album: '3f4944e6-5301-4d18-951b-323c95ff9c62',
   garden: '00ee5396-1322-4c63-b07a-92bc64886bb7',
-  art: '30cf658c-50df-4350-a10a-541bbc52af43',
-  team: '68ec44d8-b9d1-4daa-9714-b6d203f09c5a',
+  art: 'c407e09f-3338-4f7f-8f24-5c300dfc3fa5',
+  team: '6ff4c99f-886a-4d16-87b1-e9d1df82b1a7',
 };
 
 await mkdir(TO, { recursive: true });
