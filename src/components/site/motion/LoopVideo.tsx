@@ -28,6 +28,15 @@ export default function LoopVideo({ src, wideSrc, className = '', position }: { 
     return () => { io.disconnect(); window.removeEventListener('load', start); };
   }, [on, source, src, wideSrc]);
 
+  // A turned tablet gets the other crop: back to the still at once, then the right clip fades in.
+  useEffect(() => {
+    if (!source || !wideSrc) return;
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const swap = () => { setShown(false); setSource(wide.matches ? wideSrc : src); };
+    wide.addEventListener('change', swap);
+    return () => wide.removeEventListener('change', swap);
+  }, [source, src, wideSrc]);
+
   useEffect(() => {
     const v = ref.current;
     if (!v || !source) return;
@@ -35,12 +44,13 @@ export default function LoopVideo({ src, wideSrc, className = '', position }: { 
     v.muted = true;
     let visible = false;
     let begun = false;
+    const show = () => setShown(true);
     const begin = () => {
       const got = v.buffered.length ? v.buffered.end(0) : 0;
       if (begun || !visible || !on || !v.duration || (v.readyState < 4 && got < Math.min(v.duration - 0.2, 6))) return;
       begun = true;
-      if (v.currentTime < 0.1) return setShown(true);
-      v.addEventListener('seeked', () => setShown(true), { once: true });
+      if (v.currentTime < 0.1) return show();
+      v.addEventListener('seeked', show, { once: true });
       v.currentTime = 0;
     };
     const steps = ['canplaythrough', 'progress', 'timeupdate'] as const;
@@ -51,6 +61,7 @@ export default function LoopVideo({ src, wideSrc, className = '', position }: { 
     document.addEventListener('visibilitychange', sync);
     return () => {
       io.disconnect();
+      v.removeEventListener('seeked', show);
       steps.forEach((s) => v.removeEventListener(s, begin));
       document.removeEventListener('visibilitychange', sync);
     };
@@ -59,6 +70,7 @@ export default function LoopVideo({ src, wideSrc, className = '', position }: { 
   if (!source) return <span ref={mark} aria-hidden className="absolute inset-0 block" />;
   return (
     <video
+      key={source}
       ref={ref}
       src={source}
       muted
