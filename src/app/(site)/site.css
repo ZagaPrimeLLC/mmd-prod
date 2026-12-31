@@ -77,8 +77,10 @@
 }
 @media (min-width: 1024px) {
   .mm-film { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4rem), 50% 100%, 0 calc(100% - 4rem)); }
-  .mm-film img, .mm-film video { object-position: 100% 30%; }
-  .mm-film-wash { position: absolute; inset: 0; background: linear-gradient(90deg, #fff 4%, rgb(255 255 255 / 92%) 26%, rgb(255 255 255 / 55%) 41%, transparent 56%); }
+  .mm-film { background: #fff; }
+  /* set to the right, so the headline never sits on a face */
+  .mm-film img, .mm-film video { left: 9%; object-position: 100% 30%; }
+  .mm-film-wash { position: absolute; inset: 0; background: linear-gradient(90deg, #fff 12%, rgb(255 255 255 / 92%) 30%, rgb(255 255 255 / 50%) 45%, transparent 58%); }
 }
 
 /* ── Service cards that stack ────────────────────────────────────────── */
