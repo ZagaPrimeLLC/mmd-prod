@@ -52,7 +52,7 @@ export default function AccessibilityPage() {
           <li>
             Animation on the site, including the pulsing chat button, switches off automatically for
             anyone whose device asks for reduced motion. Anyone else can stop it with the Pause motion
-            button on the home page and at the foot of every page.
+            link at the foot of every page.
           </li>
           <li>
             A skip link lets a keyboard or screen reader user jump straight to the main content.

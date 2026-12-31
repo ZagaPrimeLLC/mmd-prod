@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import LoopVideo from '@/components/site/motion/LoopVideo';
-import MotionToggle from '@/components/site/motion/MotionToggle';
 import { Rise } from '@/components/site/motion/Words';
 
 /** One bright moment at breakfast. The film opens from the shape of the crest. */
@@ -35,7 +34,6 @@ export default function HomeHero() {
           </div>
         </div>
       </div>
-      <MotionToggle className="absolute right-3 top-3 bg-white/90 text-crest-ink shadow-md hover:bg-white lg:bottom-24 lg:right-12 lg:top-auto" />
     </section>
   );
 }

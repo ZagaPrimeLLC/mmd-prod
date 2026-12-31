@@ -78,7 +78,7 @@ export default function SiteFooter() {
               &copy; {new Date().getFullYear()} {site.legalName}. All rights reserved. The people pictured on this site
               are illustrations, not MMD clients or staff.
             </p>
-            <MotionToggle className="bg-white/10 text-white hover:bg-white/20" />
+            <MotionToggle className="hover:text-white hover:underline" />
           </div>
         </div>
       </div>
