@@ -54,7 +54,8 @@ when finished.
 `staff-cds.test.mjs` covers the due date rules and the staff list import.
 `staff-actions.test.mjs` runs the real save actions on the pretend
 database in `pretend-db`. `staff-cds-db.test.mjs` runs the migration and checks that the SQL
-daily check and the page agree on who is due. To run it without Docker, point
+daily check and the page agree on who is due. `cds-send.test.mjs` and `cds-emails-db.test.mjs` cover the emails to CDS and
+check that the UserIDs and codes are never kept. To run it without Docker, point
 `TEST_DATABASE_URL` at an empty throwaway database, never a real one.
 
 ## Request alerts, licenses and state courses

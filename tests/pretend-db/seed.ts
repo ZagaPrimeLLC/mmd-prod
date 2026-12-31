@@ -75,6 +75,8 @@ export function seedRows(today: string): Record<string, Row[]> {
   return {
     employees,
     cds_access: cds,
+    cds_setup: [{ id: 'only', only_row: true, send_to: 'cdsta@rwjms.rutgers.edu' }],
+    cds_emails: [],
     trainings: [
       training(1, 4, 'Failure to Report', CDS, 'complete', ago(5), null),
       training(2, 4, 'Prevention of Abuse, Neglect and Exploitation', CDS, 'in_progress', null, null),

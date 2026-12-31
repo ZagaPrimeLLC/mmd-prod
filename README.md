@@ -210,13 +210,23 @@ SQL for the daily check, so change both.
 
 - Never store a CDS UserID (learner ID), a verification code or any part of a Social
   Security number. The first two hold its last four digits. The import drops those
-  columns in the browser, and the request email leaves them blank.
+  columns in the browser. Someone types them in when an email to CDS is sent, and they go
+  into that email only: no table, log line, error or answer may hold them.
 - `run_cds_check()` runs at 12:00 UTC through pg_cron, and after any change to staff or CDS records. It keeps one card on the
   Operations board with counts and no names. The card belongs to Kelvin until someone reassigns it.
-- Nothing is emailed. The page writes the request for someone to copy and send.
+- **Email CDS** on the page writes the request or removal, shows the sender, the address and the
+  whole text, and sends it. `cds_emails` keeps who sent it, when, to which address and for whom.
+  The address starts as `cds_setup.send_to` and can be changed for one email or for good.
+- It goes through the same Microsoft 365 set up as the alert emails (see Alert emails, steps 1 to 3).
+  CDS answers only an agency's own CDS administrators, so set `MMD_CDS_FROM` in Vercel to that person's
+  mailbox and let the app use it too: in step 3 make the filter `Alias -eq 'crmalerts' -or Alias -eq 'THEIRS'`.
+  Without it the emails come from `MMD_MAIL_FROM`. `MMD_ALERT_EMAIL_KEY` is not needed for these.
+- Until Microsoft is set up, and on every copy that is not the live site, the page offers Copy instead of Send.
 
 Someone added with no job title shows as Job title not set. Anyone with no CDS login
 answer shows as Not checked, and is due the same day.
+
+Apply `20261231190000_cds_emails.sql` before deploying the page that sends.
 
 Released with `20261228170000_staff_and_cds_access.sql`, applied before the pages were
 deployed. To go back, promote the earlier deployment in Vercel, then run
