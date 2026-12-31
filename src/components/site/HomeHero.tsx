@@ -6,7 +6,7 @@ import { Rise } from '@/components/site/motion/Words';
 /** One bright moment at breakfast. The film opens from the shape of the crest. */
 export default function HomeHero() {
   return (
-    <section data-scroll="top" className="relative lg:flex lg:min-h-[min(48rem,calc(100svh-5.5rem))] lg:items-center">
+    <section data-scroll="top" className="relative lg:flex lg:min-h-[min(48rem,62vw,calc(100svh-5.5rem))] lg:items-center">
       <div className="mm-film">
         <div className="mm-film-in absolute inset-0">
           <picture>
@@ -22,7 +22,7 @@ export default function HomeHero() {
       <div className="mm-hero-words relative mx-auto w-full max-w-[84rem] px-5 pb-14 pt-6 sm:px-8 lg:px-12 lg:pb-28 lg:pt-10">
         <div className="lg:max-w-[38rem]">
           <p data-m="rise" className="font-bold text-crest-gold sm:text-lg">NJ DDD approved statewide provider</p>
-          <h1 data-m="words" className="mt-3 text-[clamp(2.75rem,12vw,3.6rem)] font-extrabold !leading-[0.98] lg:text-[clamp(4rem,5.6vw,5.4rem)]">
+          <h1 data-m="words" className="mt-3 text-[clamp(2.75rem,12vw,3.6rem)] font-extrabold !leading-[0.98] lg:max-w-[7.6em] lg:text-[clamp(3.5rem,5.6vw,5.4rem)]">
             <Rise text="Serving Adults With" /> <Rise text="Special Needs" from={3} className="text-crest-royal" />
           </h1>
           <p data-m="rise" style={{ '--d': 5 } as React.CSSProperties} className="mt-6 max-w-[36ch] text-lg leading-relaxed sm:text-xl lg:text-[1.35rem] lg:leading-relaxed">

@@ -82,6 +82,7 @@
   .mm-film { background: #fff; }
   /* set to the right, so the headline never sits on a face */
   .mm-film img, .mm-film video { left: 9%; object-position: 100% 30%; }
+  @media (max-width: 1199px) { .mm-film img, .mm-film video { left: 14%; } }
   .mm-film-wash { position: absolute; inset: 0; background: linear-gradient(90deg, #fff 12%, rgb(255 255 255 / 92%) 30%, rgb(255 255 255 / 50%) 45%, transparent 58%); }
 }
 
