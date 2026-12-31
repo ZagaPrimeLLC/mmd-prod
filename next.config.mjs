@@ -17,12 +17,12 @@ const csp = [
   "base-uri 'self'",
   "object-src 'none'",
   // nothing may put this site in a frame, which is what stops clickjacking
-  "frame-ancestors 'none'",
+  "frame-ancestors 'self'",
   // a form on this site can only post back to this site, so an injected form
   // cannot quietly ship what someone typed to another server
   "form-action 'self'",
   // the office map on the contact page is a Google Maps embed; nothing else may be framed
-  "frame-src https://www.google.com https://maps.google.com",
+  "frame-src 'self' https://www.google.com https://maps.google.com",
   // profile photos are served from the project's public avatars bucket
   ["img-src", "'self'", 'data:', 'blob:', supabaseOrigin].filter(Boolean).join(' '),
   // the home page's photo clips
@@ -41,7 +41,7 @@ const csp = [
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: csp },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Permissions-Policy',
