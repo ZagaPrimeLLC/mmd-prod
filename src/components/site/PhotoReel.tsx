@@ -1,18 +1,19 @@
 import Photo from '@/components/site/motion/Photo';
 import { PHOTOS, type SitePhoto } from '@/lib/photos';
 
-type Tile = [SitePhoto, string];
+/** A photo, its caption, and how wide it is for its height. */
+type Tile = [SitePhoto, string, number];
 const ROWS: Tile[][] = [
-  [[PHOTOS.garden, 'Growing tomatoes'], [PHOTOS.library, 'Library cards'], [PHOTOS.art, 'Art class'], [PHOTOS.bus, 'Catching the bus'], [PHOTOS.kitchen, 'Making lunch']],
-  [[PHOTOS.walk, 'A walk down the block'], [PHOTOS.music, 'Guitar practice'], [PHOTOS.cafe, 'Coffee in town'], [PHOTOS.park, 'Lunch in the park'], [PHOTOS.album, 'Family photos']],
+  [[PHOTOS.gardenSquare, 'Growing tomatoes', 1], [PHOTOS.kitchen, 'Making lunch', 4 / 3], [PHOTOS.libraryTall, 'Library cards', 0.8], [PHOTOS.music, 'Guitar practice', 4 / 3], [PHOTOS.art, 'Art class', 4 / 3]],
+  [[PHOTOS.porch, 'Coffee on the porch', 1.5], [PHOTOS.cafe, 'Lunch in town', 4 / 3], [PHOTOS.park, 'A snack in the park', 4 / 3], [PHOTOS.jigsaw, 'Puzzle afternoon', 4 / 3]],
 ];
 
 function Row({ tiles, back }: { tiles: Tile[]; back?: boolean }) {
   const set = (again: boolean) => (
     <div className={`mm-reel-set ${again ? 'mm-again' : ''}`} aria-hidden={again || undefined}>
-      {tiles.map(([photo, label]) => (
-        <figure key={label}>
-          <Photo photo={again ? { ...photo, alt: '' } : photo} wipe={false} sizes="(min-width: 1024px) 27vw, 60vw" className="aspect-[4/3]" />
+      {tiles.map(([photo, label, wide]) => (
+        <figure key={label} style={{ '--w': wide } as React.CSSProperties}>
+          <Photo photo={again ? { ...photo, alt: '' } : photo} wipe={false} sizes="(min-width: 1024px) 27vw, 60vw" className="mm-reel-photo" />
           <figcaption className="mt-2.5 text-lg font-semibold">{label}</figcaption>
         </figure>
       ))}

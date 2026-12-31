@@ -52,7 +52,7 @@ export default async function CareersPage() {
       <PageHero
         title="Better care starts with you"
         lead="Join a team of dedicated Direct Support Professionals making a real difference in the lives of adults with special needs across New Jersey."
-        photo={PHOTOS.mentor}
+        photo={PHOTOS.team}
       >
         <a href="#openings" className="mm-btn mm-sun">See open positions</a>
       </PageHero>
@@ -81,7 +81,7 @@ export default async function CareersPage() {
           <div>
             <h2 data-m="words" className={H2}><Rise text="Why work with MMD" /></h2>
             <p data-m="rise" className="mt-6 max-w-[38ch] text-lg leading-relaxed text-white/90 sm:text-xl">A New Jersey DDD approved provider that invests in the people who do the work.</p>
-            <Photo photo={PHOTOS.garden} shape="shield" sizes="(min-width: 1024px) 30vw, 80vw" className="mt-10 aspect-[1/1.16] w-[min(100%,22rem)]" />
+            <Photo photo={PHOTOS.gardenSquare} shape="shield" sizes="(min-width: 1024px) 30vw, 80vw" className="mt-10 aspect-[1/1.16] w-[min(100%,22rem)]" />
           </div>
           <dl>
             {perks.map(({ title, body }) => (
@@ -98,7 +98,7 @@ export default async function CareersPage() {
         <div>
           <div className="lg:sticky lg:top-28">
             <h2 data-m="words" className={H2}><Rise text="How hiring works" /></h2>
-            <Photo photo={PHOTOS.team} sizes="(min-width: 1024px) 45vw, 100vw" className="mt-9 aspect-[4/3]" />
+            <Photo photo={PHOTOS.mentor} sizes="(min-width: 1024px) 45vw, 100vw" className="mt-9 aspect-[4/3]" />
           </div>
         </div>
         <div className="lg:pt-24"><Steps steps={steps} /></div>

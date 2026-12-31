@@ -63,6 +63,8 @@
 .mm-photo[data-shape='shield'] { -webkit-mask: var(--shield) 0 0 / 100% 100% no-repeat; mask: var(--shield) 0 0 / 100% 100% no-repeat; }
 .mm-photo[data-shape='pennant'] { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--point, 3rem)), 50% 100%, 0 calc(100% - var(--point, 3rem))); }
 .mm-photo-slide { position: absolute; inset: -5% 0; }
+/* a clip is held at the top, where the faces are */
+.mm-photo[data-clip] .mm-photo-slide { inset: 0 0 -6%; }
 .mm-photo-fill { position: absolute; inset: 0; transform-origin: var(--focus, 50% 20%); }
 .mm-stripes { position: absolute; inset: 0; z-index: 2; display: flex; pointer-events: none; }
 .mm-stripes i { flex: 1; margin-inline: -0.5px; background: var(--sky); transform: scaleY(0); transform-origin: 50% 0; }
@@ -92,7 +94,8 @@
 .mm-reel::-webkit-scrollbar { display: none; }
 .mm-reel-track { display: flex; width: max-content; }
 .mm-reel-set { display: flex; gap: 1rem; padding-right: 1rem; }
-.mm-reel figure { width: clamp(15.5rem, 27vw, 25rem); flex-shrink: 0; }
+.mm-reel figure { width: calc(clamp(14.5rem, 23vw, 27rem) * var(--w)); flex-shrink: 0; }
+.mm-reel-photo { aspect-ratio: var(--w); }
 .mm-ribbon { overflow: hidden; }
 .mm-ribbon .mm-reel-track { flex-wrap: wrap; width: auto; }
 .mm-ribbon .mm-reel-set { flex-wrap: wrap; gap: 0.75rem 2.5rem; }
@@ -154,6 +157,7 @@
 [data-motion='on'] .mm-stripes i:nth-child(6) { transition-delay: 350ms; }
 [data-motion='on'] .mm-stripes i:nth-child(7) { transition-delay: 420ms; }
 [data-motion='on'] .mm-photo-slide { transform: translate3d(0, calc(var(--pc, 0) * 4.2%), 0); }
+[data-motion='on'] .mm-photo[data-clip] .mm-photo-slide { transform: translate3d(0, calc(max(0, var(--pc, 0)) * -5%), 0); }
 @keyframes mm-in { from { transform: scale(1); } to { transform: scale(1.13); } }
 @keyframes mm-left { from { transform: scale(1.12) translateX(3%); } to { transform: scale(1.06) translateX(-2.4%); } }
 @keyframes mm-right { from { transform: scale(1.06) translateX(-2.4%); } to { transform: scale(1.12) translateX(3%); } }

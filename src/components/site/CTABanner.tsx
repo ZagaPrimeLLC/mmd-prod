@@ -5,7 +5,7 @@ import { Rise } from '@/components/site/motion/Words';
 import { PHOTOS, type SitePhoto } from '@/lib/photos';
 import { site } from '@/lib/site';
 
-export default function CTABanner({ photo = PHOTOS.plan }: { photo?: SitePhoto }) {
+export default function CTABanner({ photo = PHOTOS.libraryTall }: { photo?: SitePhoto }) {
   return (
     <section data-live="" className="mm-striped mm-dark border-b border-white/15">
       <div className="mx-auto grid w-full max-w-[84rem] items-center gap-12 px-5 py-20 sm:px-8 md:grid-cols-[1.25fr_1fr] lg:gap-20 lg:px-12 lg:py-28">

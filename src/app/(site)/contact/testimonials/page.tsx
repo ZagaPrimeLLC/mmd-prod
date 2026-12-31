@@ -18,7 +18,7 @@ export default function TestimonialsPage() {
       <PageHero
         title="Tell us how we are doing"
         lead="Families, support coordinators and our own team: your experience helps us improve."
-        photo={PHOTOS.conversation}
+        photo={PHOTOS.porch}
       />
 
       <section className="mx-auto w-full max-w-[84rem] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
@@ -35,7 +35,7 @@ export default function TestimonialsPage() {
         </div>
       </section>
 
-      <CTABanner photo={PHOTOS.cafe} />
+      <CTABanner photo={PHOTOS.boardgameTall} />
     </>
   );
 }

@@ -20,9 +20,9 @@ const WRAP = 'mx-auto w-full max-w-[84rem] px-5 sm:px-8 lg:px-12';
 const H2 = 'text-[clamp(2.3rem,5vw,3.9rem)] font-extrabold !leading-[1.03]';
 
 const PICTURES = {
-  'individual-support': [PHOTOS.routine, PHOTOS.boardgame],
-  'respite-care': [PHOTOS.jigsaw, PHOTOS.album],
-  'community-support': [PHOTOS.library, PHOTOS.cafe],
+  'individual-support': [PHOTOS.boardgameTall, PHOTOS.routine],
+  'respite-care': [PHOTOS.albumTall, PHOTOS.jigsaw],
+  'community-support': [PHOTOS.walkTall, PHOTOS.cafe],
 } as const;
 
 const expect = [
@@ -38,7 +38,7 @@ export default function ServicesPage() {
       <PageHero
         title="Support that fits the person"
         lead="The State of New Jersey Division of Developmental Disabilities has approved our agency to provide community-based support, respite and individual support to adults with disabilities."
-        photo={PHOTOS.walk}
+        photo={PHOTOS.gardenSquare}
       >
         <ul className="flex flex-wrap gap-2.5">
           {serviceDetail.map((s) => (
@@ -54,7 +54,7 @@ export default function ServicesPage() {
           <section key={s.slug} id={s.slug} className={flip ? 'bg-crest-mist' : undefined}>
             <div className={`${WRAP} grid items-center gap-12 py-20 lg:grid-cols-2 lg:gap-20 lg:py-32`}>
               <div className={`relative pb-[16%] ${flip ? 'lg:order-2' : ''}`}>
-                <Photo photo={main} sizes="(min-width: 1024px) 45vw, 100vw" className={`aspect-[1/0.9] w-[90%] ${flip ? 'ml-auto' : ''}`} />
+                <Photo photo={main} sizes="(min-width: 1024px) 45vw, 100vw" className={`aspect-[1/1.08] w-[90%] ${flip ? 'ml-auto' : ''}`} />
                 <Photo photo={second} sizes="(min-width: 1024px) 22vw, 50vw" className={`absolute bottom-0 aspect-[4/3] w-[52%] ${flip ? 'left-0 shadow-[0_0_0_10px_#eef4fd]' : 'right-0 shadow-[0_0_0_10px_#fff]'}`} />
               </div>
               <div>

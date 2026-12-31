@@ -22,7 +22,7 @@ export default function MissionPage() {
       <PageHero
         title="Why we do what we do"
         lead="We believe in treating our clients with compassion and respect."
-        photo={PHOTOS.music}
+        photo={PHOTOS.art}
       />
 
       <section className={`${WRAP} py-20 lg:py-36`}>
@@ -35,7 +35,7 @@ export default function MissionPage() {
 
       <section className="bg-crest-mist">
         <div className={`${WRAP} grid items-center gap-12 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24 lg:py-32`}>
-          <Photo photo={PHOTOS.park} shape="shield" sizes="(min-width: 1024px) 36vw, 80vw" className="mx-auto aspect-[1/1.16] w-[min(100%,23rem)] lg:w-full lg:max-w-[30rem]" />
+          <Photo photo={PHOTOS.walkTall} shape="shield" sizes="(min-width: 1024px) 36vw, 80vw" className="mx-auto aspect-[1/1.16] w-[min(100%,23rem)] lg:w-full lg:max-w-[30rem]" />
           <div>
             <h2 data-m="words" className={H2}><Rise text="Our vision" /></h2>
             <p data-m="rise" className="mt-6 max-w-[50ch] text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">
@@ -55,7 +55,7 @@ export default function MissionPage() {
         <div>
           <div className="lg:sticky lg:top-28">
             <h2 data-m="words" className={H2}><Rise text="What we hold to" /></h2>
-            <Photo photo={PHOTOS.teamwork} sizes="(min-width: 1024px) 38vw, 100vw" className="mt-9 aspect-[4/3]" />
+            <Photo photo={PHOTOS.team} sizes="(min-width: 1024px) 38vw, 100vw" className="mt-9 aspect-[4/3]" />
           </div>
         </div>
         <dl>
@@ -68,7 +68,7 @@ export default function MissionPage() {
         </dl>
       </section>
 
-      <CTABanner photo={PHOTOS.garden} />
+      <CTABanner photo={PHOTOS.gardenSquare} />
     </>
   );
 }

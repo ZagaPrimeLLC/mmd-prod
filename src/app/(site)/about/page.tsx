@@ -26,7 +26,7 @@ export default function AboutPage() {
       <PageHero
         title="Care built around the person, not the paperwork"
         lead="We are a New Jersey DDD approved statewide provider of community support, respite and individual support for adults with disabilities."
-        photo={PHOTOS.listening}
+        photo={PHOTOS.porch}
       />
 
       <section className={`${WRAP} py-20 lg:py-32`}>
@@ -38,8 +38,8 @@ export default function AboutPage() {
 
       <section className={`${WRAP} grid items-center gap-12 pb-24 lg:grid-cols-[1.15fr_1fr] lg:gap-20 lg:pb-36`}>
         <div className="relative pb-[18%]">
-          <Photo photo={PHOTOS.kitchen} sizes="(min-width: 1024px) 50vw, 100vw" className="aspect-[4/3] w-[88%]" />
-          <Photo photo={PHOTOS.conversation} sizes="(min-width: 1024px) 26vw, 50vw" className="absolute bottom-0 right-0 aspect-square w-[48%] shadow-[0_0_0_10px_#fff]" />
+          <Photo photo={PHOTOS.gardenSquare} sizes="(min-width: 1024px) 50vw, 100vw" className="aspect-[4/3] w-[88%]" />
+          <Photo photo={PHOTOS.libraryTall} sizes="(min-width: 1024px) 26vw, 50vw" className="absolute bottom-0 right-0 aspect-square w-[48%] shadow-[0_0_0_10px_#fff]" />
         </div>
         <div>
           <h2 data-m="words" className={H2}><Rise text="Who we are" /></h2>
@@ -88,7 +88,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <CTABanner photo={PHOTOS.album} />
+      <CTABanner photo={PHOTOS.albumTall} />
     </>
   );
 }

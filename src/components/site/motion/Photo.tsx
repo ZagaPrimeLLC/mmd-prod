@@ -20,12 +20,12 @@ export default function Photo({
   children?: React.ReactNode;
 }) {
   return (
-    <div data-m={wipe ? 'wipe' : undefined} data-live="" data-scroll="" data-shape={shape} className={`mm-photo ${className}`}
+    <div data-m={wipe ? 'wipe' : undefined} data-live="" data-scroll="" data-shape={shape} data-clip={photo.clip ? '' : undefined} className={`mm-photo ${className}`}
       style={{ '--focus': photo.focus ?? '50% 20%' } as React.CSSProperties}>
       <div className="mm-photo-slide">
         <div className={photo.clip ? 'mm-photo-fill' : `mm-photo-fill mm-drift-${photo.drift ?? 'in'}`}>
           <Image src={photo.src} alt={photo.alt} fill sizes={sizes} priority={priority} className="object-cover" style={{ objectPosition: photo.focus ?? '50% 20%' }} />
-          {photo.clip && <LoopVideo src={photo.clip} className="absolute inset-0 h-full w-full object-cover" />}
+          {photo.clip && <LoopVideo src={photo.clip} position={photo.focus ?? '50% 20%'} className="absolute inset-0 h-full w-full object-cover" />}
         </div>
       </div>
       {wipe && (

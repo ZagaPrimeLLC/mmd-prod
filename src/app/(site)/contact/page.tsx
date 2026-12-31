@@ -22,7 +22,7 @@ export default function ContactPage() {
       <PageHero
         title="Book a free consultation"
         lead="Pick a time or leave your number, and we will call you. We talk through what you need on the phone, not in a form."
-        photo={PHOTOS.office}
+        photo={PHOTOS.breakfast}
       >
         <div className="flex flex-col gap-3 sm:flex-row">
           <a href="#book" className="mm-btn mm-sun">Pick a time</a>
