@@ -35,9 +35,9 @@ export const serviceDetail = [
     lead: 'Temporary relief for family caregivers, without a drop in the quality of care.',
     body: [
       'Being a primary caregiver is relentless. Respite gives you a genuine break while your family member stays with someone trained, checked and familiar with their needs.',
-      'We work to an individualised plan agreed with you, so the routine holds while you are away.',
+      'We work to an individualized plan agreed with you, so the routine holds while you are away.',
     ],
-    includes: ['Short-term and scheduled relief', 'Individualised care plan', 'Trained, background-checked staff', 'Continuity of routine'],
+    includes: ['Short-term and scheduled relief', 'Individualized care plan', 'Trained, background-checked staff', 'Continuity of routine'],
   },
   {
     slug: 'community-support',
@@ -45,7 +45,7 @@ export const serviceDetail = [
     lead: 'Support to take part in the community, not just be present in it.',
     body: [
       'Community support is about participation: getting to activities, appointments and the places that matter, with the right level of help alongside.',
-      'Our team is available around the clock so the support fits the life, rather than the other way round.',
+      'Our team is available around the clock so the support fits the life, rather than the other way around.',
     ],
     includes: ['Social and recreational activities', 'Appointment coordination', 'Support to access community services', 'Around-the-clock availability'],
   },
@@ -62,13 +62,13 @@ export const services = [
     slug: 'respite-care',
     name: 'Respite Care',
     summary:
-      'Temporary relief and specialised attention for your loved one, with an individualised care plan, so primary caregivers get a genuine break.',
+      'Temporary relief and specialized attention for your loved one, with an individualized care plan, so primary caregivers get a genuine break.',
   },
   {
     slug: 'community-support',
     name: 'Community Support',
     summary:
-      'Personalised care tailored to each client, with a team available around the clock to provide the assistance you need.',
+      'Personalized care tailored to each client, with a team available around the clock to provide the assistance you need.',
   },
 ] as const;
 
@@ -89,7 +89,7 @@ export const values = [
   ['Compassionate Care', 'We provide care with kindness, empathy and understanding.'],
   ['Client-Centered Approach', "We focus on each client's needs, goals and preferences, and work with them to achieve them."],
   ['Professionalism', 'We hold to the highest standards of professionalism, ethics and integrity.'],
-  ['Respect', 'We treat our clients with respect and dignity, and honour their choices.'],
+  ['Respect', 'We treat our clients with respect and dignity, and honor their choices.'],
   ['Continuous Improvement', 'We continuously improve our services to meet the changing needs of our clients.'],
 ] as const;
 

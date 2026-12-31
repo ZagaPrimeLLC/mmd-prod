@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHero from '@/components/site/PageHero';
 import CTABanner from '@/components/site/CTABanner';
+import { PHOTOS } from '@/lib/photos';
 import { site } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -15,34 +16,26 @@ export default function TestimonialsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Share your experience"
         title="Tell us how we are doing"
         lead="Families, support coordinators and our own team: your experience helps us improve."
-        image="/images/sidewalk.jpg"
-        imageAlt="A support worker walking beside a man who uses a walker"
+        photo={PHOTOS.conversation}
       />
 
-      <section className="bg-white py-16 md:py-20">
-        <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="rounded-2xl bg-cream p-8">
-            <h2 className="text-xl font-bold text-navy">Would you share your experience?</h2>
-            <p className="mt-3 max-w-2xl leading-relaxed text-gray-700">
-              If MMD supports your family and you would be happy for us to publish a few words, we
-              would be glad to hear from you. Nothing goes on this page without written permission.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/contact?cta=testimonials" className="rounded-lg bg-navy px-6 py-3 font-bold text-white hover:bg-navy-dark">
-                Get in touch
-              </Link>
-              <a href={site.phoneHref} className="rounded-lg border-2 border-navy px-6 py-3 font-semibold text-navy hover:bg-navy hover:text-white">
-                Call {site.phone}
-              </a>
-            </div>
+      <section className="mx-auto w-full max-w-[84rem] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
+        <div data-m="rise" className="rounded-[1.6rem] bg-crest-sun p-7 sm:p-12 lg:p-16">
+          <h2 className="max-w-[18ch] text-[clamp(2.1rem,4.6vw,3.5rem)] font-extrabold">Would you share your experience?</h2>
+          <p className="mt-5 max-w-[60ch] text-lg leading-relaxed sm:text-xl">
+            If MMD supports your family and you would be happy for us to publish a few words, we would be glad to hear from
+            you. Nothing goes on this page without written permission.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href="/contact?cta=testimonials" className="mm-btn mm-ink">Get in touch</Link>
+            <a href={site.phoneHref} className="mm-btn mm-line">Call {site.phone}</a>
           </div>
         </div>
       </section>
 
-      <CTABanner />
+      <CTABanner photo={PHOTOS.cafe} />
     </>
   );
 }

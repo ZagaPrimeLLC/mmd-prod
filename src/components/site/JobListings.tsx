@@ -11,7 +11,7 @@ export type PublicJob = Pick<
 >;
 
 const field =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-gray-900 focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy';
+  'w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-crest-ink focus:border-crest-ink focus:outline-none focus:ring-1 focus:ring-crest-ink';
 
 export default function JobListings({ jobs }: { jobs: PublicJob[] }) {
   const [q, setQ] = useState('');
@@ -33,7 +33,7 @@ export default function JobListings({ jobs }: { jobs: PublicJob[] }) {
   return (
     <div>
       {jobs.length > 3 && (
-        <div className="grid gap-3 rounded-2xl bg-cream p-4 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)] sm:p-5">
+        <div className="grid gap-3 rounded-2xl bg-crest-mist p-4 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)] sm:p-5">
           <label className="relative block">
             <span className="sr-only">Search jobs</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
@@ -57,48 +57,48 @@ export default function JobListings({ jobs }: { jobs: PublicJob[] }) {
       )}
 
       <div className="mt-6 flex items-center justify-between gap-3">
-        <p className="text-sm text-gray-600" aria-live="polite">
+        <p className="text-sm text-crest-ink/75" aria-live="polite">
           {shown.length} {shown.length === 1 ? 'open position' : 'open positions'}
           {filtering && ` of ${jobs.length}`}
         </p>
         {filtering && (
           <button type="button" onClick={() => { setQ(''); setWhere(''); setType(''); }}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-steel hover:underline">
+            className="inline-flex items-center gap-1 text-sm font-semibold text-crest-royal hover:underline">
             <X className="h-4 w-4" /> Clear filters
           </button>
         )}
       </div>
 
       {shown.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-dashed border-gray-300 p-8 text-center text-gray-600">
+        <p className="mt-4 rounded-xl border border-dashed border-gray-300 p-8 text-center text-crest-ink/75">
           No positions match. Try another town, or register your interest below and we will call you when a case opens nearby.
         </p>
       ) : (
         <ul className="mt-4 space-y-4">
           {shown.map((j) => {
-            const pay = payLabel(j);
+            const pay = payLabel(j)?.replace(' – ', ' to ');
             return (
-              <li key={j.id}>
+              <li key={j.id} data-m="rise">
                 <Link
                   href={`/careers/${j.slug}`}
-                  className="group flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-navy/30 hover:shadow-md sm:flex-row sm:items-center sm:p-6"
+                  className="group flex flex-col gap-4 mm-lift rounded-[1.25rem] bg-white p-5 shadow-[0_24px_50px_-38px_rgb(19_28_79/70%),0_0_0_1px_#dbe8fb] sm:flex-row sm:items-center sm:p-6"
                 >
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-lg font-bold text-navy group-hover:underline sm:text-xl">{j.title}</h3>
-                    <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-gray-600">
+                    <h3 className="text-2xl font-bold group-hover:underline sm:text-[1.75rem]">{j.title}</h3>
+                    <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-base text-crest-ink/85">
                       {j.location && (
-                        <li className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-steel" />{j.location}</li>
+                        <li className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-crest-royal" />{j.location}</li>
                       )}
                       <li className="flex items-center gap-1.5">
-                        <Briefcase className="h-4 w-4 text-steel" />
+                        <Briefcase className="h-4 w-4 text-crest-royal" />
                         {EMPLOYMENT_LABEL[j.employment_type]}{j.work_mode !== 'onsite' && ` · ${WORK_MODE_LABEL[j.work_mode]}`}
                       </li>
-                      {pay && <li className="flex items-center gap-1.5"><DollarSign className="h-4 w-4 text-steel" />{pay}</li>}
-                      {j.posted_at && <li className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-steel" />{postedLabel(j.posted_at)}</li>}
+                      {pay && <li className="flex items-center gap-1.5"><DollarSign className="h-4 w-4 text-crest-royal" />{pay}</li>}
+                      {j.posted_at && <li className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-crest-royal" />{postedLabel(j.posted_at)}</li>}
                     </ul>
-                    {j.summary && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-gray-700">{j.summary}</p>}
+                    {j.summary && <p className="mt-3 line-clamp-2 text-base leading-relaxed text-crest-ink/90">{j.summary}</p>}
                   </div>
-                  <span className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-gold px-5 py-3 font-bold text-navy transition group-hover:bg-gold-dark">
+                  <span className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-crest-sun px-6 py-3.5 text-lg font-bold text-crest-ink transition group-hover:bg-[#ffd641]">
                     View &amp; apply <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                   </span>
                 </Link>

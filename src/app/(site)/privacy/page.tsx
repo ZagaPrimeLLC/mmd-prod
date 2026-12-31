@@ -26,7 +26,7 @@ export default function PrivacyPage() {
         <p>
           If you are a client or the family of a client, the health information we hold about care
           you receive is governed by a separate notice. Please read our{' '}
-          <Link href="/notice-of-privacy-practices" className="font-semibold text-navy underline">
+          <Link href="/notice-of-privacy-practices" className="font-semibold text-crest-ink underline">
             Notice of Privacy Practices
           </Link>
           .
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           The chat assistant follows a fixed script. It cannot take health information, it is not a
           clinician, and it does not give medical advice. If you need to discuss care details, call
           us at{' '}
-          <a href={site.phoneHref} className="font-semibold text-navy underline">
+          <a href={site.phoneHref} className="font-semibold text-crest-ink underline">
             {site.phone}
           </a>{' '}
           so we can talk with you directly.
@@ -198,11 +198,11 @@ export default function PrivacyPage() {
       <Section heading="Your choices">
         <p>
           You can ask us what you have sent us, ask us to correct it, or ask us to delete it. Call{' '}
-          <a href={site.phoneHref} className="font-semibold text-navy underline">
+          <a href={site.phoneHref} className="font-semibold text-crest-ink underline">
             {site.phone}
           </a>{' '}
           or email{' '}
-          <a href={`mailto:${site.email}`} className="font-semibold text-navy underline">
+          <a href={`mailto:${site.email}`} className="font-semibold text-crest-ink underline">
             {site.email}
           </a>
           . We will confirm your identity before acting so that we do not hand your information to

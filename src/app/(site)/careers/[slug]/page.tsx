@@ -8,7 +8,9 @@ import JobApplyForm from '@/components/site/JobApplyForm';
 import { JobDescription } from '@/lib/job-format';
 import { getOpenJob, getOpenJobs } from '@/lib/public-jobs';
 import { EMPLOYMENT_LABEL, WORK_MODE_LABEL, payLabel, postedLabel, type Job } from '@/lib/jobs';
-import { site, onboardingChecks } from '@/lib/site';
+import VettingList from '@/components/site/VettingList';
+import { Rise } from '@/components/site/motion/Words';
+import { site } from '@/lib/site';
 
 export const revalidate = 300;
 
@@ -83,7 +85,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   const job = await getOpenJob(slug);
   if (!job) notFound();
 
-  const pay = payLabel(job);
+  const pay = payLabel(job)?.replace(' – ', ' to ');
   const facts = [
     job.location && { icon: MapPin, label: 'Location', value: `${job.location}${job.work_mode !== 'onsite' ? ` · ${WORK_MODE_LABEL[job.work_mode]}` : ''}` },
     { icon: Briefcase, label: 'Job type', value: EMPLOYMENT_LABEL[job.employment_type] },
@@ -95,36 +97,34 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jobPostingLd(job) }} />
 
-      <section className="bg-navy text-white">
-        <div className="mx-auto w-full max-w-7xl px-5 pb-12 pt-8 sm:px-8 lg:px-12">
-          <Link href="/careers#openings" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/80 hover:text-white">
-            <ArrowLeft className="h-4 w-4" /> All open positions
+      <section data-live="" className="mm-striped mm-dark">
+        <div className="mx-auto w-full max-w-[84rem] px-5 pb-14 pt-8 sm:px-8 lg:px-12 lg:pb-20">
+          <Link href="/careers#openings" className="inline-flex min-h-11 items-center gap-2 font-semibold text-white/85 hover:text-white">
+            <ArrowLeft aria-hidden className="h-4 w-4" /> All open positions
           </Link>
-          <h1 className="mt-5 max-w-4xl text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">{job.title}</h1>
-          <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-white/90">
+          <h1 data-m="words" className="mt-5 max-w-[18ch] text-[clamp(2.4rem,6vw,4.4rem)] font-extrabold !leading-[1.02]"><Rise text={job.title} /></h1>
+          <ul data-m="rise" className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-lg">
             {facts.slice(0, 3).map(({ icon: Icon, label, value }) => (
-              <li key={label} className="flex items-center gap-2"><Icon className="h-5 w-5 text-gold" /><span className="sr-only">{label}: </span>{value}</li>
+              <li key={label} className="flex items-center gap-2.5"><Icon aria-hidden className="h-5 w-5 text-crest-sun" /><span className="sr-only">{label}: </span>{value}</li>
             ))}
-            {job.posted_at && <li className="flex items-center gap-2"><Clock className="h-5 w-5 text-gold" />{postedLabel(job.posted_at)}</li>}
+            {job.posted_at && <li className="flex items-center gap-2.5"><Clock aria-hidden className="h-5 w-5 text-crest-sun" />{postedLabel(job.posted_at)}</li>}
           </ul>
-          <a href="#apply" className="mt-7 inline-flex rounded-lg bg-gold px-7 py-3.5 font-bold text-navy shadow-lg hover:bg-gold-dark lg:hidden">
-            Apply now
-          </a>
+          <a href="#apply" className="mm-btn mm-sun mt-9 lg:!hidden">Apply now</a>
         </div>
       </section>
 
       <section className="bg-white py-12 md:py-16">
-        <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:px-12">
+        <div className="mx-auto grid w-full max-w-[84rem] gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:px-12">
           <article className="min-w-0">
-            {job.summary && <p className="text-lg leading-relaxed text-gray-800 sm:text-xl">{job.summary}</p>}
+            {job.summary && <p className="text-lg leading-relaxed text-crest-ink sm:text-xl">{job.summary}</p>}
 
-            <dl className="mt-8 grid gap-4 rounded-2xl bg-cream p-5 sm:grid-cols-2">
+            <dl className="mt-8 grid gap-4 rounded-2xl bg-crest-mist p-5 sm:grid-cols-2">
               {facts.map(({ icon: Icon, label, value }) => (
                 <div key={label} className="flex items-start gap-3">
-                  <Icon className="mt-0.5 h-5 w-5 shrink-0 text-steel" />
+                  <Icon className="mt-0.5 h-5 w-5 shrink-0 text-crest-royal" />
                   <div>
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</dt>
-                    <dd className="font-semibold text-navy">{value}</dd>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-crest-ink/75">{label}</dt>
+                    <dd className="font-semibold text-crest-ink">{value}</dd>
                   </div>
                 </div>
               ))}
@@ -132,18 +132,18 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
 
             {job.description && (
               <div className="mt-10">
-                <h2 className="text-2xl font-bold text-navy">About the role</h2>
+                <h2 className="text-3xl font-bold">About the role</h2>
                 <div className="mt-4"><JobDescription text={job.description} /></div>
               </div>
             )}
 
             {job.benefits.length > 0 && (
               <div className="mt-10">
-                <h2 className="text-2xl font-bold text-navy">Benefits</h2>
+                <h2 className="text-3xl font-bold">Benefits</h2>
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                   {job.benefits.map((b) => (
-                    <li key={b} className="flex items-center gap-2.5 rounded-lg bg-gold/10 px-4 py-3 text-gray-800">
-                      <Check className="h-5 w-5 shrink-0 text-navy" /> {b}
+                    <li key={b} className="flex items-center gap-2.5 rounded-xl bg-crest-mist px-4 py-3 text-crest-ink">
+                      <Check className="h-5 w-5 shrink-0 text-crest-ink" /> {b}
                     </li>
                   ))}
                 </ul>
@@ -151,43 +151,37 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
             )}
 
             <div className="mt-10">
-              <h2 className="text-2xl font-bold text-navy">Screening and training</h2>
-              <p className="mt-3 text-gray-700">Every Direct Support Professional completes these, and we walk you through each one:</p>
-              <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
-                {onboardingChecks.map((c) => (
-                  <li key={c} className="flex items-start gap-2.5 text-sm text-gray-700">
-                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-steel" /> {c}
-                  </li>
-                ))}
-              </ul>
+              <h2 className="text-3xl font-bold">Screening and training</h2>
+              <p className="mt-3 text-crest-ink/90">Every Direct Support Professional completes these, and we walk you through each one:</p>
+              <VettingList className="mt-5" />
             </div>
 
-            <p className="mt-10 text-sm leading-relaxed text-gray-500">
-              {site.legalName} is an equal opportunity employer. We do not discriminate on the basis of race, colour,
+            <p className="mt-10 text-sm leading-relaxed text-crest-ink/75">
+              {site.legalName} is an equal opportunity employer. We do not discriminate on the basis of race, color,
               religion, sex, national origin, age, disability or any other protected characteristic.
             </p>
           </article>
 
           <aside id="apply" className="scroll-mt-24">
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-lg lg:sticky lg:top-28">
-              <h2 className="text-xl font-bold text-navy">Apply for this job</h2>
-              <p className="mt-1 text-sm text-gray-600">Takes about two minutes. We will call you back.</p>
+            <div className="rounded-[1.25rem] bg-white p-6 shadow-[0_30px_70px_-40px_rgb(19_28_79/60%),0_0_0_1px_#dbe8fb] lg:sticky lg:top-28">
+              <h2 className="text-xl font-bold text-crest-ink">Apply for this job</h2>
+              <p className="mt-1 text-sm text-crest-ink/75">Takes about two minutes. We will call you back.</p>
               <div className="mt-5">
                 <JobApplyForm jobId={job.id} jobTitle={job.title} />
               </div>
               <div className="mt-6 space-y-2 border-t border-gray-100 pt-5 text-sm">
                 {job.apply_url && (
                   <a href={job.apply_url} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-2 font-semibold text-steel hover:underline">
+                    className="flex items-center gap-2 font-semibold text-crest-royal hover:underline">
                     <ExternalLink className="h-4 w-4" /> Apply on CareerPlug instead
                   </a>
                 )}
-                <a href={site.phoneHref} className="flex items-center gap-2 font-semibold text-steel hover:underline">
+                <a href={site.phoneHref} className="flex items-center gap-2 font-semibold text-crest-royal hover:underline">
                   <Phone className="h-4 w-4" /> Questions? Call {site.phone}
                 </a>
                 <a
                   href={`mailto:?subject=${encodeURIComponent(`Job: ${job.title}`)}&body=${encodeURIComponent(`${site.url}/careers/${job.slug}`)}`}
-                  className="flex items-center gap-2 font-semibold text-steel hover:underline"
+                  className="flex items-center gap-2 font-semibold text-crest-royal hover:underline"
                 >
                   <Share2 className="h-4 w-4" /> Send this job to a friend
                 </a>

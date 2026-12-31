@@ -1,35 +1,31 @@
-import Image from 'next/image';
+import Photo from '@/components/site/motion/Photo';
+import { Rise } from '@/components/site/motion/Words';
+import type { SitePhoto } from '@/lib/photos';
 
+/** The top of every inside page: words on the left, the photo hanging like a pennant. */
 export default function PageHero({
-  eyebrow, title, lead, image, imageAlt,
+  title, lead, photo, children,
 }: {
-  eyebrow?: string;
   title: string;
   lead?: string;
-  image: string;
-  imageAlt: string;
+  photo: SitePhoto;
+  children?: React.ReactNode;
 }) {
   return (
-    <section className="relative flex items-center overflow-hidden py-16 sm:py-20 md:py-28 lg:min-h-[30vw] lg:max-h-[34rem]">
-      <div className="absolute inset-0">
-        <Image src={image} alt={imageAlt} fill priority sizes="100vw" className="object-cover object-[60%_center]" />
-        {/* faded so the photograph reads behind the type without fighting it */}
-        <div className="absolute inset-0 bg-navy/25" />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy/90 via-navy/60 to-navy/10" />
-      </div>
-
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
-        {eyebrow && (
-          <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-gold">{eyebrow}</p>
-        )}
-        <h1 className="max-w-4xl text-3xl font-bold leading-tight text-white [text-shadow:0_2px_12px_rgba(12,26,58,0.65)] sm:text-4xl md:text-5xl">
-          {title}
-        </h1>
-        {lead && (
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-gray-50 [text-shadow:0_1px_8px_rgba(12,26,58,0.7)] sm:text-lg md:text-xl">
-            {lead}
-          </p>
-        )}
+    <section className="relative bg-crest-mist lg:mb-20">
+      <div className="mx-auto grid w-full max-w-[84rem] lg:grid-cols-[1fr_1.12fr] lg:gap-14 lg:px-12">
+        <div className="order-2 px-5 pb-12 pt-9 sm:px-8 lg:order-1 lg:px-0 lg:py-20">
+          <h1 data-m="words" className="text-[clamp(2.5rem,6.2vw,4.6rem)] font-extrabold !leading-[1]"><Rise text={title} /></h1>
+          {lead && <p data-m="rise" style={{ '--d': 3 } as React.CSSProperties} className="mt-6 max-w-[46ch] text-lg leading-relaxed text-crest-ink/85 sm:text-xl">{lead}</p>}
+          {children && <div data-m="rise" style={{ '--d': 5 } as React.CSSProperties} className="mt-8">{children}</div>}
+        </div>
+        <Photo
+          photo={photo}
+          shape="pennant"
+          priority
+          sizes="(min-width: 1024px) 52vw, 100vw"
+          className="order-1 aspect-[1/0.8] w-full sm:aspect-[16/10] lg:order-2 lg:-mb-20 lg:aspect-auto lg:h-[calc(100%+5rem)] lg:min-h-[34rem] lg:[--point:4.5rem]"
+        />
       </div>
     </section>
   );

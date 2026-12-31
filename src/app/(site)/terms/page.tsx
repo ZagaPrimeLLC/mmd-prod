@@ -52,7 +52,7 @@ export default function TermsPage() {
         <p>
           Choosing a time on this site sends us a request. It is not a confirmed appointment until a
           member of our team contacts you and confirms it. If you have not heard from us, call{' '}
-          <a href={site.phoneHref} className="font-semibold text-navy underline">
+          <a href={site.phoneHref} className="font-semibold text-crest-ink underline">
             {site.phone}
           </a>
           .
@@ -64,7 +64,7 @@ export default function TermsPage() {
           Applying through this site does not create an offer of employment or a contract. Every
           position is subject to the checks New Jersey requires of a provider, which are described
           on our{' '}
-          <Link href="/careers" className="font-semibold text-navy underline">
+          <Link href="/careers" className="font-semibold text-crest-ink underline">
             careers page
           </Link>
           .

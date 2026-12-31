@@ -138,11 +138,11 @@ export default function NoticeOfPrivacyPracticesPage() {
         </ul>
         <p>
           To exercise any of these rights, contact our {legal.privacyOfficer.title} at{' '}
-          <a href={site.phoneHref} className="font-semibold text-navy underline">
+          <a href={site.phoneHref} className="font-semibold text-crest-ink underline">
             {site.phone}
           </a>{' '}
           or{' '}
-          <a href={`mailto:${site.email}`} className="font-semibold text-navy underline">
+          <a href={`mailto:${site.email}`} className="font-semibold text-crest-ink underline">
             {site.email}
           </a>
           .
@@ -166,7 +166,7 @@ export default function NoticeOfPrivacyPracticesPage() {
         <p>
           If you believe your privacy rights have been violated, tell us. Contact our{' '}
           {legal.privacyOfficer.title} at{' '}
-          <a href={site.phoneHref} className="font-semibold text-navy underline">
+          <a href={site.phoneHref} className="font-semibold text-crest-ink underline">
             {site.phone}
           </a>
           , or write to {site.address.street}, {site.address.city}, {site.address.state}{' '}
@@ -178,7 +178,7 @@ export default function NoticeOfPrivacyPracticesPage() {
           by calling 1-800-368-1019 (TDD 1-800-537-7697), or online at{' '}
           <a
             href="https://www.hhs.gov/ocr/complaints"
-            className="font-semibold text-navy underline"
+            className="font-semibold text-crest-ink underline"
             rel="noopener noreferrer"
             target="_blank"
           >
@@ -196,7 +196,7 @@ export default function NoticeOfPrivacyPracticesPage() {
         <p>
           We will provide this notice in large print or another format you can use, and we will
           explain it to you in your language, free of charge. Ask any member of our staff or call{' '}
-          <a href={site.phoneHref} className="font-semibold text-navy underline">
+          <a href={site.phoneHref} className="font-semibold text-crest-ink underline">
             {site.phone}
           </a>
           .

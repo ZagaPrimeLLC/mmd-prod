@@ -71,7 +71,7 @@ export const CHAT: Record<string, ChatNode> = {
   respite: {
     id: 'respite',
     say: [
-      'Respite Care gives primary caregivers a genuine break, with an individualised plan so your family member keeps their routine while you are away.',
+      'Respite Care gives primary caregivers a genuine break, with an individualized plan so your family member keeps their routine while you are away.',
       'Would you like someone to call you about it?',
     ],
     options: [

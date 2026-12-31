@@ -68,30 +68,30 @@ export default function ContactForm({ sourcePage = '/contact' }: { sourcePage?: 
     <form onSubmit={submit} className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className="block text-sm font-semibold text-gray-800">Your name</label>
+          <label htmlFor="name" className="block text-sm font-semibold text-crest-ink">Your name</label>
           <input id="name" name="name" required autoComplete="name"
-            className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-3 focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy" />
+            className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-3 focus:border-crest-ink focus:outline-none focus:ring-1 focus:ring-crest-ink" />
         </div>
         <div>
-          <label htmlFor="phone" className="block text-sm font-semibold text-gray-800">Phone</label>
+          <label htmlFor="phone" className="block text-sm font-semibold text-crest-ink">Phone</label>
           <input id="phone" name="phone" type="tel" autoComplete="tel"
-            className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-3 focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy" />
+            className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-3 focus:border-crest-ink focus:outline-none focus:ring-1 focus:ring-crest-ink" />
         </div>
       </div>
 
       <div>
-        <label htmlFor="email" className="block text-sm font-semibold text-gray-800">Email</label>
+        <label htmlFor="email" className="block text-sm font-semibold text-crest-ink">Email</label>
         <input id="email" name="email" type="email" autoComplete="email"
-          className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-3 focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy" />
-        <p className="mt-1.5 text-xs text-gray-600">Give us a phone number or an email, whichever you prefer we use.</p>
+          className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-3 focus:border-crest-ink focus:outline-none focus:ring-1 focus:ring-crest-ink" />
+        <p className="mt-1.5 text-xs text-crest-ink/75">Give us a phone number or an email, whichever you prefer we use.</p>
       </div>
 
       <div>
-        <label htmlFor="best-time" className="block text-sm font-semibold text-gray-800">
-          Best time to call <span className="font-normal text-gray-600">(optional)</span>
+        <label htmlFor="best-time" className="block text-sm font-semibold text-crest-ink">
+          Best time to call <span className="font-normal text-crest-ink/75">(optional)</span>
         </label>
         <select id="best-time" name="best_time"
-          className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-3 focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy">
+          className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-3 focus:border-crest-ink focus:outline-none focus:ring-1 focus:ring-crest-ink">
           <option value="">Any time</option>
           <option>Morning</option>
           <option>Afternoon</option>
@@ -109,10 +109,10 @@ export default function ContactForm({ sourcePage = '/contact' }: { sourcePage?: 
 
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={busy}
-          className="rounded-lg bg-navy px-8 py-3.5 font-bold text-white hover:bg-navy-dark disabled:opacity-60">
+          className="rounded-lg bg-crest-ink px-8 py-3.5 font-bold text-white hover:bg-crest-royal disabled:opacity-60">
           {busy ? 'Sending…' : 'Ask us to call me'}
         </button>
-        <a href={site.phoneHref} className="inline-flex items-center gap-2 font-semibold text-navy">
+        <a href={site.phoneHref} className="inline-flex items-center gap-2 font-semibold text-crest-ink">
           <Phone className="h-4 w-4" /> or call {site.phone}
         </a>
       </div>

@@ -51,7 +51,8 @@ export default function AccessibilityPage() {
           </li>
           <li>
             Animation on the site, including the pulsing chat button, switches off automatically for
-            anyone whose device asks for reduced motion.
+            anyone whose device asks for reduced motion. Anyone else can stop it with the Pause motion
+            button on the home page and at the foot of every page.
           </li>
           <li>
             A skip link lets a keyboard or screen reader user jump straight to the main content.
@@ -70,7 +71,7 @@ export default function AccessibilityPage() {
       <Section heading="Another way to reach us, always">
         <p>
           If any part of this website gets in your way, you never have to use it to reach us. Call{' '}
-          <a href={site.phoneHref} className="font-semibold text-navy underline">
+          <a href={site.phoneHref} className="font-semibold text-crest-ink underline">
             {site.phone}
           </a>{' '}
           and a person will help you with anything the site does, including booking a consultation
@@ -88,11 +89,11 @@ export default function AccessibilityPage() {
         <p>
           If you hit something on this site that does not work for you, we want to know so that we
           can fix it. Email{' '}
-          <a href={`mailto:${site.email}`} className="font-semibold text-navy underline">
+          <a href={`mailto:${site.email}`} className="font-semibold text-crest-ink underline">
             {site.email}
           </a>{' '}
           or call{' '}
-          <a href={site.phoneHref} className="font-semibold text-navy underline">
+          <a href={site.phoneHref} className="font-semibold text-crest-ink underline">
             {site.phone}
           </a>
           . Tell us the page and what happened, and we will respond and tell you what we are doing

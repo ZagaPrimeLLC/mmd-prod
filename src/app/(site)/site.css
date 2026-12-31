@@ -1,0 +1,211 @@
+/* The public website. Everything here sits under .mmd-site, so the CRM and the
+   private pages are untouched. The look comes from MMD's crest: navy, the royal
+   blue ribbon, sky blue stripes, the gold border and the pointed foot of the shield. */
+
+.mmd-site {
+  --ink: theme('colors.crest.ink');
+  --royal: theme('colors.crest.royal');
+  --sky: theme('colors.crest.sky');
+  --haze: theme('colors.crest.haze');
+  --mist: theme('colors.crest.mist');
+  --sun: theme('colors.crest.sun');
+  --out: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --shield: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 122' preserveAspectRatio='none'%3E%3Cpath d='M4 0H96Q100 0 100 4V64C100 90 76 106 50 122C24 106 0 90 0 64V4Q0 0 4 0Z'/%3E%3C/svg%3E");
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink);
+  background: #fff;
+  overflow-x: clip;
+}
+:where(.mmd-site h1, .mmd-site h2, .mmd-site h3) {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.mmd-site :where(p, li, dd) { text-wrap: pretty; }
+.mmd-site :where([id]) { scroll-margin-top: 6.5rem; }
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+.mm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.7rem;
+  min-height: 3.4rem; padding: 0.8rem 1.6rem; border-radius: 0.9rem;
+  font-weight: 700; font-size: 1.0625rem; line-height: 1.2; text-align: center;
+  transition: transform 0.25s var(--out), background-color 0.2s, color 0.2s, box-shadow 0.25s;
+}
+.mm-btn:active { transform: scale(0.98); }
+.mm-btn svg { flex-shrink: 0; transition: transform 0.3s var(--out); }
+.mm-btn:hover .mm-go { transform: translateX(5px); }
+.mm-sun { background: var(--sun); color: var(--ink); box-shadow: 0 10px 24px -10px rgb(247 197 30 / 70%); }
+.mm-sun:hover { background: #ffd641; }
+.mm-line { box-shadow: inset 0 0 0 2px currentColor; }
+.mm-line:hover { background: var(--ink); color: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
+.mm-dark .mm-line:hover { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px #fff; }
+.mm-ink { background: var(--ink); color: #fff; }
+.mm-ink:hover { background: var(--royal); }
+.mm-link { font-weight: 700; color: var(--royal); background: linear-gradient(var(--sun), var(--sun)) 0 100% / 100% 2px no-repeat; padding-bottom: 3px; transition: background-size 0.35s var(--out); }
+.mm-link:hover { background-size: 100% 6px; }
+
+/* ── Dark panels ─────────────────────────────────────────────────────── */
+.mm-dark { background-color: var(--ink); color: #fff; }
+.mm-dark :where(a, button, [tabindex]):focus-visible { outline-color: var(--sun) !important; }
+/* the crest's stripes, moving slowly behind the words */
+.mm-striped { position: relative; isolation: isolate; overflow: hidden; }
+.mm-striped::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 -12rem 0 -12rem; opacity: 0.1;
+  background: repeating-linear-gradient(90deg, var(--sky) 0 3rem, transparent 3rem 6rem);
+  -webkit-mask-image: linear-gradient(200deg, #000, transparent 70%); mask-image: linear-gradient(200deg, #000, transparent 70%);
+}
+
+/* ── Photographs ─────────────────────────────────────────────────────── */
+.mm-photo { position: relative; overflow: hidden; isolation: isolate; background: var(--haze); }
+.mm-photo[data-shape='card'] { border-radius: 1.25rem; }
+.mm-photo[data-shape='shield'] { -webkit-mask: var(--shield) 0 0 / 100% 100% no-repeat; mask: var(--shield) 0 0 / 100% 100% no-repeat; }
+.mm-photo[data-shape='pennant'] { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--point, 3rem)), 50% 100%, 0 calc(100% - var(--point, 3rem))); }
+.mm-photo-slide { position: absolute; inset: -5% 0; }
+.mm-photo-fill { position: absolute; inset: 0; transform-origin: var(--focus, 50% 20%); }
+.mm-stripes { position: absolute; inset: 0; z-index: 2; display: flex; pointer-events: none; }
+.mm-stripes i { flex: 1; margin-inline: -0.5px; background: var(--sky); transform: scaleY(0); transform-origin: 50% 0; }
+.mm-stripes i:nth-child(even) { background: #fff; transform-origin: 50% 100%; }
+.mm-stripes i:nth-child(4) { background: var(--sun); }
+
+/* ── Opening film ────────────────────────────────────────────────────── */
+.mm-film { position: absolute; inset: 0; overflow: hidden; background: var(--haze); }
+.mm-film img, .mm-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 20%; }
+@media (max-width: 1023px) {
+  .mm-film { position: relative; aspect-ratio: 1 / 0.92; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.5rem), 50% 100%, 0 calc(100% - 2.5rem)); }
+}
+@media (min-width: 1024px) {
+  .mm-film { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4rem), 50% 100%, 0 calc(100% - 4rem)); }
+  .mm-film img, .mm-film video { object-position: 100% 30%; }
+  .mm-film-wash { position: absolute; inset: 0; background: linear-gradient(90deg, #fff 4%, rgb(255 255 255 / 92%) 26%, rgb(255 255 255 / 55%) 41%, transparent 56%); }
+}
+
+/* ── Service cards that stack ────────────────────────────────────────── */
+.mm-stack > * { position: sticky; top: calc(5.6rem + var(--i) * 0.85rem); }
+@media (max-height: 640px) { .mm-stack > * { position: static; } }
+
+/* ── Photo reel ──────────────────────────────────────────────────────── */
+.mm-reel { overflow-x: auto; scrollbar-width: none; }
+.mm-reel::-webkit-scrollbar { display: none; }
+.mm-reel-track { display: flex; width: max-content; }
+.mm-reel-set { display: flex; gap: 1rem; padding-right: 1rem; }
+.mm-reel figure { width: clamp(15.5rem, 27vw, 25rem); flex-shrink: 0; }
+.mm-ribbon { overflow: hidden; }
+.mm-ribbon .mm-reel-track { flex-wrap: wrap; width: auto; }
+.mm-ribbon .mm-reel-set { flex-wrap: wrap; gap: 0.75rem 2.5rem; }
+.mm-again { display: none; }
+
+/* ── Words that light up, steps and ticks: the finished state ────────── */
+.mm-word { display: inline-block; }
+.mm-word > span { display: inline-block; }
+.mm-draw { transform-origin: 50% 0; }
+.mm-tick path { stroke-dasharray: 1; }
+
+/* ── New Jersey ──────────────────────────────────────────────────────── */
+.mm-map path { fill: var(--sky); stroke: var(--ink); stroke-width: 1.6; }
+.mm-map path[data-home] { fill: var(--sun); }
+
+/* ── Header ──────────────────────────────────────────────────────────── */
+.mm-header { position: sticky; top: 0; z-index: 50; background: rgb(255 255 255 / 94%); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 var(--haze); transition: transform 0.45s var(--out); }
+.mm-header[data-tucked='true']:not(:focus-within) { transform: translateY(-101%); }
+.mm-nav-link { position: relative; padding: 0.7rem 0; font-weight: 600; }
+.mm-nav-link::after { content: ''; position: absolute; inset: auto 0 0.35rem; height: 3px; border-radius: 3px; background: var(--sun); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.3s var(--out); }
+.mm-nav-link:hover::after, .mm-nav-link[aria-current]::after { transform: scaleX(1); }
+.mm-bar { position: fixed; inset: auto 0 0; z-index: 45; display: flex; gap: 0.6rem; padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom)); background: rgb(255 255 255 / 96%); box-shadow: 0 -1px 0 var(--haze), 0 -12px 30px -18px rgb(19 28 79 / 45%); transform: translateY(110%); visibility: hidden; transition: transform 0.4s var(--out), visibility 0.4s; }
+.mm-bar[data-up='true'] { transform: none; visibility: visible; }
+@media (min-width: 1024px) { .mm-bar { display: none; } }
+/* the chat button makes room for that bar */
+@media (max-width: 1023px) { .mmd-site:has(.mm-bar[data-up='true']) .mm-chat { bottom: calc(5.4rem + env(safe-area-inset-bottom)); } }
+.mm-chat { transition: bottom 0.4s var(--out); }
+
+/* ── Forms ───────────────────────────────────────────────────────────── */
+.mmd-site main form :is(input:not([type='checkbox']):not([type='file']), select, textarea) { min-height: 3.25rem; border-color: #7f8bb3; border-radius: 0.75rem; color: var(--ink); }
+.mmd-site main form :is(input, select, textarea):focus { border-color: var(--royal); box-shadow: 0 0 0 3px var(--haze); }
+.mmd-site main form button[type='submit'] { min-height: 3.4rem; border-radius: 0.9rem; font-size: 1.0625rem; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   Movement. Every rule below needs data-motion="on", which is never set for
+   someone who asked for reduced motion and is taken off by Pause motion. Take
+   it all away and the page above is complete.
+   ════════════════════════════════════════════════════════════════════════ */
+[data-motion='on'] [data-m='rise'] { transition: opacity 0.8s ease, transform 0.95s var(--out); transition-delay: calc(var(--d, 0) * 90ms); }
+[data-motion='on'] [data-m='rise']:not([data-in]) { opacity: 0; transform: translateY(2.4rem); }
+
+/* headings: each word climbs out of its own line */
+[data-motion='on'] .mm-word { overflow: hidden; padding: 0.12em 0.05em 0.18em; margin: -0.12em -0.05em -0.18em; vertical-align: bottom; }
+[data-motion='on'] [data-m='words'] .mm-word > span { transition: transform 0.95s var(--out); transition-delay: calc(var(--i) * 65ms); }
+[data-motion='on'] [data-m='words']:not([data-in]) .mm-word > span { transform: translateY(125%) rotate(5deg); }
+
+/* photographs: the stripes lift, the picture keeps drifting */
+[data-motion='on'] .mm-stripes i { transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1); }
+[data-motion='on'] [data-m='wipe']:not([data-in]) .mm-stripes i { transform: scaleY(1.01); }
+[data-motion='on'] .mm-stripes i:nth-child(2) { transition-delay: 70ms; }
+[data-motion='on'] .mm-stripes i:nth-child(3) { transition-delay: 140ms; }
+[data-motion='on'] .mm-stripes i:nth-child(4) { transition-delay: 210ms; }
+[data-motion='on'] .mm-stripes i:nth-child(5) { transition-delay: 280ms; }
+[data-motion='on'] .mm-stripes i:nth-child(6) { transition-delay: 350ms; }
+[data-motion='on'] .mm-stripes i:nth-child(7) { transition-delay: 420ms; }
+[data-motion='on'] .mm-photo-slide { transform: translate3d(0, calc(var(--pc, 0) * 4.2%), 0); }
+@keyframes mm-in { from { transform: scale(1); } to { transform: scale(1.13); } }
+@keyframes mm-left { from { transform: scale(1.12) translateX(3%); } to { transform: scale(1.06) translateX(-2.4%); } }
+@keyframes mm-right { from { transform: scale(1.06) translateX(-2.4%); } to { transform: scale(1.12) translateX(3%); } }
+[data-motion='on'] :is(.mm-drift-in, .mm-drift-left, .mm-drift-right) { animation: mm-in 13s ease-in-out infinite alternate; animation-play-state: paused; }
+[data-motion='on'] .mm-drift-left { animation-name: mm-left; }
+[data-motion='on'] .mm-drift-right { animation-name: mm-right; }
+[data-motion='on'] [data-live='on'] :is(.mm-drift-in, .mm-drift-left, .mm-drift-right) { animation-play-state: running; }
+
+/* the opening film: a shield that opens out to the full screen, then eases back as you scroll on */
+@keyframes mm-open-wide { from { clip-path: polygon(56% 14%, 90% 14%, 90% 60%, 73% 88%, 56% 60%); } }
+@keyframes mm-open-tall { from { clip-path: polygon(16% 6%, 84% 6%, 84% 60%, 50% 92%, 16% 60%); } }
+[data-motion='on'] .mm-film { animation: mm-open-tall 1.5s 0.1s cubic-bezier(0.75, 0, 0.15, 1) backwards; }
+@media (min-width: 1024px) { [data-motion='on'] .mm-film { animation-name: mm-open-wide; } }
+[data-motion='on'] .mm-film-in { position: absolute; inset: 0; transform: translate3d(0, calc(var(--p, 0) * 9%), 0) scale(calc(1 + var(--p, 0) * 0.14)); transform-origin: 65% 30%; }
+[data-motion='on'] .mm-hero-words { transform: translate3d(0, calc(var(--p, 0) * -3.5rem), 0); }
+
+/* service cards: each settles back a little as the next slides over it */
+[data-motion='on'] .mm-card-in { transform: scale(calc(1 - max(0, var(--p, 0) - 0.55) * 0.12)); transform-origin: 50% 0; }
+
+/* the reel: glides on its own, and faster while you scroll. Rows run opposite ways. */
+@keyframes mm-glide { to { transform: translate3d(-50%, 0, 0); } }
+[data-motion='on'] .mm-reel { overflow: hidden; }
+[data-motion='on'] .mm-again { display: flex; }
+[data-motion='on'] .mm-reel-track { animation: mm-glide var(--t, 70s) linear infinite; animation-play-state: paused; }
+[data-motion='on'] [data-live='on'] .mm-reel-track { animation-play-state: running; }
+[data-motion='on'] .mm-reel[data-back] .mm-reel-track { animation-direction: reverse; }
+[data-motion='on'] .mm-reel-shift { transform: translate3d(calc(var(--pc, 0) * -9vw), 0, 0); }
+[data-motion='on'] .mm-reel[data-back] .mm-reel-shift { transform: translate3d(calc(var(--pc, 0) * 9vw), 0, 0); }
+[data-motion='on'] .mm-reel-shift { margin-inline: -10vw; }
+[data-motion='on'] .mm-ribbon .mm-reel-track { flex-wrap: nowrap; width: max-content; }
+[data-motion='on'] .mm-ribbon .mm-reel-set { flex-wrap: nowrap; padding-right: 2.5rem; }
+@media (hover: hover) { [data-motion='on'] .mm-reel:hover .mm-reel-track { animation-play-state: paused; } }
+
+/* a passage lights up as it is read */
+[data-motion='on'] .mm-light > span { opacity: clamp(0.22, calc((var(--p, 0) * 1.18 - var(--i) / var(--n)) * 9), 1); }
+
+/* a line draws itself beside the steps; ticks draw themselves */
+[data-motion='on'] .mm-draw { transform: scaleY(var(--p, 0)); }
+[data-motion='on'] .mm-tick path { transition: stroke-dashoffset 0.55s ease-out; transition-delay: calc(var(--d, 0) * 110ms + 0.15s); stroke-dashoffset: 0; }
+[data-motion='on'] [data-m]:not([data-in]) .mm-tick path { stroke-dashoffset: 1; }
+
+/* the counties fill in from north to south, then the office pulses */
+[data-motion='on'] .mm-map path { transition: fill 0.7s ease; transition-delay: calc(var(--i) * 65ms); }
+[data-motion='on'] .mm-map:not([data-in]) path { fill: rgb(116 170 240 / 14%); }
+@keyframes mm-ping { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(3.4); opacity: 0; } }
+.mm-ping { transform-box: fill-box; transform-origin: center; opacity: 0; }
+[data-motion='on'] .mm-ping { animation: mm-ping 2.6s ease-out infinite; }
+
+[data-motion='on'] .mm-striped::before { animation: mm-stripe-run 26s linear infinite; }
+@keyframes mm-stripe-run { to { transform: translateX(6rem); } }
+
+/* the phone menu opens one line at a time */
+@keyframes mm-menu { from { opacity: 0; transform: translateY(1.2rem); } }
+[data-motion='on'] .mm-menu > * { animation: mm-menu 0.55s calc(var(--i, 0) * 45ms) var(--out) backwards; }
+
+/* cards lift toward a pointer */
+.mm-lift { transition: box-shadow 0.35s, translate 0.35s var(--out); }
+@media (hover: hover) { [data-motion='on'] .mm-lift:hover { translate: 0 -6px; } .mm-lift:hover { box-shadow: 0 26px 50px -28px rgb(19 28 79 / 55%); } }
+
+.mmd-site[data-motion='off'] :is(.mmd-chat-fab, .mmd-chat-halo) { animation: none; }
+.mmd-site[data-motion='off'] .mmd-chat-halo { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .mmd-site *, .mmd-site *::before, .mmd-site *::after { transition-duration: 0.01ms !important; } }

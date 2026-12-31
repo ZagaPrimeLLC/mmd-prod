@@ -10,7 +10,7 @@ import { site } from '@/lib/site';
 import FormPrivacyNote from '@/components/site/FormPrivacyNote';
 
 const field =
-  'mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-3 focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy disabled:bg-gray-50 disabled:text-gray-400';
+  'mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-3 focus:border-crest-ink focus:outline-none focus:ring-1 focus:ring-crest-ink disabled:bg-gray-50 disabled:text-gray-400';
 
 // True only in the browser. The page itself is built ahead of time, so the
 // times are worked out when someone opens it, never frozen at build time.
@@ -69,24 +69,24 @@ export default function BookingFlow() {
   return (
     <form onSubmit={submit} className="space-y-5">
       <div>
-        <p className="flex items-center gap-2 font-semibold text-navy">
-          <CalendarCheck className="h-5 w-5 text-steel" />
+        <p className="flex items-center gap-2 font-semibold text-crest-ink">
+          <CalendarCheck className="h-5 w-5 text-crest-royal" />
           Pick a time that suits you
         </p>
-        <p className="mt-2 text-sm text-gray-600">
+        <p className="mt-2 text-sm text-crest-ink/75">
           Tuesdays and Thursdays, 11am to 4pm. Each consultation is about {SLOT_MINUTES} minutes.
         </p>
       </div>
 
       {inBrowser && days.length === 0 ? (
-        <p className="rounded-lg bg-cream p-4 text-sm text-gray-700">
+        <p className="rounded-lg bg-crest-mist p-4 text-sm text-crest-ink/90">
           No times are open in the next few weeks. Please call{' '}
-          <a href={site.phoneHref} className="font-semibold text-navy underline">{site.phone}</a>.
+          <a href={site.phoneHref} className="font-semibold text-crest-ink underline">{site.phone}</a>.
         </p>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="b-day" className="block text-sm font-semibold text-gray-800">Day</label>
+            <label htmlFor="b-day" className="block text-sm font-semibold text-crest-ink">Day</label>
             <select
               id="b-day"
               required
@@ -100,7 +100,7 @@ export default function BookingFlow() {
             </select>
           </div>
           <div>
-            <label htmlFor="b-time" className="block text-sm font-semibold text-gray-800">Time</label>
+            <label htmlFor="b-time" className="block text-sm font-semibold text-crest-ink">Time</label>
             <select
               id="b-time"
               required
@@ -118,17 +118,17 @@ export default function BookingFlow() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="b-name" className="block text-sm font-semibold text-gray-800">Your name</label>
+          <label htmlFor="b-name" className="block text-sm font-semibold text-crest-ink">Your name</label>
           <input id="b-name" name="name" required autoComplete="name" className={field} />
         </div>
         <div>
-          <label htmlFor="b-phone" className="block text-sm font-semibold text-gray-800">Phone</label>
+          <label htmlFor="b-phone" className="block text-sm font-semibold text-crest-ink">Phone</label>
           <input id="b-phone" name="phone" type="tel" required autoComplete="tel" className={field} />
         </div>
       </div>
 
       <div>
-        <label htmlFor="b-email" className="block text-sm font-semibold text-gray-800">Email</label>
+        <label htmlFor="b-email" className="block text-sm font-semibold text-crest-ink">Email</label>
         <input id="b-email" name="email" type="email" required autoComplete="email" className={field} />
       </div>
 
@@ -141,7 +141,7 @@ export default function BookingFlow() {
       )}
 
       <button type="submit" disabled={busy}
-        className="rounded-lg bg-gold px-8 py-3.5 font-bold text-navy hover:bg-gold-dark disabled:opacity-60">
+        className="rounded-lg bg-crest-sun px-8 py-3.5 font-bold text-crest-ink hover:bg-[#ffd641] disabled:opacity-60">
         {busy ? 'Requesting…' : 'Request this time'}
       </button>
     </form>

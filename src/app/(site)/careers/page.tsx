@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import {
-  Check, Clock, GraduationCap, HeartHandshake, CalendarClock, TrendingUp, PhoneCall, ClipboardCheck, UserCheck, Rocket,
-} from 'lucide-react';
+import { Clock } from 'lucide-react';
 import PageHero from '@/components/site/PageHero';
 import CareersForm from '@/components/site/CareersForm';
 import JobListings, { type PublicJob } from '@/components/site/JobListings';
+import Steps from '@/components/site/Steps';
+import VettingList from '@/components/site/VettingList';
+import Photo from '@/components/site/motion/Photo';
+import { Rise } from '@/components/site/motion/Words';
+import { PHOTOS } from '@/lib/photos';
 import { getOpenJobs } from '@/lib/public-jobs';
-import { site, onboardingChecks } from '@/lib/site';
+import { site } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Caregiver jobs',
@@ -20,18 +22,21 @@ export const metadata: Metadata = {
 // this is only the fallback.
 export const revalidate = 300;
 
+const WRAP = 'mx-auto w-full max-w-[84rem] px-5 sm:px-8 lg:px-12';
+const H2 = 'text-[clamp(2.3rem,5vw,3.9rem)] font-extrabold !leading-[1.03]';
+
 const perks = [
-  { icon: CalendarClock, title: 'Flexible schedules', body: 'Part-time, full-time, weekends and overnights. Work the hours that fit your life.' },
-  { icon: GraduationCap, title: 'Paid training', body: 'Rutgers Boggs Center training and CPR and First Aid certification, with support at every step.' },
-  { icon: HeartHandshake, title: 'Work that matters', body: 'Help adults with disabilities live safely, independently and with dignity in their own community.' },
-  { icon: TrendingUp, title: 'Room to grow', body: 'Ongoing training on the latest NJ DDD changes, and a path into senior and coordinator roles.' },
+  { title: 'Flexible schedules', body: 'Part-time, full-time, weekends and overnights. Work the hours that fit your life.' },
+  { title: 'Paid training', body: 'Rutgers Boggs Center training and CPR and First Aid certification, with support at every step.' },
+  { title: 'Work that matters', body: 'Help adults with disabilities live safely, independently and with dignity in their own community.' },
+  { title: 'Room to grow', body: 'Ongoing training on the latest NJ DDD changes, and a path into senior and coordinator roles.' },
 ];
 
 const steps = [
-  { icon: ClipboardCheck, title: 'Apply online', body: 'Pick a position below and send a short application. It takes a couple of minutes.' },
-  { icon: PhoneCall, title: 'Quick phone call', body: 'Our hiring team calls you to talk through the role and your availability.' },
-  { icon: UserCheck, title: 'Meet us in person', body: `Come to the office for your appointment, ${site.walkIn}.` },
-  { icon: Rocket, title: 'Screening and training', body: 'We guide you through background checks, training and certification, then match you with a client.' },
+  { title: 'Apply online', body: 'Pick a position below and send a short application. It takes a couple of minutes.' },
+  { title: 'Quick phone call', body: 'Our hiring team calls you to talk through the role and your availability.' },
+  { title: 'Meet us in person', body: `Come to the office for your appointment, ${site.walkIn}.` },
+  { title: 'Screening and training', body: 'We guide you through background checks, training and certification, then match you with a client.' },
 ];
 
 export default async function CareersPage() {
@@ -45,133 +50,90 @@ export default async function CareersPage() {
   return (
     <>
       <PageHero
-        eyebrow="Careers"
         title="Better care starts with you"
         lead="Join a team of dedicated Direct Support Professionals making a real difference in the lives of adults with special needs across New Jersey."
-        image="/images/training.jpg"
-        imageAlt="A trainer at a flip chart speaking with a table of support workers"
-      />
+        photo={PHOTOS.mentor}
+      >
+        <a href="#openings" className="mm-btn mm-sun">See open positions</a>
+      </PageHero>
 
-      {/* ── Open positions ─────────────────────────────────────────── */}
-      <section id="openings" className="scroll-mt-24 bg-white py-16 md:py-20">
-        <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-gold-deep">We are hiring</p>
-              <h2 className="mt-1 text-3xl font-bold text-navy md:text-4xl">Open positions</h2>
-            </div>
-            <a href="#interest" className="text-sm font-semibold text-steel hover:underline">
-              Don&apos;t see a fit? Register your interest →
-            </a>
-          </div>
-
-          {listed.length > 0 ? (
-            <JobListings jobs={listed} />
-          ) : (
-            <div className="rounded-2xl border border-dashed border-gray-300 p-8 text-center">
-              <h3 className="text-lg font-bold text-navy">No positions listed right now</h3>
-              <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-gray-600">
-                We hire continuously across New Jersey. Register your interest below and we will contact you when a
-                case opens near you.
-              </p>
-            </div>
-          )}
+      <section id="openings" className="mx-auto w-full max-w-[68rem] px-5 py-20 sm:px-8 lg:py-28">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+          <h2 data-m="words" className={H2}><Rise text="Open positions" /></h2>
+          <a href="#interest" className="mm-link text-lg">Don&apos;t see a fit? Register your interest</a>
         </div>
+
+        {listed.length > 0 ? (
+          <JobListings jobs={listed} />
+        ) : (
+          <div className="rounded-[1.25rem] bg-crest-mist p-8 text-center">
+            <h3 className="text-2xl font-bold">No positions listed right now</h3>
+            <p className="mx-auto mt-3 max-w-lg text-lg leading-relaxed">
+              We hire continuously across New Jersey. Register your interest below and we will contact you when a case
+              opens near you.
+            </p>
+          </div>
+        )}
       </section>
 
-      {/* ── Why MMD ────────────────────────────────────────────────── */}
-      <section className="bg-cream py-16 md:py-20">
-        <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-bold text-navy md:text-4xl">Why work with MMD</h2>
-            <p className="mt-3 text-lg text-gray-600">A New Jersey DDD approved provider that invests in the people who do the work.</p>
+      <section data-live="" className="mm-striped mm-dark">
+        <div className={`${WRAP} grid gap-12 py-20 lg:grid-cols-[1fr_1.3fr] lg:gap-20 lg:py-32`}>
+          <div>
+            <h2 data-m="words" className={H2}><Rise text="Why work with MMD" /></h2>
+            <p data-m="rise" className="mt-6 max-w-[38ch] text-lg leading-relaxed text-white/90 sm:text-xl">A New Jersey DDD approved provider that invests in the people who do the work.</p>
+            <Photo photo={PHOTOS.garden} shape="shield" sizes="(min-width: 1024px) 30vw, 80vw" className="mt-10 aspect-[1/1.16] w-[min(100%,22rem)]" />
           </div>
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {perks.map(({ icon: Icon, title, body }) => (
-              <div key={title} className="rounded-2xl bg-white p-6 shadow-sm">
-                <div className="grid h-12 w-12 place-items-center rounded-xl bg-navy">
-                  <Icon className="h-6 w-6 text-gold" />
-                </div>
-                <h3 className="mt-4 text-lg font-bold text-navy">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-gray-600">{body}</p>
+          <dl>
+            {perks.map(({ title, body }) => (
+              <div key={title} data-m="rise" className="border-t border-white/25 py-7 last:border-b">
+                <dt className="font-display text-[1.75rem] font-bold leading-tight text-crest-sun sm:text-4xl">{title}</dt>
+                <dd className="mt-2.5 max-w-[50ch] text-lg leading-relaxed text-white/90">{body}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      {/* ── How hiring works ───────────────────────────────────────── */}
-      <section className="bg-white py-16 md:py-20">
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:px-12">
-          <div>
-            <h2 className="text-3xl font-bold text-navy md:text-4xl">How hiring works</h2>
-            <ol className="mt-8 space-y-6">
-              {steps.map(({ icon: Icon, title, body }, i) => (
-                <li key={title} className="flex gap-4">
-                  <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold/20 text-navy">
-                    <Icon className="h-5 w-5" />
-                    <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-navy text-[11px] font-bold text-white">
-                      {i + 1}
-                    </span>
-                  </span>
-                  <div>
-                    <h3 className="font-bold text-navy">{title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-gray-600">{body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-
-            <h3 className="mt-10 font-bold text-navy">What every role requires</h3>
-            <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
-              {onboardingChecks.map((c) => (
-                <li key={c} className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-steel" />
-                  <span className="text-sm text-gray-700">{c}</span>
-                </li>
-              ))}
-            </ul>
+      <section className={`${WRAP} grid gap-14 py-20 lg:grid-cols-[1fr_1.1fr] lg:gap-24 lg:py-32`}>
+        <div>
+          <div className="lg:sticky lg:top-28">
+            <h2 data-m="words" className={H2}><Rise text="How hiring works" /></h2>
+            <Photo photo={PHOTOS.team} sizes="(min-width: 1024px) 45vw, 100vw" className="mt-9 aspect-[4/3]" />
           </div>
-          <Image
-            src="/images/team-office.jpg"
-            alt="Five support workers in navy polo shirts standing outside an office"
-            width={1200}
-            height={900}
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="rounded-2xl shadow-lg"
-          />
+        </div>
+        <div className="lg:pt-24"><Steps steps={steps} /></div>
+      </section>
+
+      <section className="bg-crest-mist">
+        <div className={`${WRAP} grid gap-10 py-20 lg:grid-cols-[1fr_1.25fr] lg:gap-20 lg:py-28`}>
+          <div>
+            <h2 data-m="words" className={H2}><Rise text="What every role requires" /></h2>
+            <Photo photo={PHOTOS.cpr} sizes="(min-width: 1024px) 40vw, 100vw" className="mt-9 aspect-[4/3]" />
+          </div>
+          <VettingList className="content-start" />
         </div>
       </section>
 
-      {/* ── General interest ───────────────────────────────────────── */}
-      <section id="interest" className="scroll-mt-24 bg-cream py-16 md:py-20">
-        <div className="mx-auto grid w-full max-w-7xl items-start gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:px-12">
-          <div>
-            <h2 className="text-3xl font-bold text-navy">Don&apos;t see the right role?</h2>
-            <p className="mt-3 leading-relaxed text-gray-700">
-              We take on new clients across New Jersey all the time. Tell us where and when you can work, and we will
-              call you as soon as a case opens near you.
+      <section id="interest" className={`${WRAP} grid items-start gap-12 py-20 lg:grid-cols-[1fr_1.25fr] lg:gap-20 lg:py-28`}>
+        <div>
+          <h2 data-m="words" className={H2}><Rise text="Don't see the right role?" /></h2>
+          <p className="mt-5 max-w-[46ch] text-lg leading-relaxed">
+            We take on new clients across New Jersey all the time. Tell us where and when you can work, and we will call
+            you as soon as a case opens near you.
+          </p>
+          <div className="mt-8 rounded-[1.25rem] bg-crest-sun p-6 sm:p-7">
+            <p className="flex items-center gap-2.5 text-xl font-bold"><Clock aria-hidden className="h-5 w-5" /> Prefer to come in?</p>
+            <p className="mt-2 text-lg leading-relaxed">
+              Walk-in hours for applications and paperwork are <strong>{site.walkIn}</strong> at {site.address.street},{' '}
+              {site.address.city}, {site.address.state} {site.address.zip}.
             </p>
-            <div className="mt-8 rounded-2xl bg-white p-6 shadow-sm">
-              <p className="flex items-center gap-2 font-semibold text-navy">
-                <Clock className="h-5 w-5 text-steel" /> Prefer to come in?
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-gray-700">
-                Walk-in hours for applications and paperwork are <strong>{site.walkIn}</strong> at{' '}
-                {site.address.street}, {site.address.city}, {site.address.state} {site.address.zip}.
-              </p>
-              <a href={site.phoneHref} className="mt-4 inline-block font-semibold text-steel hover:underline">
-                Or call {site.phone}
-              </a>
-            </div>
+            <a href={site.phoneHref} className="mt-4 inline-block font-bold underline underline-offset-4">Or call {site.phone}</a>
           </div>
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-            <h3 className="text-xl font-bold text-navy">Register your interest</h3>
-            <p className="mt-2 text-sm text-gray-600">It takes a couple of minutes. We will call you to talk it through.</p>
-            <div className="mt-6">
-              <CareersForm />
-            </div>
-          </div>
+        </div>
+        <div className="rounded-[1.25rem] bg-white p-6 shadow-[0_30px_70px_-40px_rgb(19_28_79/60%),0_0_0_1px_#dbe8fb] sm:p-9">
+          <h3 className="text-3xl font-bold">Register your interest</h3>
+          <p className="mt-2 text-lg">It takes a couple of minutes. We will call you to talk it through.</p>
+          <div className="mt-7"><CareersForm /></div>
         </div>
       </section>
     </>

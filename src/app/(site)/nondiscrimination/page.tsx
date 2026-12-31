@@ -39,7 +39,7 @@ export default function NondiscriminationPage() {
             to you free of charge.
           </strong>{' '}
           Call{' '}
-          <a href={site.phoneHref} className="font-semibold text-navy underline">
+          <a href={site.phoneHref} className="font-semibold text-crest-ink underline">
             {site.phone}
           </a>
           .
@@ -52,7 +52,7 @@ export default function NondiscriminationPage() {
         </p>
         <p>
           If you need any of this, ask any member of our staff or call{' '}
-          <a href={site.phoneHref} className="font-semibold text-navy underline">
+          <a href={site.phoneHref} className="font-semibold text-crest-ink underline">
             {site.phone}
           </a>
           . You will never be charged for it, and you will never be asked to bring your own
@@ -69,9 +69,9 @@ export default function NondiscriminationPage() {
           {legal.languages.map((lang) => (
             <li
               key={lang.code}
-              className="rounded-lg border border-gray-200 bg-cream px-4 py-3 text-sm text-gray-700"
+              className="rounded-lg border border-gray-200 bg-crest-mist px-4 py-3 text-sm text-crest-ink/90"
             >
-              <span className="font-semibold text-navy">
+              <span className="font-semibold text-crest-ink">
                 <span lang={lang.code} dir="auto">{lang.name}</span>
                 {lang.english !== lang.name && ` (${lang.english})`}
               </span>
@@ -89,11 +89,11 @@ export default function NondiscriminationPage() {
           described above, you can file a grievance with our {legal.civilRightsCoordinator.title}{' '}
           at {site.address.street},{' '}
           {site.address.city}, {site.address.state} {site.address.zip}, by phone at{' '}
-          <a href={site.phoneHref} className="font-semibold text-navy underline">
+          <a href={site.phoneHref} className="font-semibold text-crest-ink underline">
             {site.phone}
           </a>
           , or by email at{' '}
-          <a href={`mailto:${site.email}`} className="font-semibold text-navy underline">
+          <a href={`mailto:${site.email}`} className="font-semibold text-crest-ink underline">
             {site.email}
           </a>
           .
@@ -107,7 +107,7 @@ export default function NondiscriminationPage() {
           Services, Office for Civil Rights, online at{' '}
           <a
             href="https://ocrportal.hhs.gov/ocr/portal/lobby.jsf"
-            className="font-semibold text-navy underline"
+            className="font-semibold text-crest-ink underline"
             rel="noopener noreferrer"
             target="_blank"
           >

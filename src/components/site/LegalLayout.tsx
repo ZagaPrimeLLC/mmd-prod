@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { Rise } from '@/components/site/motion/Words';
 import { site } from '@/lib/site';
 
 export function Section({ heading, children }: { heading: string; children: ReactNode }) {
   return (
-    <section className="mt-10 first:mt-0">
-      <h2 className="text-xl font-bold text-navy md:text-2xl">{heading}</h2>
-      <div className="mt-4 space-y-4 text-base leading-relaxed text-gray-700">{children}</div>
+    <section className="mt-12 first:mt-0">
+      <h2 className="text-2xl font-bold md:text-3xl">{heading}</h2>
+      <div className="mt-4 space-y-4 text-[1.0625rem] leading-relaxed text-crest-ink/90">{children}</div>
     </section>
   );
 }
@@ -24,16 +25,11 @@ export default function LegalLayout({
 }) {
   return (
     <>
-      <section className="bg-navy py-14 md:py-20">
+      <section data-live="" className="mm-striped mm-dark py-16 lg:py-24">
         <div className="mx-auto w-full max-w-4xl px-5 sm:px-8 lg:px-12">
-          <p className="text-sm font-semibold uppercase tracking-wider text-gold">
-            {site.legalName}
-          </p>
-          <h1 className="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl">
-            {title}
-          </h1>
-          {intro && <p className="mt-5 text-lg leading-relaxed text-gray-100">{intro}</p>}
-          <p className="mt-6 text-sm text-gray-300">Effective {effective}</p>
+          <h1 data-m="words" className="text-[clamp(2.3rem,6vw,4rem)] font-extrabold !leading-[1.03]"><Rise text={title} /></h1>
+          {intro && <p data-m="rise" className="mt-6 text-lg leading-relaxed text-white/90 sm:text-xl">{intro}</p>}
+          <p className="mt-6 text-white/80">{site.legalName}. Effective {effective}</p>
         </div>
       </section>
 
@@ -41,31 +37,31 @@ export default function LegalLayout({
         <div className="mx-auto w-full max-w-4xl px-5 sm:px-8 lg:px-12">{children}</div>
       </div>
 
-      <div className="border-t border-gray-100 bg-cream py-10">
+      <div className="border-t border-gray-100 bg-crest-mist py-10">
         <div className="mx-auto w-full max-w-4xl px-5 sm:px-8 lg:px-12">
-          <p className="text-sm font-semibold text-navy">Questions about this notice</p>
-          <p className="mt-2 text-sm leading-relaxed text-gray-700">
+          <p className="text-sm font-semibold text-crest-ink">Questions about this notice</p>
+          <p className="mt-2 text-sm leading-relaxed text-crest-ink/90">
             Call{' '}
-            <a href={site.phoneHref} className="font-semibold text-navy underline">
+            <a href={site.phoneHref} className="font-semibold text-crest-ink underline">
               {site.phone}
             </a>
             , email{' '}
-            <a href={`mailto:${site.email}`} className="font-semibold text-navy underline">
+            <a href={`mailto:${site.email}`} className="font-semibold text-crest-ink underline">
               {site.email}
             </a>
             , or write to {site.address.street}, {site.address.city}, {site.address.state}{' '}
             {site.address.zip}.
           </p>
-          <p className="mt-4 text-sm text-gray-600">
-            <Link href="/privacy" className="underline hover:text-navy">Privacy Policy</Link>
+          <p className="mt-4 text-sm text-crest-ink/75">
+            <Link href="/privacy" className="underline hover:text-crest-ink">Privacy Policy</Link>
             {' · '}
-            <Link href="/notice-of-privacy-practices" className="underline hover:text-navy">Notice of Privacy Practices</Link>
+            <Link href="/notice-of-privacy-practices" className="underline hover:text-crest-ink">Notice of Privacy Practices</Link>
             {' · '}
-            <Link href="/nondiscrimination" className="underline hover:text-navy">Nondiscrimination and Language Assistance</Link>
+            <Link href="/nondiscrimination" className="underline hover:text-crest-ink">Nondiscrimination and Language Assistance</Link>
             {' · '}
-            <Link href="/accessibility" className="underline hover:text-navy">Accessibility</Link>
+            <Link href="/accessibility" className="underline hover:text-crest-ink">Accessibility</Link>
             {' · '}
-            <Link href="/terms" className="underline hover:text-navy">Terms of Use</Link>
+            <Link href="/terms" className="underline hover:text-crest-ink">Terms of Use</Link>
           </p>
         </div>
       </div>

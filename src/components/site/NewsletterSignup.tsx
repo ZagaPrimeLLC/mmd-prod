@@ -39,7 +39,7 @@ export default function NewsletterSignup() {
   if (done) {
     return (
       <p className="flex items-start gap-2 rounded-lg bg-white/10 p-3.5 text-sm text-gray-100">
-        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-crest-sun" />
         You are on the list. We will only send occasional updates about our services and openings.
       </p>
     );
@@ -63,7 +63,7 @@ export default function NewsletterSignup() {
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-gold px-4 py-2.5 text-sm font-bold text-navy hover:bg-gold-dark disabled:opacity-60"
+          className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-crest-sun px-4 py-2.5 text-sm font-bold text-crest-ink hover:bg-[#ffd641] disabled:opacity-60"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
           Join
