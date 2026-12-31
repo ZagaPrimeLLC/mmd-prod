@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { motionOn } from '@/components/site/motion/state';
 
 /**
  * A figure that counts up once when it scrolls into view. The final value is
@@ -14,12 +15,13 @@ export default function CountUp({ value, suffix = '', duration = 1600 }: { value
   useEffect(() => {
     const el = ref.current;
     if (!el || !('IntersectionObserver' in window)) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    
 
     let raf = 0;
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
+      if (!motionOn()) return;
       const start = performance.now();
       const tick = (now: number) => {
         const t = Math.min(1, (now - start) / duration);

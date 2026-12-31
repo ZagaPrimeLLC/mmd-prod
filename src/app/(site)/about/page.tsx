@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import PageHero from '@/components/site/PageHero';
 import TrustBadges from '@/components/site/TrustBadges';
+import MovingPhoto from '@/components/site/motion/MovingPhoto';
 import CTABanner from '@/components/site/CTABanner';
 import { values } from '@/lib/site';
 
@@ -45,14 +46,11 @@ export default async function AboutPage() {
               </p>
             </div>
           </div>
-          <Image
-            src={PHOTOS['about-teamwork'].src}
-            alt={PHOTOS['about-teamwork'].alt}
-            width={PHOTOS['about-teamwork'].width}
-            height={PHOTOS['about-teamwork'].height}
-            sizes="(min-width: 768px) 50vw, 100vw"
-            className="w-full rounded-[20px]"
-          />
+          <div className="relative w-full overflow-hidden rounded-[20px]" style={{ aspectRatio: `${PHOTOS['about-teamwork'].width} / ${PHOTOS['about-teamwork'].height}` }}>
+            <MovingPhoto drift="left">
+              <Image src={PHOTOS['about-teamwork'].src} alt={PHOTOS['about-teamwork'].alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+            </MovingPhoto>
+          </div>
         </div>
       </section>
 

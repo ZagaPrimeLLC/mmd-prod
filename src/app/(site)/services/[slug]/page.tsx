@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo-metadata';
 import { PHOTOS, type Photo } from '@/lib/photos';
 import ArtImage from '@/components/site/ArtImage';
+import MovingPhoto from '@/components/site/motion/MovingPhoto';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageHero from '@/components/site/PageHero';
@@ -95,7 +96,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
       <section className="grid gap-3 px-3 pt-3">
         <div className={`relative overflow-hidden rounded-[20px] ${bandAspect(SECOND[s.slug])}`}>
-          <ArtImage photo={SECOND[s.slug]} className="mmd-drift" />
+          <MovingPhoto drift="left"><ArtImage photo={SECOND[s.slug]} /></MovingPhoto>
         </div>
         <div className="rounded-[20px] bg-paper px-6 py-14 sm:px-12 md:py-20">
           <div className="mx-auto max-w-[52rem]">

@@ -6,6 +6,8 @@ import ChatAssistant from '@/components/site/ChatAssistant';
 import SiteTracking from '@/components/site/SiteTracking';
 import Announcement from '@/components/site/Announcement';
 import PreviewBanner from '@/components/site/PreviewBanner';
+import SiteMotion from '@/components/site/motion/SiteMotion';
+import './motion.css';
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const schedule = await getSchedule();
@@ -24,6 +26,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteFooter />
       <ChatAssistant hours={hours} unavailable={Boolean(schedule.unavailable)} />
       <SiteTracking />
+      <SiteMotion />
     </div>
   );
 }

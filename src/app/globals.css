@@ -198,18 +198,6 @@ main:focus { outline: none; }
   .mmd-header-cta:is(:hover, :focus-visible) .mmd-header-cta-arrow svg, .mmd-nav-destination:is(:hover, :focus-visible) > svg { transform: none; }
 }
 
-/* Content stays visible before, during and after the entrance. A late observer
-   callback must not make text the visitor can already see disappear. */
-.mmd-reveal { opacity: 1; transform: none; }
-@keyframes mmd-reveal-in {
-  from { transform: translateY(22px); }
-  to { transform: none; }
-}
-.mmd-reveal.is-in {
-  animation: mmd-reveal-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: var(--mmd-delay, 0ms);
-}
-
 /* County map: each county fills in turn when the map is revealed. */
 .mmd-county {
   fill: #e7ecf6;
@@ -226,13 +214,11 @@ main:focus { outline: none; }
 
 /* Without JavaScript nothing should stay hidden. */
 @media (scripting: none) {
-  .mmd-reveal { opacity: 1; transform: none; }
   .mmd-map .mmd-county { fill: #2b4190; }
 }
 
 /* Anyone who has asked their system to reduce motion sees the finished page. */
 @media (prefers-reduced-motion: reduce) {
-  .mmd-reveal, .mmd-reveal.is-in { opacity: 1; transform: none; animation: none; }
   .mmd-county { transition: none; }
   .motion-safe-only { animation: none !important; }
 }
@@ -282,11 +268,7 @@ main:focus { outline: none; }
 }
 
 
-/* A slow push on still photographs so the page never sits dead. */
-.mmd-drift { animation: mmd-drift 24s ease-in-out infinite alternate; transform-origin: 50% 0; }
-@keyframes mmd-drift { from { transform: scale(1.02); } to { transform: scale(1.09) translateX(-1%); } }
-
 @media (prefers-reduced-motion: reduce) {
-  .mmd-marquee, .mmd-drift { animation: none; }
+  .mmd-marquee { animation: none; }
   .animate-mmd-rise { animation: none; }
 }

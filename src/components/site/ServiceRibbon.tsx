@@ -2,10 +2,13 @@
 
 import { useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { useMotionPaused } from '@/components/site/motion/state';
 
 /** One readable list, plus an inaccessible visual copy for the seamless loop. */
 export default function ServiceRibbon({ items }: { items: string[] }) {
-  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
+  const allPaused = useMotionPaused();
+  const paused = held || allPaused;
 
   return (
     <section aria-label="MMD services at a glance" data-track-slot="home.ribbon" data-paused={paused} className="mmd-ribbon bg-navy-deep text-paper">
@@ -24,8 +27,8 @@ export default function ServiceRibbon({ items }: { items: string[] }) {
         </div>
       </div>
       <button type="button" aria-label={paused ? 'Play information banner' : 'Pause information banner'} aria-pressed={paused}
-        onClick={() => setPaused((value) => !value)}
-        className="mmd-ribbon-control grid h-12 w-12 shrink-0 place-items-center rounded-full border border-paper/25 transition hover:bg-paper/10">
+        onClick={() => setHeld((value) => !value)} disabled={allPaused}
+        className="mmd-ribbon-control grid h-12 w-12 shrink-0 place-items-center rounded-full border border-paper/25 transition hover:bg-paper/10 disabled:opacity-40">
         {paused ? <Play aria-hidden="true" className="h-4 w-4" /> : <Pause aria-hidden="true" className="h-4 w-4" />}
       </button>
     </section>

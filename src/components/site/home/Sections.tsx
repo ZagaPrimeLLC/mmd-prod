@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Heart, Award, Users, ArrowRight } from 'lucide-react';
+import MovingPhoto from '@/components/site/motion/MovingPhoto';
 import Reveal from '@/components/site/Reveal';
 import Faqs from '@/components/site/Faqs';
 import LoopVideo from '@/components/site/LoopVideo';
 import ServiceRibbon from '@/components/site/ServiceRibbon';
 import HomeCareFeature from '@/components/site/HomeCareFeature';
 import { DDD_SERVICES } from '@/lib/seo-content';
+import { CLIPS } from '@/lib/clips';
 import { getSlotSafe } from '@/lib/cms/read';
 import { PHOTOS, type Photo } from '@/lib/photos';
 import type { Job } from '@/lib/jobs';
@@ -28,6 +30,12 @@ const SERVICE_PHOTO: Record<string, Photo> = {
   respite: PHOTOS.respite,
 };
 
+const SERVICE_CLIP: Record<string, string | undefined> = {
+  'community-based-supports': CLIPS.walk,
+  'individual-supports': CLIPS.boardgame,
+  respite: CLIPS.respite,
+};
+
 /**
  * The opening: one moment at home, across the full width, with the offer laid
  * over it. Phones get a close 4:3 view above the copy; desktops get the
@@ -43,8 +51,10 @@ export async function HeroFilm() {
     <section data-track-slot="home.hero" className="mx-3 mt-3 overflow-hidden rounded-[20px] bg-cream text-navy-deep">
       <div className="relative flex flex-col lg:min-h-[min(calc(100svh-100px),54rem)] lg:justify-center">
         <div className="relative aspect-[4/3] w-full overflow-hidden lg:absolute lg:inset-0 lg:aspect-auto">
-          <LoopVideo src="/video/hero-mobile-v2.mp4" poster="/video/hero-mobile-v2.jpg" label="An MMD support professional sharing a bright breakfast moment with an adult at home" className="absolute inset-0 h-full w-full object-cover object-top lg:hidden" />
-          <LoopVideo src="/video/hero-wide-v2.mp4" poster="/video/hero-wide-v2.jpg" label="An MMD support professional sharing a bright breakfast moment with an adult at home" className="absolute inset-0 hidden h-full w-full object-cover object-right-top lg:block" />
+          <MovingPhoto hero drift={null}>
+            <LoopVideo src="/video/hero-mobile-v2.mp4" poster="/video/hero-mobile-v2.jpg" label="An MMD support professional sharing a bright breakfast moment with an adult at home" className="absolute inset-0 h-full w-full object-cover object-top lg:hidden" />
+            <LoopVideo src="/video/hero-wide-v2.mp4" poster="/video/hero-wide-v2.jpg" label="An MMD support professional sharing a bright breakfast moment with an adult at home" className="absolute inset-0 hidden h-full w-full object-cover object-right-top lg:block" />
+          </MovingPhoto>
         </div>
         <div aria-hidden className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,#f5f2e9_0%,rgba(245,242,233,.98)_22%,rgba(245,242,233,.88)_34%,rgba(245,242,233,0)_58%)] lg:block" />
         <div className="relative px-6 py-10 sm:px-12 lg:max-w-[46%] lg:py-16">
@@ -107,7 +117,9 @@ export function WhatWeDo() {
           return (
             <Reveal key={s.slug} delay={i * 90} as="article" className="flex flex-col">
               <Link href={`/services/${s.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-[20px]">
-                <Image src={p.src} alt={p.alt} fill quality={82} sizes="(min-width: 768px) 33vw, 100vw" className="origin-top object-cover object-top transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]" />
+                <MovingPhoto clip={SERVICE_CLIP[s.slug]}>
+                  <Image src={p.src} alt={p.alt} fill quality={82} sizes="(min-width: 768px) 33vw, 100vw" className="object-cover object-top" />
+                </MovingPhoto>
               </Link>
               <h3 className="mt-7 text-2xl font-normal text-navy-deep lg:text-[1.75rem]">
                 <Link href={`/services/${s.slug}`} className="hover:underline hover:underline-offset-[6px]">{s.name}</Link>
@@ -134,7 +146,7 @@ export function WhatWeDo() {
   );
 }
 
-const STRIP: Photo[] = [PHOTOS.garden, PHOTOS.art];
+const STRIP: { photo: Photo; clip?: string }[] = [{ photo: PHOTOS.garden, clip: CLIPS.garden }, { photo: PHOTOS.art, clip: CLIPS.art }];
 
 /** Everyday community activities, followed by ways to explore support. */
 export function ContactStrip() {
@@ -153,9 +165,11 @@ export function ContactStrip() {
 
       {/* Each tile keeps its photograph's own shape, so nothing is cropped. */}
       <div className="mt-12 grid items-center gap-3 px-6 sm:px-12 md:grid-cols-[1fr_1.78fr]">
-        {STRIP.map((p, i) => (
+        {STRIP.map(({ photo: p, clip }, i) => (
           <div key={i} className="relative w-full overflow-hidden rounded-[20px]" style={{ aspectRatio: `${p.width} / ${p.height}` }}>
-            <Image src={p.src} alt={p.alt} fill quality={82} sizes="(min-width: 768px) 64vw, 100vw" className="object-cover object-top" />
+            <MovingPhoto clip={clip} drift="right">
+              <Image src={p.src} alt={p.alt} fill quality={82} sizes="(min-width: 768px) 64vw, 100vw" className="object-cover object-top" />
+            </MovingPhoto>
           </div>
         ))}
       </div>
@@ -178,7 +192,11 @@ export function JobsSheet({ jobs }: { jobs: Job[] }) {
   const shown = jobs.slice(0, 6);
   return (
     <section data-track-slot="home.jobs" className="mx-3 overflow-hidden rounded-[20px] bg-navy-deep lg:grid lg:grid-cols-[1.15fr_1fr] lg:items-center">
-      <Image src={PHOTOS.team.src} alt={PHOTOS.team.alt} width={PHOTOS.team.width} height={PHOTOS.team.height} quality={82} sizes="(min-width: 1024px) 54vw, 100vw" className="h-auto w-full" />
+      <div className="relative w-full overflow-hidden" style={{ aspectRatio: `${PHOTOS.team.width} / ${PHOTOS.team.height}` }}>
+        <MovingPhoto clip={CLIPS.team} drift="out">
+          <Image src={PHOTOS.team.src} alt={PHOTOS.team.alt} fill quality={82} sizes="(min-width: 1024px) 54vw, 100vw" className="object-cover" />
+        </MovingPhoto>
+      </div>
       <div>
         <div className="flex justify-center px-3 py-3 lg:px-8 lg:py-8">
           <Reveal className="w-full max-w-[34rem] rounded-[20px] bg-paper px-6 py-10 text-navy-deep sm:px-10">
