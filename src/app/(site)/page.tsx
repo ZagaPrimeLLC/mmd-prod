@@ -16,7 +16,7 @@ import { getOpenJobs } from '@/lib/public-jobs';
 import { site } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: `${site.name} | ${site.tagline}`,
+  title: { absolute: `${site.name} | ${site.tagline}` },
   description: site.description,
   alternates: { canonical: '/' },
 };
