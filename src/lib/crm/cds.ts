@@ -162,32 +162,3 @@ export function isNewHire(e: Person, today: string): boolean {
   const since = e.approved_on ?? e.start_date ?? officeDay(e.created_at);
   return e.employment === 'onboarding' || since >= addDays(today, -180);
 }
-
-/**
- * The email to CDS, ready to copy. The UserID (CDS also calls it the Learner ID)
- * and the verification code both hold the last four Social Security digits, so
- * they stay blank on purpose: filled in from the employee file, in the email,
- * and never stored here.
- */
-export function cdsEmail(kind: 'request' | 'removal', names: string[]): string {
-  const removal = kind === 'removal';
-  const lines = removal
-    ? names.map((n, i) => `${i + 1}. ${n}, last four of SSN [0000], CDS Learner ID [ID]`)
-    : names.map((n) => `Full name: ${n}\nUserID: \nVerification Code: `).join('\n\n').split('\n');
-  return [
-    `Subject: ${removal ? 'Request for Secondary Access Removal' : 'Request for Secondary Access'}`,
-    '',
-    'Hello,',
-    '',
-    removal
-      ? 'Please remove MMD Community Care’s secondary access to the staff listed here. They no longer work for MMD.'
-      : 'Please give MMD Community Care secondary access to the staff listed here. Each already has a CDS account through another agency.',
-    '',
-    ...lines,
-    '',
-    'Thank you,',
-    '',
-    '[Your name], CDS Administrator',
-    'MMD Community Care',
-  ].join('\n');
-}

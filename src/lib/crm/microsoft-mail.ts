@@ -20,7 +20,8 @@ async function refusal(what: string, res: Response): Promise<string> {
   return `${what} (${[res.status, String(code ?? '').replace(/[^\w.-]/g, '').slice(0, 60)].filter(Boolean).join(' ')})`;
 }
 
-export type Answer<T> = { ok: true; value: T } | { ok: false; error: string };
+/** unsure: the email was handed over and no answer came back, so it may have gone. */
+export type Answer<T> = { ok: true; value: T } | { ok: false; error: string; unsure?: true };
 
 export async function microsoftToken(setup: MailSetup, vercelToken: string, get: Fetch = fetch): Promise<Answer<string>> {
   try {
@@ -51,6 +52,6 @@ export async function sendMail(setup: MailSetup, token: string, to: string, mail
     });
     return res.ok ? { ok: true, value: null } : { ok: false, error: await refusal('Microsoft did not send the email', res) };
   } catch {
-    return { ok: false, error: 'Microsoft mail could not be reached' };
+    return { ok: false, error: 'Microsoft mail could not be reached', unsure: true };
   }
 }

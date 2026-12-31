@@ -35,6 +35,7 @@ const DEFAULTS: Record<string, () => Row> = {
   systems:     () => ({ archived_at: null, to_check: false }),
   system_notes: () => ({ archived_at: null, author: TEST_USER }),
   exclusion_checks: () => ({ checked_on: officeDay(), checked_by: TEST_USER }),
+  cds_emails:  () => ({ names: [], status: 'sending', error: null, sent_by: TEST_USER, finished_at: null }),
   tasks:       () => ({ notes: null, stage: 'todo', status: 'open', labels: [], owner_id: null, due_at: null, completed_at: null }),
   assignments: () => ({ sent_at: null, open_count: 0, last_opened_at: null, token: crypto.randomUUID(), expires_at: new Date(Date.now() + 30 * 864e5).toISOString() }),
 };
@@ -108,7 +109,9 @@ class Query implements PromiseLike<Out> {
         const old = this.op === 'upsert' ? table.get(keyOf(this.table, v)) : undefined;
         return { ...(old ?? base), ...v };
       });
-      if (this.op === 'insert' && rows.some((r) => table.has(keyOf(this.table, r)))) return this.fail('duplicate key');
+      if (this.op === 'insert' && rows.some((r) => table.has(keyOf(this.table, r)))) return { data: null, error: { message: 'duplicate key', code: '23505' } as Out['error'], count: null };
+      // The database fills these in from the staff list.
+      if (this.table === 'cds_emails') for (const r of rows) r.names = (r.employee_ids as string[]).map((id) => db.employees.get(id)?.full_name ?? '');
       for (const r of rows) {
         logChange(db, this.table, this.op === 'upsert' ? table.get(keyOf(this.table, r)) : undefined, r);
         table.set(keyOf(this.table, r), r);

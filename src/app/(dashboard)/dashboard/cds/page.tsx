@@ -1,14 +1,18 @@
 import Link from 'next/link';
 import PageHeader from '@/components/crm/PageHeader';
 import { Card, CardHead, Empty, Notice, Pill } from '@/components/crm/ui';
-import { CdsQuick, CopyEmail, RunCheck } from '@/components/crm/CdsActions';
+import { CdsQuick, RunCheck } from '@/components/crm/CdsActions';
+import CdsSend from '@/components/crm/CdsSend';
 import { getSession } from '@/lib/crm/session';
 import { canWrite } from '@/lib/crm/nav';
 import {
   ALERT_TEXT, CDS_STATUSES, EMPLOYMENT_LABELS, cdsAlert, cdsMeta, cdsStatus, dayLabel, nextSendDay, officeDay,
   type CdsAccess, type CdsStatus, type Employee,
 } from '@/lib/crm/cds';
-import { Bell, KeyRound, Mail } from 'lucide-react';
+import { sender } from '@/lib/crm/cds-deliver';
+import { CDS_ADDRESS, outcome, type CdsEmail } from '@/lib/crm/cds-mail';
+import { loadTeam } from '@/lib/crm/team';
+import { Bell, KeyRound, Mail, Send } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'CDS access' };
@@ -16,7 +20,7 @@ export const metadata = { title: 'CDS access' };
 type Row = Employee & { cds_access: CdsAccess | null };
 
 export default async function CdsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  const [{ supabase, role }, params] = await Promise.all([getSession(), searchParams]);
+  const [{ supabase, role, profile }, params] = await Promise.all([getSession(), searchParams]);
   const writes = canWrite(role);
   if (role === 'viewer') {
     return (
@@ -27,7 +31,13 @@ export default async function CdsPage({ searchParams }: { searchParams: Promise<
     );
   }
 
-  const { data, error } = await supabase.from('employees').select('*, cds_access(*)').order('full_name');
+  const [{ data, error }, { data: setup }, { data: emails }, team] = await Promise.all([
+    supabase.from('employees').select('*, cds_access(*)').order('full_name'),
+    supabase.from('cds_setup').select('send_to').maybeSingle(),
+    supabase.from('cds_emails').select('*').order('created_at', { ascending: false }).limit(20),
+    loadTeam(supabase),
+  ]);
+  const sent = (emails ?? []) as CdsEmail[];
   const today = officeDay();
   const all = ((data ?? []) as unknown as Row[])
     .map((p) => ({ ...p, status: cdsStatus(p, p.cds_access, today), alert: cdsAlert(p, p.cds_access, today) }))
@@ -75,16 +85,40 @@ export default async function CdsPage({ searchParams }: { searchParams: Promise<
           )}
         </Card>
 
-        {writes && toRequest.length + toRemove.length > 0 && (
+        {writes && (
           <Card>
-            <CardHead title="Emails to send" sub="Copy, fill in the blanks from the employee file, and send it from your own mail" icon={Mail} />
-            <div className="space-y-4 p-5">
-              <p className="text-sm text-slate-700">
-                CDS handles these on Mondays, Wednesdays and Fridays. Send {send.today ? 'today before noon' : `by noon on ${dayLabel(send.day)}`} for the next round. Nothing is sent from here.
-              </p>
-              {toRequest.length > 0 && <CopyEmail kind="request" people={toRequest.map((p) => ({ id: p.id, name: p.full_name }))} />}
-              {toRemove.length > 0 && <CopyEmail kind="removal" people={toRemove.map((p) => ({ id: p.id, name: p.full_name }))} />}
-            </div>
+            <CardHead title="Email CDS" sub={`CDS handles these on Mondays, Wednesdays and Fridays. Send ${send.today ? 'today before noon' : `by noon on ${dayLabel(send.day)}`} for the next round`} icon={Mail} />
+            <CdsSend
+              toRequest={toRequest.map((p) => ({ id: p.id, name: p.full_name }))}
+              toRemove={toRemove.map((p) => ({ id: p.id, name: p.full_name }))}
+              address={setup?.send_to ?? CDS_ADDRESS}
+              from={sender()}
+              signedBy={profile?.display_name ?? ''}
+            />
+          </Card>
+        )}
+
+        {sent.length > 0 && (
+          <Card>
+            <CardHead title="Sent from here" sub="The newest 20. The UserIDs and codes are not kept" icon={Send} />
+            <ul className="divide-y divide-slate-100">
+              {sent.map((e) => {
+                const o = outcome(e);
+                return (
+                  <li key={e.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 px-5 py-4">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-navy-deep">{e.kind === 'request' ? 'Secondary access' : 'Removal'} for {e.names.join(', ')}</p>
+                      <p className="mt-0.5 break-words text-xs text-slate-600">
+                        {new Date(e.created_at).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} by {team.find((t) => t.user_id === e.sent_by)?.name ?? 'someone no longer on the team'}, from {e.sent_from} to {e.sent_to}
+                      </p>
+                      {o.label === 'Not sent' && <p className="mt-1 text-xs font-semibold text-red-700">{e.error}. Nothing reached CDS.</p>}
+                      {o.label === 'Not confirmed' && <p className="mt-1 text-xs font-semibold text-amber-800">It may have gone. Look in the Sent folder of {e.sent_from} before you send it again.</p>}
+                    </div>
+                    <Pill tone={o.tone}>{o.label}</Pill>
+                  </li>
+                );
+              })}
+            </ul>
           </Card>
         )}
 
