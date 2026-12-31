@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useMotionOn } from '@/components/site/motion/state';
 
 /**
  * A muted background loop that only plays while it is on screen, the tab is
@@ -10,23 +9,22 @@ import { useMotionOn } from '@/components/site/motion/state';
  */
 export default function LoopVideo({ src, poster, className = '', label }: { src: string; poster: string; className?: string; label?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const on = useMotionOn();
 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    // iPhones only start a film by themselves when it is muted before it plays.
-    v.muted = true;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false;
     const sync = () => {
-      if (!on || document.hidden || !visible) v.pause();
+      if (reduce.matches || document.hidden || !visible) v.pause();
       else v.play().catch(() => {});
     };
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0.15 });
     io.observe(v);
     document.addEventListener('visibilitychange', sync);
-    return () => { io.disconnect(); document.removeEventListener('visibilitychange', sync); };
-  }, [on]);
+    reduce.addEventListener('change', sync);
+    return () => { io.disconnect(); document.removeEventListener('visibilitychange', sync); reduce.removeEventListener('change', sync); };
+  }, []);
 
   return (
     <video

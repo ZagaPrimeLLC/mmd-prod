@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { site } from '@/lib/site';
-import MotionToggle from '@/components/site/motion/MotionToggle';
 import NewsletterSignup from '@/components/site/NewsletterSignup';
 
 const LINKS = [
@@ -54,7 +53,6 @@ export default function SiteFooter() {
         <p className="text-[15px] leading-relaxed text-paper/85">
           Images and videos on this website are illustrations.
         </p>
-        <MotionToggle className="mt-5 border border-paper/30 text-paper transition hover:bg-paper/10" />
         <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-paper/70">
           {LEGAL.map((l) => (
             <li key={l.href}><Link href={l.href} className="hover:text-paper">{l.label}</Link></li>

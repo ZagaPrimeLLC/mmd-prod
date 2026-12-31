@@ -1,10 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
-import MovingPhoto from '@/components/site/motion/MovingPhoto';
 import Reveal from '@/components/site/Reveal';
 import type { Photo } from '@/lib/photos';
-import { CLIPS } from '@/lib/clips';
 import { getSlotSafe } from '@/lib/cms/read';
 import { HOME_CARE_HREF, HOME_CARE_CONTACT } from '@/lib/services';
 
@@ -13,7 +11,7 @@ export default async function HomeCareFeature({ photo }: { photo: Photo }) {
   return <section data-track-slot="home-care.feature" className="mx-3 mt-3 overflow-hidden rounded-[20px] bg-cream text-navy-deep">
     <div className="grid lg:grid-cols-[1.1fr_1fr]">
       <div className="relative aspect-[4/3] sm:aspect-[3/2] lg:order-2 lg:aspect-auto lg:min-h-[30rem]">
-        <MovingPhoto clip={CLIPS.porch} drift="left"><Image src={photo.src} alt={photo.alt} quality={82} fill sizes="(min-width:1024px) 48vw, 100vw" className="object-cover object-top" /></MovingPhoto>
+        <Image src={photo.src} alt={photo.alt} quality={82} fill sizes="(min-width:1024px) 48vw, 100vw" className="object-cover object-top" />
         <span className="absolute bottom-6 left-6 rounded-full bg-paper px-4 py-2 text-sm font-medium sm:left-12">Home Care Services</span>
       </div>
       <Reveal className="flex flex-col justify-center px-6 py-14 sm:px-12 lg:order-1 lg:py-20">

@@ -37,19 +37,19 @@ export default function LegalLayout({
           <p className="text-sm font-semibold uppercase tracking-wider text-gold">
             {site.legalName}
           </p>
-          <h1 className="mt-3 animate-mmd-rise text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl">
+          <h1 className="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl">
             {title}
           </h1>
-          {intro && <p className="mt-5 animate-mmd-rise text-lg [animation-delay:90ms] leading-relaxed text-gray-100">{intro}</p>}
+          {intro && <p className="mt-5 text-lg leading-relaxed text-gray-100">{intro}</p>}
           <p className="mt-6 text-sm text-gray-300">Effective {effective}</p>
         </div>
       </section>
 
-      <div data-still="" className="bg-white py-14 md:py-20">
+      <div className="bg-white py-14 md:py-20">
         <div className="mx-auto w-full max-w-4xl px-5 sm:px-8 lg:px-12">{children}</div>
       </div>
 
-      <div data-still="" className="border-t border-gray-100 bg-cream py-10">
+      <div className="border-t border-gray-100 bg-cream py-10">
         <div className="mx-auto w-full max-w-4xl px-5 sm:px-8 lg:px-12">
           <p className="text-sm font-semibold text-navy">Questions about this notice</p>
           <p className="mt-2 text-sm leading-relaxed text-gray-700">

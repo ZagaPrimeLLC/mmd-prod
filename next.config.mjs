@@ -25,8 +25,6 @@ const csp = [
   "frame-src https://www.google.com https://maps.google.com",
   // profile photos are served from the project's public avatars bucket
   ["img-src", "'self'", 'data:', 'blob:', supabaseOrigin].filter(Boolean).join(' '),
-  // the home page's photo clips
-  "media-src 'self' https://d2ol7oe51mr4n9.cloudfront.net",
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
   // Next.js ships a small inline bootstrap script on every page, so inline

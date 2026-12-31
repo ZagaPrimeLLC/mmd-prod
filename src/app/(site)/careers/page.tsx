@@ -5,7 +5,6 @@ import Image from 'next/image';
 import {
   Check, GraduationCap, HeartHandshake, CalendarClock, TrendingUp, PhoneCall, ClipboardCheck, UserCheck, Rocket,
 } from 'lucide-react';
-import MovingPhoto from '@/components/site/motion/MovingPhoto';
 import PageHero from '@/components/site/PageHero';
 import CareersForm from '@/components/site/CareersForm';
 import JobListings, { type PublicJob } from '@/components/site/JobListings';
@@ -131,11 +130,14 @@ export default async function CareersPage() {
               ))}
             </ul>
           </div>
-          <div className="relative w-full overflow-hidden rounded-[20px]" style={{ aspectRatio: `${PHOTOS['careers-mentor'].width} / ${PHOTOS['careers-mentor'].height}` }}>
-            <MovingPhoto drift="right">
-              <Image src={PHOTOS['careers-mentor'].src} alt={PHOTOS['careers-mentor'].alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
-            </MovingPhoto>
-          </div>
+          <Image
+            src={PHOTOS['careers-mentor'].src}
+            alt={PHOTOS['careers-mentor'].alt}
+            width={PHOTOS['careers-mentor'].width}
+            height={PHOTOS['careers-mentor'].height}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="w-full rounded-[20px]"
+          />
         </div>
       </section>
 

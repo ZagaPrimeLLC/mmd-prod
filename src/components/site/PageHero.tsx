@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react';
 import ArtImage from '@/components/site/ArtImage';
-import MovingPhoto from '@/components/site/motion/MovingPhoto';
 import Breadcrumbs, { type Crumb } from '@/components/site/Breadcrumbs';
 import type { Photo } from '@/lib/photos';
 
@@ -22,7 +21,7 @@ export default function PageHero({
     <section className="mx-3 mt-3 overflow-hidden rounded-[20px] bg-navy-deep text-paper">
       <div className="relative flex flex-col justify-end lg:min-h-[min(calc(100svh-84px),46rem)]">
         <div className="relative aspect-[var(--photo-ratio)] overflow-hidden lg:absolute lg:inset-0 lg:aspect-auto" style={{ '--photo-ratio': `${photo.width} / ${photo.height}` } as CSSProperties}>
-          <MovingPhoto hero><ArtImage photo={photo} priority /></MovingPhoto>
+          <ArtImage photo={photo} priority className="mmd-drift" />
         </div>
         <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-t from-black/80 via-black/15 to-transparent lg:block" />{/* taste-skill-ignore: scrim over the photo so the text reads */}
         <div className="relative px-6 pb-12 pt-6 sm:px-12 lg:pt-32 lg:pb-16">
